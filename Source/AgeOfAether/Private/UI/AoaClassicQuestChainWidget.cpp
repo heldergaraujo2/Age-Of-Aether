@@ -1,4 +1,5 @@
 #include "UI/AoaClassicQuestChainWidget.h"
+#include "AoaPanelRevision.h"
 #include "UI/AoaClientUiStyle.h"
 #include "Character/AoaCharacter.h"
 #include "World/AoaOriginalQuestSubsystem.h"
@@ -142,7 +143,10 @@ void UAoaClassicQuestChainWidget::NativeTick(const FGeometry& InGeometry, float 
 {
 	Super::NativeTick(InGeometry, InDeltaTime);
 	TickAccum += InDeltaTime;
-	if (TickAccum >= 0.5f) { TickAccum = 0.f; RefreshFromModel(); }
+	if (TickAccum >= 0.5f) {
+		TickAccum = 0.f;
+		if (AoaPanelRevision::Changed(LastPanelRevision, OwnerCharacter, QuestSys ? QuestSys->GetPersistenceSummary(OwnerCharacter) : FString())) { RefreshFromModel(); }
+	}
 }
 
 FReply UAoaClassicQuestChainWidget::NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent)

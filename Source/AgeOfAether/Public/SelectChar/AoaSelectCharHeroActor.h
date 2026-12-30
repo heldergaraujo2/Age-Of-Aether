@@ -54,6 +54,10 @@ private:
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> RightHandVisual;
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> LeftHandVisual;
 	UPROPERTY() TObjectPtr<USkeletalMeshComponent> WingVisual;
+	UPROPERTY() TObjectPtr<UStaticMeshComponent> StaticWingVisual;
+	UPROPERTY() TObjectPtr<UAnimSequence> NormalWingAnim;
+	UPROPERTY() TObjectPtr<UAnimSequence> NeutralIdle;
+	UPROPERTY() TObjectPtr<USkeletalMeshComponent> ClassTorso;
 	UPROPERTY() TObjectPtr<USkeletalMeshComponent> DragonWingsVisual;
 	UPROPERTY() TArray<TObjectPtr<USkeletalMeshComponent>> DragonArmorVisuals; // indexed 0 helm,1 armor,2 gloves,3 pants,4 boots
 	UPROPERTY() TObjectPtr<USkeletalMeshComponent> DragonMaster;

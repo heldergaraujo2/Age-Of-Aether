@@ -1,4 +1,5 @@
 #include "UI/AoaClassicChaosMixWidget.h"
+#include "AoaPanelRevision.h"
 #include "UI/AoaClientUiStyle.h"
 #include "Character/AoaCharacter.h"
 #include "World/AoaChaosMixSubsystem.h"
@@ -219,7 +220,10 @@ void UAoaClassicChaosMixWidget::NativeTick(const FGeometry& InGeometry, float In
 {
 	Super::NativeTick(InGeometry, InDeltaTime);
 	TickAccum += InDeltaTime;
-	if (TickAccum >= 0.4f) { TickAccum = 0.f; RefreshFromModel(); }
+	if (TickAccum >= 0.4f) {
+		TickAccum = 0.f;
+		if (AoaPanelRevision::Changed(LastPanelRevision, OwnerCharacter)) { RefreshFromModel(); }
+	}
 }
 
 FReply UAoaClassicChaosMixWidget::NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent)

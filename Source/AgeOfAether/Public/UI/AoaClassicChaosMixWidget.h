@@ -79,6 +79,7 @@ protected:
 	FString EnhanceSummaryString;
 	bool bEnhanceMode = false;
 	int32 EnhanceSelected = 0;
+	FString LastPanelRevision;
 	float TickAccum = 0.f;
 
 	static constexpr int32 PerPage = 6;

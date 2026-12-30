@@ -45,7 +45,7 @@ struct FAoaMerchantStockEntry
 	int32 Price = 0;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Merchant")
-	int32 Stock = 0;
+	int32 Stock = 0; // -1 ilimitado, 0 indisponivel, positivo limitado
 
 	/** Preco que o comerciante paga na venda (venda ao comerciante); <= 0 = nao compra. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Merchant")

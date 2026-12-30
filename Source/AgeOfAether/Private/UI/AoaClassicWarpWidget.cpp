@@ -1,4 +1,5 @@
 #include "UI/AoaClassicWarpWidget.h"
+#include "AoaPanelRevision.h"
 #include "UI/AoaClientUiStyle.h"
 #include "Character/AoaCharacter.h"
 #include "Network/AoaGameServerSubsystem.h"
@@ -160,7 +161,10 @@ void UAoaClassicWarpWidget::NativeTick(const FGeometry& InGeometry, float InDelt
 {
 	Super::NativeTick(InGeometry, InDeltaTime);
 	TickAccum += InDeltaTime;
-	if (TickAccum >= 0.5f) { TickAccum = 0.f; RefreshFromModel(); }
+	if (TickAccum >= 0.5f) {
+		TickAccum = 0.f;
+		if (AoaPanelRevision::Changed(LastPanelRevision, OwnerCharacter)) { RefreshFromModel(); }
+	}
 }
 
 FReply UAoaClassicWarpWidget::NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent)

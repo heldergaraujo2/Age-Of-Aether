@@ -84,6 +84,7 @@ protected:
 	FString DetailsString;
 	FString EquipSummary;
 	FString SelectedEnhancement;
+	FString LastPanelRevision;
 	float TickAccum = 0.f;
 
 	UTexture2D* LoadTex(const FString& Path);

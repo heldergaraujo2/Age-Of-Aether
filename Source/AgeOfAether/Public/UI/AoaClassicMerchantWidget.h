@@ -77,6 +77,8 @@ protected:
 	bool bFeedbackError = false;
 	FName SelectedDefId;
 	TArray<FName> StockOrder;
+	TArray<int32> StockPages;
+	int32 StockPage = 0;
 	FVector2D GridOrigin = FVector2D::ZeroVector;
 	float CellPx = 25.f;
 

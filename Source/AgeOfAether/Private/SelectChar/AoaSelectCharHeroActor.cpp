@@ -1,4 +1,5 @@
 #include "SelectChar/AoaSelectCharHeroActor.h"
+#include "Character/AoaVisualCatalog.h"
 #include "SelectChar/AoaSelectCharAssetCache.h"
 #include "SelectChar/AoaSelectCharFlowSubsystem.h"
 #include "Animation/AnimSequence.h"
@@ -81,6 +82,10 @@ void AAoaSelectCharHeroActor::ClearVisuals()
 	RightHandVisual = nullptr;
 	LeftHandVisual = nullptr;
 	WingVisual = nullptr;
+	StaticWingVisual = nullptr;
+	NormalWingAnim = nullptr;
+	NeutralIdle = nullptr;
+	ClassTorso = nullptr;
 	DragonWingsVisual = nullptr;
 	DragonArmorVisuals.Reset();
 	DragonMaster = nullptr;
@@ -175,7 +180,23 @@ bool AAoaSelectCharHeroActor::ApplySeatVisual(const FAetherSeat& Seat)
 	BodyMesh->SetRelativeLocation(MeshBaseLocation);
 	BodyMesh->SetRelativeRotation(FRotator(0.f, -90.f, 0.f));
 	BodyMesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
-	BodyMesh->SetVisibility(!(Profile.bHasArmor || Profile.bDragonArmor), true);
+	BodyMesh->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+	NeutralIdle = AoaVisualCatalog::Action(Data.Class == 2 || Data.Class == 5 ? 1 : 0, BodyMesh);
+	bool bUseTorso = false;
+	if (auto* Torso = AoaVisualCatalog::Part(Data.Class, TEXT("Armor"), BodyMesh))
+	{
+		auto* Follower = NewSkeletal(TEXT("AoaPreviewTorso"), BodyMesh, UAoaSelectCharAssetCache::HeroAsset(TEXT("PlayerHero_BaseArmor")));
+		if (Follower)
+		{
+			ClassTorso = Follower;
+			Follower->EmptyOverrideMaterials();
+			Follower->SetSkeletalMeshAsset(Torso);
+			Follower->SetLeaderPoseComponent(BodyMesh, true);
+			Follower->SetVisibility(!Profile.bHasArmor && !Profile.bDragonArmor);
+			bUseTorso = true;
+		}
+	}
+	BodyMesh->SetVisibility(!bUseTorso && !Profile.bHasArmor && !Profile.bDragonArmor, false);
 
 	static const TCHAR* BaseNames[4] = { TEXT("PlayerHero_BaseHelm"), TEXT("PlayerHero_BaseGlove"), TEXT("PlayerHero_BasePant"), TEXT("PlayerHero_BaseBoot") };
 	static const TCHAR* BaseCompNames[4] = { TEXT("AoaPreviewBaseHelm"), TEXT("AoaPreviewBaseGlove"), TEXT("AoaPreviewBasePant"), TEXT("AoaPreviewBaseBoot") };
@@ -187,6 +208,12 @@ bool AAoaSelectCharHeroActor::ApplySeatVisual(const FAetherSeat& Seat)
 	{
 		USkeletalMeshComponent* Comp = NewSkeletal(BaseCompNames[I], BodyMesh, UAoaSelectCharAssetCache::HeroAsset(BaseNames[I]));
 		if (!Comp) { ClearVisuals(); return Fail(FString::Printf(TEXT("malha base %s ausente no cache"), BaseNames[I])); }
+		const TCHAR* Parts[] = { TEXT("Helm"), TEXT("Glove"), TEXT("Pant"), TEXT("Boot") };
+		if (auto* Piece = AoaVisualCatalog::Part(Data.Class, Parts[I], BodyMesh))
+		{
+			Comp->EmptyOverrideMaterials();
+			Comp->SetSkeletalMeshAsset(Piece);
+		}
 		Comp->SetLeaderPoseComponent(BodyMesh);
 		Comp->SetVisibility(bBaseVisible[I], true);
 		BasePieces[I] = Comp;
@@ -228,19 +255,15 @@ bool AAoaSelectCharHeroActor::ApplySeatVisual(const FAetherSeat& Seat)
 		}
 	}
 
-	// ---- Wings: real Wing02 (skeletal on Bone05) or DragonWings (SK_Asas_Dragon + 8 clips)
 	if (Profile.bHasWings && !Profile.bDragonWings)
 	{
-		WingVisual = NewSkeletal(TEXT("AoaPreviewWing"), BodyMesh, UAoaSelectCharAssetCache::EquipAsset(TEXT("Wing02"), TEXT("Wing02")));
-		if (!WingVisual) { ClearVisuals(); return Fail(TEXT("malha Wing02 ausente no cache")); }
-		WingVisual->AttachToComponent(BodyMesh, FAttachmentTransformRules::SnapToTargetNotIncludingScale, TEXT("Bone05"));
-		WingVisual->SetAnimationMode(EAnimationMode::AnimationSingleNode);
-		if (UAnimSequence* WingAnim = Cache->GetAnim(UAoaSelectCharAssetCache::EquipAsset(TEXT("Wing02"), TEXT("Wing02_Act00"))))
-		{
-			WingVisual->PlayAnimation(WingAnim, true);
-			WingVisual->SetPlayRate(1.0f);
-			ActiveWingClip = WingAnim->GetName();
-		}
+		const auto Mounted = AoaVisualCatalog::AttachWings(this, BodyMesh, FName(*Profile.WingsDefinitionId));
+		WingVisual = Mounted.Rig;
+		StaticWingVisual = Mounted.Static;
+		NormalWingAnim = Mounted.Idle;
+		if (Mounted.Rig) { DynamicComponents.Add(Mounted.Rig); }
+		if (Mounted.Static) { DynamicComponents.Add(Mounted.Static); }
+		if (Mounted.Idle) { ActiveWingClip = Mounted.Idle->GetName(); }
 	}
 	if (Profile.bDragonWings)
 	{
@@ -324,6 +347,7 @@ void AAoaSelectCharHeroActor::PlayDragonClip(UAnimSequence* Clip, bool bLoop)
 void AAoaSelectCharHeroActor::PlayBodyClip(const FString& AssetName, bool bLoop)
 {
 	UAnimSequence* Clip = HeroAnim(AssetName);
+	if (NeutralIdle && AssetName == Profile.IdleClip && !Profile.RightItem.bPresent && !Profile.LeftItem.bPresent) { Clip = NeutralIdle; }
 	if (!Clip) { return; }
 	if (BodyMesh)
 	{
@@ -331,7 +355,7 @@ void AAoaSelectCharHeroActor::PlayBodyClip(const FString& AssetName, bool bLoop)
 		BodyMesh->PlayAnimation(Clip, bLoop);
 		BodyMesh->SetPlayRate(1.0f);
 	}
-	CurrentClipName = AssetName;
+	CurrentClipName = Clip->GetName();
 	if (bDragonArmorEquipped)
 	{
 		// Dragon armor: only the approved AN_Vigilia Idle and the original Age of Aether locomotion
@@ -347,7 +371,7 @@ void AAoaSelectCharHeroActor::PlayNormalWingIdle()
 {
 	if (WingVisual)
 	{
-		if (UAnimSequence* WingAnim = GetCache() ? GetCache()->GetAnim(UAoaSelectCharAssetCache::EquipAsset(TEXT("Wing02"), TEXT("Wing02_Act00"))) : nullptr)
+		if (UAnimSequence* WingAnim = NormalWingAnim)
 		{
 			WingVisual->SetAnimationMode(EAnimationMode::AnimationSingleNode);
 			WingVisual->PlayAnimation(WingAnim, true);
@@ -470,7 +494,7 @@ void AAoaSelectCharHeroActor::Tick(float DeltaSeconds)
 
 bool AAoaSelectCharHeroActor::IsBodyVisible() const
 {
-	return BodyMesh && BodyMesh->IsVisible();
+	return (BodyMesh && BodyMesh->IsVisible()) || (ClassTorso && ClassTorso->IsVisible());
 }
 
 int32 AAoaSelectCharHeroActor::GetVisibleHandItemCount() const
@@ -483,7 +507,8 @@ int32 AAoaSelectCharHeroActor::GetVisibleHandItemCount() const
 
 bool AAoaSelectCharHeroActor::HasVisibleNormalWings() const
 {
-	return WingVisual && WingVisual->IsVisible() && WingVisual->GetSkeletalMeshAsset() != nullptr;
+	return (WingVisual && WingVisual->IsVisible() && WingVisual->GetSkeletalMeshAsset()) ||
+		(StaticWingVisual && StaticWingVisual->IsVisible() && StaticWingVisual->GetStaticMesh());
 }
 
 bool AAoaSelectCharHeroActor::HasVisibleDragonWings() const

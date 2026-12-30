@@ -1,4 +1,6 @@
 #include "SelectChar/AoaSelectCharWidget.h"
+#include "Character/AoaVisualCatalog.h"
+#include "Engine/Texture2D.h"
 #include "UI/AoaClientUiStyle.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/CanvasPanel.h"
@@ -202,22 +204,30 @@ void UAoaSelectCharWidget::RebuildCreatePanel()
 	ModalMode = EModalMode::Create;
 	ModalSummary = FString::Printf(TEXT("mode=Create seat=%d class=%s busy=%d error=%s"), CreateSeatIndex, *LobbyClassName(SelectedClass), bCreateBusy ? 1 : 0, CreateError.IsEmpty() ? TEXT("-") : *CreateError);
 	AddModalDim(0.52f);
-	AoaClientUi::AddPanel(WidgetTree, ModalLayer, FVector2D(270.f, 110.f), FVector2D(740.f, 520.f), true, 0.95f);
-	AoaClientUi::AddText(WidgetTree, ModalLayer, CreateSeatIndex >= 0 ? FString::Printf(TEXT("CRIAR PERSONAGEM  -  VAGA %d"), CreateSeatIndex + 1) : TEXT("CRIAR PERSONAGEM"), FVector2D(290.f, 128.f), FVector2D(700.f, 34.f), KGold, 20, true, ETextJustify::Center);
-	AoaClientUi::AddText(WidgetTree, ModalLayer, TEXT("Nome do personagem (2 a 14 letras/numeros, sem espacos):"), FVector2D(330.f, 186.f), FVector2D(620.f, 22.f), KLabel, 12);
-	CreateNameInput = AoaClientUi::AddInput(WidgetTree, ModalLayer, FVector2D(330.f, 212.f), FVector2D(330.f, 34.f), TEXT("ex.: Aventureiro"), CreateNameCache, false);
+	AoaClientUi::AddPanel(WidgetTree, ModalLayer, FVector2D(164.f, 90.f), FVector2D(952.f, 544.f), true, 0.95f);
+	AoaClientUi::AddText(WidgetTree, ModalLayer, CreateSeatIndex >= 0 ? FString::Printf(TEXT("CRIAR PERSONAGEM  -  VAGA %d"), CreateSeatIndex + 1) : TEXT("CRIAR PERSONAGEM"), FVector2D(290.f, 110.f), FVector2D(700.f, 34.f), KGold, 20, true, ETextJustify::Center);
+	const FString Portrait = AoaVisualCatalog::Path(AoaVisualCatalog::ClassKey(LobbyToServerClass(SelectedClass), TEXT("portrait")));
+	AoaClientUi::AddRect(WidgetTree, ModalLayer, FVector2D(194,160), FVector2D(315,423), FLinearColor(0.16f,0.105f,0.044f,1.f));
+	AoaClientUi::AddRect(WidgetTree, ModalLayer, FVector2D(196,162), FVector2D(311,419), FLinearColor(0.014f,0.018f,0.028f,1.f));
+	if (auto* Tex = Portrait.IsEmpty() ? nullptr : LoadObject<UTexture2D>(nullptr, *Portrait))
+	{
+		AoaClientUi::AddImage(WidgetTree, ModalLayer, Tex, FVector2D(207,163), FVector2D(288,384));
+	}
+	AoaClientUi::AddText(WidgetTree, ModalLayer, LobbyClassName(SelectedClass), FVector2D(197,545), FVector2D(309,26), KGold, 15, true, ETextJustify::Center);
+	AoaClientUi::AddText(WidgetTree, ModalLayer, TEXT("Nome do personagem (2 a 14 letras ou numeros)"), FVector2D(540,172), FVector2D(522,24), KLabel, 12);
+	CreateNameInput = AoaClientUi::AddInput(WidgetTree, ModalLayer, FVector2D(540.f, 202.f), FVector2D(330.f, 34.f), TEXT("ex.: Aventureiro"), CreateNameCache, false);
 	if (CreateNameInput)
 	{
 		CreateNameInput->OnTextCommitted.AddDynamic(this, &UAoaSelectCharWidget::HandleCreateTextCommitted);
 		if (bCreateBusy) { CreateNameInput->SetIsEnabled(false); }
 	}
-	AoaClientUi::AddText(WidgetTree, ModalLayer, TEXT("Escolha a classe:"), FVector2D(330.f, 264.f), FVector2D(620.f, 22.f), KLabel, 12);
+	AoaClientUi::AddText(WidgetTree, ModalLayer, TEXT("Escolha a classe:"), FVector2D(540.f, 253.f), FVector2D(522.f, 22.f), KLabel, 12);
 	for (int32 I = 0; I < AoaClientUi::ClassCount(); ++I)
 	{
 		const int32 Col = I % 2; const int32 Row = I / 2;
-		const FVector2D BP(330.f + Col * 330.f, 292.f + Row * 42.f);
+		const FVector2D BP(540.f + Col * 268.f, 282.f + Row * 42.f);
 		const bool bSel = I == SelectedClass;
-		UAoaClientButton* Btn = AoaClientUi::AddButton(WidgetTree, ModalLayer, AoaClientUi::ClassDisplayName(I), BP, FVector2D(310.f, 38.f), [this, I]()
+		UAoaClientButton* Btn = AoaClientUi::AddButton(WidgetTree, ModalLayer, AoaClientUi::ClassDisplayName(I), BP, FVector2D(252.f, 38.f), [this, I]()
 		{
 			if (bCreateBusy) { return; }
 			CreateNameCache = GetCreateName();
@@ -227,16 +237,16 @@ void UAoaSelectCharWidget::RebuildCreatePanel()
 		}, bSel ? TEXT("row_active") : TEXT("row"), 14, bSel ? KGold : AoaClientUi::ClassColor(I));
 		if (Btn && bCreateBusy) { Btn->SetIsEnabled(false); }
 	}
-	AoaClientUi::AddText(WidgetTree, ModalLayer, AoaClientUi::ClassDescription(SelectedClass), FVector2D(330.f, 466.f), FVector2D(620.f, 24.f), AoaClientUi::ClassColor(SelectedClass), 12, true, ETextJustify::Center);
-	CreateFeedbackText = AoaClientUi::AddText(WidgetTree, ModalLayer, CreateError, FVector2D(330.f, 500.f), FVector2D(620.f, 26.f), KErr, 12, false, ETextJustify::Center);
-	CreateOkButton = AoaClientUi::AddButton(WidgetTree, ModalLayer, bCreateBusy ? TEXT("Criando...") : TEXT("Criar"), FVector2D(460.f, 556.f), FVector2D(150.f, 44.f), [this]()
+	AoaClientUi::AddText(WidgetTree, ModalLayer, AoaClientUi::ClassDescription(SelectedClass), FVector2D(540.f, 461.f), FVector2D(522.f, 40.f), AoaClientUi::ClassColor(SelectedClass), 11, true, ETextJustify::Center, true);
+	CreateFeedbackText = AoaClientUi::AddText(WidgetTree, ModalLayer, CreateError, FVector2D(540.f, 507.f), FVector2D(522.f, 38.f), KErr, 12, false, ETextJustify::Center);
+	CreateOkButton = AoaClientUi::AddButton(WidgetTree, ModalLayer, bCreateBusy ? TEXT("Criando...") : TEXT("Criar"), FVector2D(632.f, 554.f), FVector2D(150.f, 44.f), [this]()
 	{
 		if (bCreateBusy) { return; }
 		CreateNameCache = GetCreateName();
 		CreateError.Empty();
 		if (CreateConfirmCallback) { CreateConfirmCallback(CreateNameCache.TrimStartAndEnd(), SelectedClass); }
 	}, TEXT("aba"), 14, KGold);
-	CreateCancelButton = AoaClientUi::AddButton(WidgetTree, ModalLayer, TEXT("Cancelar"), FVector2D(670.f, 556.f), FVector2D(150.f, 44.f), [this]()
+	CreateCancelButton = AoaClientUi::AddButton(WidgetTree, ModalLayer, TEXT("Cancelar"), FVector2D(829.f, 554.f), FVector2D(150.f, 44.f), [this]()
 	{
 		if (bCreateBusy) { return; }
 		const int32 Seat = CreateSeatIndex;

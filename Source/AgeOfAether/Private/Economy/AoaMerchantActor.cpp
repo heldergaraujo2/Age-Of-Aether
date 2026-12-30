@@ -114,22 +114,22 @@ void AAoaMerchantActor::ApplyStockProfile()
 	if (bSmith)
 	{
 		Merchant->MerchantName = TEXT("Ferreiro Smith");
-		Merchant->ConfigureEntry(TEXT("aoa.espada.aco"), 120, 3, 60);
-		Merchant->ConfigureEntry(TEXT("aoa.escudo.aco"), 90, 3, 45);
-		Merchant->ConfigureEntry(TEXT("aoa.set102.elmo"), 80, 2, 40);
-		Merchant->ConfigureEntry(TEXT("aoa.set102.peitoral"), 140, 2, 70);
-		Merchant->ConfigureEntry(TEXT("aoa.set102.calca"), 90, 2, 45);
-		Merchant->ConfigureEntry(TEXT("aoa.set102.luvas"), 60, 2, 30);
-		Merchant->ConfigureEntry(TEXT("aoa.set102.botas"), 60, 2, 30);
-		Merchant->ConfigureEntry(TEXT("aoa.set102.asas"), 200, 1, 100);
+		Merchant->ConfigureEntry(TEXT("aoa.espada.aco"), 120, -1, 60);
+		Merchant->ConfigureEntry(TEXT("aoa.escudo.aco"), 90, -1, 45);
+		Merchant->ConfigureEntry(TEXT("aoa.set102.elmo"), 80, -1, 40);
+		Merchant->ConfigureEntry(TEXT("aoa.set102.peitoral"), 140, -1, 70);
+		Merchant->ConfigureEntry(TEXT("aoa.set102.calca"), 90, -1, 45);
+		Merchant->ConfigureEntry(TEXT("aoa.set102.luvas"), 60, -1, 30);
+		Merchant->ConfigureEntry(TEXT("aoa.set102.botas"), 60, -1, 30);
+		Merchant->ConfigureEntry(TEXT("aoa.set102.asas"), 200, -1, 100);
 		// UE-CP-104: armadura modular Dragon (5 pecas) a venda por 1 zen cada
-		Merchant->ConfigureEntry(TEXT("aoa.dragon.elmo"), 1, 99, 1);
-		Merchant->ConfigureEntry(TEXT("aoa.dragon.peitoral"), 1, 99, 1);
-		Merchant->ConfigureEntry(TEXT("aoa.dragon.calca"), 1, 99, 1);
-		Merchant->ConfigureEntry(TEXT("aoa.dragon.luvas"), 1, 99, 1);
-		Merchant->ConfigureEntry(TEXT("aoa.dragon.botas"), 1, 99, 1);
+		Merchant->ConfigureEntry(TEXT("aoa.dragon.elmo"), 1, -1, 1);
+		Merchant->ConfigureEntry(TEXT("aoa.dragon.peitoral"), 1, -1, 1);
+		Merchant->ConfigureEntry(TEXT("aoa.dragon.calca"), 1, -1, 1);
+		Merchant->ConfigureEntry(TEXT("aoa.dragon.luvas"), 1, -1, 1);
+		Merchant->ConfigureEntry(TEXT("aoa.dragon.botas"), 1, -1, 1);
 		// UE-CP-119: Asas de Dragao (voo + botao Voar Rapido) a venda por 1 zen
-		Merchant->ConfigureEntry(TEXT("aoa.dragon.asas"), 1, 99, 1);
+		Merchant->ConfigureEntry(TEXT("aoa.dragon.asas"), 1, -1, 1);
 		// compra o loot dos monstros (mesma economia; estoque 0 = nao revende)
 		Merchant->ConfigureEntry(TEXT("aoa.reliquia.monstro"), 40, 0, 25);
 		Merchant->ConfigureEntry(TEXT("aoa.frag.ardosia"), 8, 0, 4);
@@ -138,22 +138,22 @@ void AAoaMerchantActor::ApplyStockProfile()
 	{
 		// Comerciante de equipamentos (Lorencia/U09.1): armas, escudo, pecas do conjunto 102, asas e compra de loot.
 		Merchant->MerchantName = TEXT("Mercador de Equipamentos");
-		Merchant->ConfigureEntry(TEXT("aoa.espada.aco"), 120, 2, 60);
-		Merchant->ConfigureEntry(TEXT("aoa.escudo.aco"), 90, 3, 45);
-		Merchant->ConfigureEntry(TEXT("aoa.set102.elmo"), 80, 2, 40);
-		Merchant->ConfigureEntry(TEXT("aoa.set102.peitoral"), 140, 2, 70);
-		Merchant->ConfigureEntry(TEXT("aoa.set102.calca"), 90, 2, 45);
-		Merchant->ConfigureEntry(TEXT("aoa.set102.luvas"), 60, 2, 30);
-		Merchant->ConfigureEntry(TEXT("aoa.set102.botas"), 60, 2, 30);
-		Merchant->ConfigureEntry(TEXT("aoa.set102.asas"), 200, 1, 100);
+		Merchant->ConfigureEntry(TEXT("aoa.espada.aco"), 120, -1, 60);
+		Merchant->ConfigureEntry(TEXT("aoa.escudo.aco"), 90, -1, 45);
+		Merchant->ConfigureEntry(TEXT("aoa.set102.elmo"), 80, -1, 40);
+		Merchant->ConfigureEntry(TEXT("aoa.set102.peitoral"), 140, -1, 70);
+		Merchant->ConfigureEntry(TEXT("aoa.set102.calca"), 90, -1, 45);
+		Merchant->ConfigureEntry(TEXT("aoa.set102.luvas"), 60, -1, 30);
+		Merchant->ConfigureEntry(TEXT("aoa.set102.botas"), 60, -1, 30);
+		Merchant->ConfigureEntry(TEXT("aoa.set102.asas"), 200, -1, 100);
 		// UE-CP-104: armadura modular Dragon (5 pecas) a venda por 1 zen cada
-		Merchant->ConfigureEntry(TEXT("aoa.dragon.elmo"), 1, 99, 1);
-		Merchant->ConfigureEntry(TEXT("aoa.dragon.peitoral"), 1, 99, 1);
-		Merchant->ConfigureEntry(TEXT("aoa.dragon.calca"), 1, 99, 1);
-		Merchant->ConfigureEntry(TEXT("aoa.dragon.luvas"), 1, 99, 1);
-		Merchant->ConfigureEntry(TEXT("aoa.dragon.botas"), 1, 99, 1);
+		Merchant->ConfigureEntry(TEXT("aoa.dragon.elmo"), 1, -1, 1);
+		Merchant->ConfigureEntry(TEXT("aoa.dragon.peitoral"), 1, -1, 1);
+		Merchant->ConfigureEntry(TEXT("aoa.dragon.calca"), 1, -1, 1);
+		Merchant->ConfigureEntry(TEXT("aoa.dragon.luvas"), 1, -1, 1);
+		Merchant->ConfigureEntry(TEXT("aoa.dragon.botas"), 1, -1, 1);
 		// UE-CP-119: Asas de Dragao (voo + botao Voar Rapido) a venda por 1 zen
-		Merchant->ConfigureEntry(TEXT("aoa.dragon.asas"), 1, 99, 1);
+		Merchant->ConfigureEntry(TEXT("aoa.dragon.asas"), 1, -1, 1);
 		Merchant->ConfigureEntry(TEXT("aoa.reliquia.monstro"), 40, 0, 25);
 		Merchant->ConfigureEntry(TEXT("aoa.frag.ardosia"), 8, 0, 4);
 	}
@@ -161,18 +161,18 @@ void AAoaMerchantActor::ApplyStockProfile()
 	{
 		// Comerciante de pocoes (Lorencia/U09.1): frasco de resina, fragmentos e compra de loot.
 		Merchant->MerchantName = TEXT("Boticaria de Lorencia");
-		Merchant->ConfigureEntry(TEXT("aoa.frasco.resina"), 15, 20, 7);
-		Merchant->ConfigureEntry(TEXT("aoa.frag.ardosia"), 8, 30, 4);
-		Merchant->ConfigureEntry(TEXT("aoa.placa.ferro"), 20, 10, 10);
+		Merchant->ConfigureEntry(TEXT("aoa.frasco.resina"), 15, -1, 7);
+		Merchant->ConfigureEntry(TEXT("aoa.frag.ardosia"), 8, -1, 4);
+		Merchant->ConfigureEntry(TEXT("aoa.placa.ferro"), 20, -1, 10);
 		Merchant->ConfigureEntry(TEXT("aoa.reliquia.monstro"), 40, 0, 25);
 	}
 	else if (bGoods)
 	{
 		Merchant->MerchantName = TEXT("Mercadora Elf");
-		Merchant->ConfigureEntry(TEXT("aoa.frasco.resina"), 15, 20, 7);
-		Merchant->ConfigureEntry(TEXT("aoa.frag.ardosia"), 8, 30, 4);
+		Merchant->ConfigureEntry(TEXT("aoa.frasco.resina"), 15, -1, 7);
+		Merchant->ConfigureEntry(TEXT("aoa.frag.ardosia"), 8, -1, 4);
 		Merchant->ConfigureEntry(TEXT("aoa.reliquia.monstro"), 40, 0, 25);
-		Merchant->ConfigureEntry(TEXT("aoa.placa.ferro"), 20, 10, 10);
+		Merchant->ConfigureEntry(TEXT("aoa.placa.ferro"), 20, -1, 10);
 	}
 	else if (bSpellMentor)
 	{
@@ -183,32 +183,32 @@ void AAoaMerchantActor::ApplyStockProfile()
 			const FName TomeId = FAoaItemRegistry::SpellTomeDefinitionId(TomeClass);
 			if (FAoaItemRegistry::Find(TomeId))
 			{
-				Merchant->ConfigureEntry(TomeId, FMath::Max(0, SpellTomePrice), FMath::Max(0, SpellTomeStock), FMath::Max(0, SpellTomePrice));
+				Merchant->ConfigureEntry(TomeId, FMath::Max(0, SpellTomePrice), -1, FMath::Max(0, SpellTomePrice));
 			}
 		}
 	}
 	else
 	{
 		// Perfil de laboratorio (preserva a demo/regressao R03-X/UE-CP-012).
-		Merchant->ConfigureEntry(TEXT("aoa.espada.aco"), 120, 2, 60);
-		Merchant->ConfigureEntry(TEXT("aoa.escudo.aco"), 90, 2, 45);
-		Merchant->ConfigureEntry(TEXT("aoa.frasco.resina"), 15, 10, 7);
-		Merchant->ConfigureEntry(TEXT("aoa.frag.ardosia"), 8, 20, 4);
+		Merchant->ConfigureEntry(TEXT("aoa.espada.aco"), 120, -1, 60);
+		Merchant->ConfigureEntry(TEXT("aoa.escudo.aco"), 90, -1, 45);
+		Merchant->ConfigureEntry(TEXT("aoa.frasco.resina"), 15, -1, 7);
+		Merchant->ConfigureEntry(TEXT("aoa.frag.ardosia"), 8, -1, 4);
 		Merchant->ConfigureEntry(TEXT("aoa.reliquia.monstro"), 40, 0, 25);
-		Merchant->ConfigureEntry(TEXT("aoa.set102.elmo"), 80, 2, 40);
-		Merchant->ConfigureEntry(TEXT("aoa.set102.peitoral"), 140, 2, 70);
-		Merchant->ConfigureEntry(TEXT("aoa.set102.calca"), 90, 2, 45);
-		Merchant->ConfigureEntry(TEXT("aoa.set102.luvas"), 60, 2, 30);
-		Merchant->ConfigureEntry(TEXT("aoa.set102.botas"), 60, 2, 30);
-		Merchant->ConfigureEntry(TEXT("aoa.set102.asas"), 200, 1, 100);
+		Merchant->ConfigureEntry(TEXT("aoa.set102.elmo"), 80, -1, 40);
+		Merchant->ConfigureEntry(TEXT("aoa.set102.peitoral"), 140, -1, 70);
+		Merchant->ConfigureEntry(TEXT("aoa.set102.calca"), 90, -1, 45);
+		Merchant->ConfigureEntry(TEXT("aoa.set102.luvas"), 60, -1, 30);
+		Merchant->ConfigureEntry(TEXT("aoa.set102.botas"), 60, -1, 30);
+		Merchant->ConfigureEntry(TEXT("aoa.set102.asas"), 200, -1, 100);
 		// UE-CP-104: armadura modular Dragon (5 pecas) a venda por 1 zen cada
-		Merchant->ConfigureEntry(TEXT("aoa.dragon.elmo"), 1, 99, 1);
-		Merchant->ConfigureEntry(TEXT("aoa.dragon.peitoral"), 1, 99, 1);
-		Merchant->ConfigureEntry(TEXT("aoa.dragon.calca"), 1, 99, 1);
-		Merchant->ConfigureEntry(TEXT("aoa.dragon.luvas"), 1, 99, 1);
-		Merchant->ConfigureEntry(TEXT("aoa.dragon.botas"), 1, 99, 1);
+		Merchant->ConfigureEntry(TEXT("aoa.dragon.elmo"), 1, -1, 1);
+		Merchant->ConfigureEntry(TEXT("aoa.dragon.peitoral"), 1, -1, 1);
+		Merchant->ConfigureEntry(TEXT("aoa.dragon.calca"), 1, -1, 1);
+		Merchant->ConfigureEntry(TEXT("aoa.dragon.luvas"), 1, -1, 1);
+		Merchant->ConfigureEntry(TEXT("aoa.dragon.botas"), 1, -1, 1);
 		// UE-CP-119: Asas de Dragao (voo + botao Voar Rapido) a venda por 1 zen
-		Merchant->ConfigureEntry(TEXT("aoa.dragon.asas"), 1, 99, 1);
+		Merchant->ConfigureEntry(TEXT("aoa.dragon.asas"), 1, -1, 1);
 	}
 }
 
@@ -242,7 +242,7 @@ bool AAoaMerchantActor::ConfigureFromOriginalShop(int32 ShopId)
 		Options.Luck = It.Luck != 0;
 		Options.AddOption = FMath::Clamp(It.Option, 0, 7);
 		Options.Excellent = FMath::Clamp(It.Excellent, 0, 63);
-		const int32 Available = It.Stock >= 0 ? It.Stock : (It.Level >= 6 ? 1 : 99);
+		const int32 Available = It.Stock;
 		Merchant->ConfigureStockItem(DefId, Price, Available, SellPrice, Options);
 		++Added;
 	}
@@ -253,7 +253,7 @@ bool AAoaMerchantActor::ConfigureFromOriginalShop(int32 ShopId)
 		static const TCHAR* DragonSaleIds[6] = { TEXT("aoa.dragon.elmo"), TEXT("aoa.dragon.peitoral"), TEXT("aoa.dragon.calca"), TEXT("aoa.dragon.luvas"), TEXT("aoa.dragon.botas"), TEXT("aoa.dragon.asas") };
 		for (const TCHAR* DragonId : DragonSaleIds)
 		{
-			if (FAoaItemRegistry::Find(FName(DragonId))) { Merchant->ConfigureEntry(FName(DragonId), 1, 99, 1); }
+			if (FAoaItemRegistry::Find(FName(DragonId))) { Merchant->ConfigureEntry(FName(DragonId), 1, -1, 1); }
 		}
 	}
 	OriginalShopId = ShopId;

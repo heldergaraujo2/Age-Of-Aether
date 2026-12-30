@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
 #include "World/AoaCashShopSubsystem.h"
+#include "UI/AoaClassicItemLayer.h"
 #include "AoaClassicCashShopWidget.generated.h"
 
 class AAoaCharacter;
@@ -24,6 +25,7 @@ public:
 	static constexpr float DesignHeight = 720.f;
 
 	virtual void NativeOnInitialized() override;
+	virtual void NativeDestruct() override;
 	virtual void NativeTick(const FGeometry& InGeometry, float InDeltaTime) override;
 	virtual FReply NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent) override;
 
@@ -66,7 +68,9 @@ protected:
 	FString Feedback;
 	bool bFeedbackError = false;
 	FString SummaryString;
-	float TickAccum = 0.f;
+	int64 LastBalance = -1;
+	FAoaClassicItemLayer ItemLayer;
+	UPROPERTY(Transient) TArray<TObjectPtr<UMaterialInstanceDynamic>> PreviewMaterials;
 
 	static constexpr int32 PerPage = 12;
 

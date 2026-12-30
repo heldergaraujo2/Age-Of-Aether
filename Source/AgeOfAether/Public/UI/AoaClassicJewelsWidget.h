@@ -66,6 +66,7 @@ protected:
 	bool bFeedbackError = false;
 	FString SummaryString;
 	FString DetailString;
+	FString LastPanelRevision;
 	float TickAccum = 0.f;
 
 	static constexpr int32 PerPage = 10;

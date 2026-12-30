@@ -1,4 +1,5 @@
 #include "UI/AoaClassicNpcTalkWidget.h"
+#include "AoaPanelRevision.h"
 #include "UI/AoaClientUiStyle.h"
 #include "Character/AoaCharacter.h"
 #include "Network/AoaGameClientSubsystem.h"
@@ -242,7 +243,10 @@ void UAoaClassicNpcTalkWidget::NativeTick(const FGeometry& InGeometry, float InD
 {
 	Super::NativeTick(InGeometry, InDeltaTime);
 	TickAccum += InDeltaTime;
-	if (TickAccum >= 0.3f) { TickAccum = 0.f; RefreshFromModel(); }
+	if (TickAccum >= 0.3f) {
+		TickAccum = 0.f;
+		if (AoaPanelRevision::Changed(LastPanelRevision, OwnerCharacter, GameClient ? FString::Printf(TEXT("%d/%d/%d/%d/%d/%d/%d/%d"), GameClient->GetSessionState(), GameClient->GetNpcTalkRewardResult(), GameClient->GetQuestWorldNpcClass(), GameClient->GetQuestWorldContribution(), GameClient->GetShopListCount(), GameClient->GetNpcTalkShopResult(), GameClient->GetGensFamily(), GameClient->GetGensContribution()) : FString())) { RefreshFromModel(); }
+	}
 }
 
 FReply UAoaClassicNpcTalkWidget::NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent)

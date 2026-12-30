@@ -1,4 +1,5 @@
 #include "UI/AoaClassicWarehouseWidget.h"
+#include "AoaPanelRevision.h"
 #include "UI/AoaClientUiStyle.h"
 #include "Character/AoaCharacter.h"
 #include "Items/AoaEquipmentComponent.h"
@@ -342,7 +343,10 @@ void UAoaClassicWarehouseWidget::NativeTick(const FGeometry& InGeometry, float I
 {
 	Super::NativeTick(InGeometry, InDeltaTime);
 	TickAccum += InDeltaTime;
-	if (TickAccum >= 0.5f) { TickAccum = 0.f; RefreshFromModel(); }
+	if (TickAccum >= 0.5f) {
+		TickAccum = 0.f;
+		if (AoaPanelRevision::Changed(LastPanelRevision, OwnerCharacter, WhSys ? WhSys->GetSummary(OwnerCharacter) : FString())) { RefreshFromModel(); }
+	}
 }
 
 FReply UAoaClassicWarehouseWidget::NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent)

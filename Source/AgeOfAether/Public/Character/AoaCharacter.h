@@ -924,6 +924,11 @@ protected:
 	/** Asa real Wing02 (SkeletalMesh proprio + anim) ligada ao osso Bone05 (Xulek DefaultWingBoneLink=47). */
 	UPROPERTY()
 	USkeletalMeshComponent* WingVisual = nullptr;
+	UPROPERTY() UStaticMeshComponent* StaticWingVisual = nullptr;
+	UPROPERTY() USkeletalMeshComponent* ClassTorsoVisual = nullptr;
+	FName MountedWingId;
+	bool bTownPose = false;
+	void UpdateWeaponPose(bool bTown);
 
 	/** Pecas base (set 01) e de equipamento (set 102) como SkeletalMeshes separados com leader pose. */
 	UPROPERTY() USkeletalMeshComponent* BaseHelmVisual = nullptr;

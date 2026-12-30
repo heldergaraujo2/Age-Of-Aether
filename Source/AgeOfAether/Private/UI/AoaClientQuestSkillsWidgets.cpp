@@ -79,7 +79,7 @@ void UAoaClientSkillsWidget::BuildTree()
 
 	InfoText = AoaClientUi::AddText(WidgetTree, RootCanvas, TEXT(""), FVector2D(X + 24.f, Y + 280.f), FVector2D(W - 48.f, 82.f), KQsText, 9, false, ETextJustify::Left, true);
 	FeedbackText = AoaClientUi::AddText(WidgetTree, RootCanvas, TEXT(""), FVector2D(X + 24.f, Y + 362.f), FVector2D(W - 48.f, 20.f), KQsOk, 9, false, ETextJustify::Center, true);
-	AoaClientUi::AddButton(WidgetTree, RootCanvas, TEXT("Ataque Basico  (Q)"), FVector2D(X + 24.f, Y + 386.f), FVector2D(160.f, 32.f), [this]() { OnBasicClicked(); }, TEXT("aba"), 10, KQsGold);
+	AoaClientUi::AddButton(WidgetTree, RootCanvas, TEXT("Ataque Basico  (F1)"), FVector2D(X + 24.f, Y + 386.f), FVector2D(160.f, 32.f), [this]() { OnBasicClicked(); }, TEXT("aba"), 10, KQsGold);
 	AoaClientUi::AddButton(WidgetTree, RootCanvas, TEXT("Habilidade  (Botao direito)"), FVector2D(X + 192.f, Y + 386.f), FVector2D(180.f, 32.f), [this]() { OnSkillClicked(); }, TEXT("aba"), 9, KQsGold);
 	AoaClientUi::AddButton(WidgetTree, RootCanvas, TEXT("<"), FVector2D(X + 380.f, Y + 386.f), FVector2D(44.f, 32.f), [this]() { OnPrevPageClicked(); }, TEXT("aba"), 11);
 	AoaClientUi::AddButton(WidgetTree, RootCanvas, TEXT(">"), FVector2D(X + 492.f, Y + 386.f), FVector2D(44.f, 32.f), [this]() { OnNextPageClicked(); }, TEXT("aba"), 11);
@@ -115,6 +115,7 @@ void UAoaClientSkillsWidget::RebuildDynamic()
 	if (!DynamicCanvas) { return; }
 	DynamicCanvas->ClearChildren();
 	ListedSkills.Reset();
+	CooldownLabels.Reset();
 	const float X = 360.f, Y = 96.f, W = 560.f;
 	AAoaCharacter* Char = OwnerCharacter;
 	UAoaCombatComponent* Combat = Char ? Char->GetCombat() : nullptr;
@@ -145,8 +146,17 @@ void UAoaClientSkillsWidget::RebuildDynamic()
 		const bool bSel = (S.SkillId == SelectedSkillId);
 		const bool bLearned = Combat && Combat->IsSkillLearned(S.SkillId);
 		const double Cd = Combat ? Combat->GetCooldownRemaining(S.SkillId, Now) : 0.0;
-		const FString Row = FString::Printf(TEXT("%d. %s%s   |   MP %d   |   x%.2f   |   %.0fcm   |   %s"), Idx + 1, bLearned ? TEXT("[APRENDIDA] ") : TEXT(""), *S.DisplayName.ToString(), S.ManaCost, S.DamageMultiplier, S.RangeCm, Cd > 0.01 ? *FString::Printf(TEXT("Recarga %.1fs"), Cd) : TEXT("Pronta"));
-		AoaClientUi::AddButton(WidgetTree, DynamicCanvas, Row, FVector2D(X + 24.f, Y + 80.f + i * 32.f), FVector2D(W - 48.f, 30.f), [this, Id = S.SkillId]() { SelectSkillInternal(Id); }, bSel ? TEXT("row_active") : TEXT("row"), 9, bLearned ? KQsOk : (bSel ? KQsGold : KQsText));
+		const FVector2D Pos(X + 24.f, Y + 80.f + i * 32.f);
+		auto* Btn = AoaClientUi::AddButton(WidgetTree, DynamicCanvas, TEXT(""), Pos, FVector2D(W - 48.f, 30.f),
+			[this, Id = S.SkillId]() { SelectSkillInternal(Id); }, bSel ? TEXT("row_active") : TEXT("row"), 9);
+		if (Btn) { Btn->SetToolTipText(S.DisplayName); }
+		AoaClientUi::AddText(WidgetTree, DynamicCanvas, FString::Printf(TEXT("%d. %s"), Idx + 1, *S.DisplayName.ToString()),
+			Pos + FVector2D(8,6), FVector2D(245,20), bSel ? KQsGold : (bLearned ? KQsOk : KQsText), 9, true);
+		AoaClientUi::AddText(WidgetTree, DynamicCanvas, FString::Printf(TEXT("MP %d    %.0f cm"), S.ManaCost, S.RangeCm),
+			Pos + FVector2D(260,6), FVector2D(140,20), KQsText, 9);
+		CooldownLabels.Add(AoaClientUi::AddText(WidgetTree, DynamicCanvas,
+			Cd > 0.01 ? FString::Printf(TEXT("%.1f s"), Cd) : FString(TEXT("Pronta")),
+			Pos + FVector2D(402,6), FVector2D(98,20), KQsGold, 9, false, ETextJustify::Right));
 	}
 	if (InfoText)
 	{
@@ -155,7 +165,7 @@ void UAoaClientSkillsWidget::RebuildDynamic()
 			const bool bLearned = Combat && Combat->IsSkillLearned(S->SkillId);
 			InfoText->SetText(FText::FromString(FString::Printf(TEXT("%s  (%s)%s\nMana: %d  |  Recarga: %.1fs  |  Dano: x%.2f  |  Alcance: %.0f cm\n%s"),
 				*S->DisplayName.ToString(), *S->SkillId.ToString(), bLearned ? TEXT("  [APRENDIDA]") : TEXT(""), S->ManaCost, S->CooldownSeconds, S->DamageMultiplier, S->RangeCm,
-				S->bBasicAttack ? TEXT("Ataque basico corpo a corpo (tecla Q).") : TEXT("Habilidade (botao direito): selecione na lista e use; requer alvo no alcance e mana."))));
+				S->bBasicAttack ? TEXT("Ataque basico corpo a corpo (tecla F1).") : (Combat && Combat->IsSelfCast(S->SkillId) ? TEXT("Botao direito ou lateral para usar em si mesmo.") : TEXT("Botao direito ou lateral sobre o alvo. Confira mana e alcance.")))));
 		}
 	}
 	const FString ClassName = AoaServerClassDisplayName(Char ? Char->GetCharacterClassIndex() : -1);
@@ -176,7 +186,17 @@ void UAoaClientSkillsWidget::NativeTick(const FGeometry& InGeometry, float InDel
 {
 	Super::NativeTick(InGeometry, InDeltaTime);
 	TickAccum += InDeltaTime;
-	if (TickAccum >= 0.25f) { TickAccum = 0.f; RefreshFromModel(); }
+	if (TickAccum < 0.15f || !OwnerCharacter || !OwnerCharacter->GetCombat() || !GetWorld()) { return; }
+	TickAccum = 0.f;
+	const double Now = GetWorld()->GetTimeSeconds();
+	for (int32 I = 0; I < ListedSkills.Num() && I < CooldownLabels.Num(); ++I)
+	{
+		auto* Label = CooldownLabels[I].Get();
+		if (!Label) { continue; }
+		const double Cd = OwnerCharacter->GetCombat()->GetCooldownRemaining(ListedSkills[I], Now);
+		const FString Value = Cd > 0.01 ? FString::Printf(TEXT("%.1f s"), Cd) : FString(TEXT("Pronta"));
+		if (Label->GetText().ToString() != Value) { Label->SetText(FText::FromString(Value)); }
+	}
 }
 
 FReply UAoaClientSkillsWidget::NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent)
@@ -284,7 +304,7 @@ void UAoaClientSkillsWidget::OnSkillClicked()
 	{
 		OwnerCharacter->SetSelectedSkill(SelectedSkillId);
 		OwnerCharacter->TryUseSkillNearest();
-		if (FeedbackText) { FeedbackText->SetText(FText::FromString(FString::Printf(TEXT("Habilidade %s solicitada ao dominio."), *SelectedSkillId.ToString()))); }
+		if (FeedbackText) { FeedbackText->SetText(FText::GetEmpty()); }
 	}
 	RefreshFromModel();
 }
@@ -409,7 +429,17 @@ void UAoaClientQuestWidget::NativeTick(const FGeometry& InGeometry, float InDelt
 {
 	Super::NativeTick(InGeometry, InDeltaTime);
 	TickAccum += InDeltaTime;
-	if (TickAccum >= 1.0f) { TickAccum = 0.f; RefreshFromModel(); }
+	if (TickAccum < 1.f || !GetWorld()) { return; }
+	TickAccum = 0.f;
+	auto* Ev = GetWorld()->GetSubsystem<UAoaEventSubsystem>();
+	if (!Ev) { return; }
+	Ev->UpdateSchedule();
+	FString List;
+	for (const auto& St : Ev->GetEventStates())
+	{
+		List += FString::Printf(TEXT("%s|%d|%d|%d;"), *St.EventId.ToString(), int32(St.Phase), int32(St.bParticipant), St.Kills);
+	}
+	if (List != LastEventList) { LastEventList = List; RefreshFromModel(); }
 }
 
 FReply UAoaClientQuestWidget::NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent)

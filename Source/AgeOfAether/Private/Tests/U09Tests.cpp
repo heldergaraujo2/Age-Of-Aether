@@ -804,10 +804,10 @@ bool FAoaU0911MerchantsKit::RunTest(const FString&)
 	TestEqual(TEXT("nome mercadora"), Elf->GetMerchantDisplayName(), FString(TEXT("Mercadora Elf")));
 	TestTrue(TEXT("corpo 3D Smith01"), Smith->GetBodyMesh() && Smith->GetBodyMesh()->GetSkeletalMeshAsset() && Smith->GetBodyMesh()->GetSkeletalMeshAsset()->GetName().Contains(TEXT("NPC_Smith")));
 	TestTrue(TEXT("corpo 3D ElfMerchant01"), Elf->GetBodyMesh() && Elf->GetBodyMesh()->GetSkeletalMeshAsset() && Elf->GetBodyMesh()->GetSkeletalMeshAsset()->GetName().Contains(TEXT("ElfMerchant")));
-	TestEqual(TEXT("estoque espada no ferreiro"), Smith->GetMerchant()->GetStock(TEXT("aoa.espada.aco")), 3);
+	TestEqual(TEXT("estoque espada no ferreiro"), Smith->GetMerchant()->GetStock(TEXT("aoa.espada.aco")), -1);
 	TestEqual(TEXT("ferreiro compra reliquia por 25"), Smith->GetMerchant()->GetSellPrice(TEXT("aoa.reliquia.monstro")), 25);
 	TestEqual(TEXT("elf nao vende reliquia (estoque 0)"), Elf->GetMerchant()->GetStock(TEXT("aoa.reliquia.monstro")), 0);
-	TestEqual(TEXT("elf vende frasco"), Elf->GetMerchant()->GetStock(TEXT("aoa.frasco.resina")), 20);
+	TestEqual(TEXT("elf vende frasco"), Elf->GetMerchant()->GetStock(TEXT("aoa.frasco.resina")), -1);
 	TestTrue(TEXT("enum de papeis futuros presente"), (int32)EAoaNpcRole::QuestGiver != (int32)EAoaNpcRole::Merchant && (int32)EAoaNpcRole::Teleporter != (int32)EAoaNpcRole::Merchant && (int32)EAoaNpcRole::Storage != (int32)EAoaNpcRole::Merchant);
 
 	// kit inicial do mundo + compra no ferreiro + equipamento integrados
@@ -820,7 +820,7 @@ bool FAoaU0911MerchantsKit::RunTest(const FString&)
 	const FAoaTradeResult Buy = Smith->GetMerchant()->TryBuy(Char->GetWallet(), Char->GetInventory(), TEXT("aoa.espada.aco"), 1);
 	TestTrue(TEXT("compra da espada no ferreiro"), Buy.bSuccess);
 	TestEqual(TEXT("saldo 400-120=280"), Char->GetWallet()->GetBalance(), (int64)280);
-	TestEqual(TEXT("estoque baixou para 2"), Smith->GetMerchant()->GetStock(TEXT("aoa.espada.aco")), 2);
+	TestEqual(TEXT("oferta continua ilimitada"), Smith->GetMerchant()->GetStock(TEXT("aoa.espada.aco")), -1);
 	FGuid SwordId;
 	const FAoaInventorySnapshot Inv = Char->GetInventory()->QuerySnapshot();
 	for (const FAoaItemInstance& I : Inv.Items) { if (I.DefinitionId == FName(TEXT("aoa.espada.aco"))) { SwordId = I.InstanceId; break; } }

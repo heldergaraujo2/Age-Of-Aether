@@ -1,5 +1,6 @@
 #include "Character/AoaCharacter.h"
 
+#include "Character/AoaVisualCatalog.h"
 #include "Animation/AnimSequence.h"
 #include "Animation/AoaDragonBlendAnimInstance.h"
 #include "Blueprint/UserWidget.h"
@@ -299,6 +300,8 @@ void AAoaCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCompon
 	PlayerInputComponent->BindAction(TEXT("InteractCollect"), IE_Pressed, this, &AAoaCharacter::TryCollectNearestLoot);
 	PlayerInputComponent->BindAction(TEXT("AttackBasic"), IE_Pressed, this, &AAoaCharacter::TryBasicAttackNearest);
 	PlayerInputComponent->BindAction(TEXT("SkillPrimary"), IE_Pressed, this, &AAoaCharacter::TryUseSkillNearest);
+	PlayerInputComponent->BindKey(EKeys::ThumbMouseButton, IE_Pressed, this, &AAoaCharacter::TryUseSkillNearest);
+	PlayerInputComponent->BindKey(EKeys::MiddleMouseButton, IE_Pressed, this, &AAoaCharacter::TryUseSkillNearest);
 	// UE-CP-121: Q/W/E/R pocoes (original) e 1..5 hotbar de skills (original)
 	PlayerInputComponent->BindAction(TEXT("QuickPotionHP"), IE_Pressed, this, &AAoaCharacter::UseQuickPotionHP);
 	PlayerInputComponent->BindAction(TEXT("QuickPotionMP"), IE_Pressed, this, &AAoaCharacter::UseQuickPotionMP);
@@ -646,12 +649,12 @@ void AAoaCharacter::Tick(float DeltaSeconds)
 		{
 			PlayAnimState(Desired);
 		}
-		else if (AnimState == EAoaAnimState::Move && ((bUsingWalkClip != (bWalkMode || IsInSafeZone())) || (bUsingWingFlyClip != bWingHoverMode)))
+		else if (AnimState == EAoaAnimState::Move && ((bUsingWalkClip != ((bWalkMode || bTownPose) && !bWingHoverMode && !bFlying)) || (bUsingWingFlyClip != (bWingHoverMode || bFlying))))
 		{
 			// troca Walk/Run/Fly quando o modo de locomocao/safe zone/asas muda em movimento
 			PlayAnimState(EAoaAnimState::Move);
 		}
-		else if (AnimState == EAoaAnimState::Idle && bUsingWingFlyClip != bWingHoverMode)
+		else if (AnimState == EAoaAnimState::Idle && bUsingWingFlyClip != (bWingHoverMode || bFlying))
 		{
 			PlayAnimState(EAoaAnimState::Idle);
 		}
@@ -1315,7 +1318,7 @@ void AAoaCharacter::PlayClip(UAnimSequence* Clip, bool bLoop)
 {
 	if (!CharacterMesh || !Clip) { return; }
 	CharacterMesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
-	CharacterMesh->SetRelativeLocation(MeshBaseOffset);
+	CharacterMesh->SetRelativeLocation(MeshBaseOffset + FVector(0.f, 0.f, CurrentWingHoverZ));
 	CharacterMesh->PlayAnimation(Clip, bLoop);
 	// U09.3: SingleNode aplica CombinedPlayRate = PlayRate * Sequence->RateScale. Manter PlayRate=1.0 para
 	// usar o RateScale original do asset (duracao Xulek exata); SetPlayRate(RateScale) causava lentidao extrema.
@@ -1334,13 +1337,13 @@ void AAoaCharacter::PlayAnimState(EAoaAnimState NewState, bool bTemporary, float
 	switch (NewState)
 	{
 	case EAoaAnimState::Idle:
-		bUsingWingFlyClip = bWingHoverMode;
+		bUsingWingFlyClip = bWingHoverMode || bFlying;
 		Clip = GetLocomotionClipFor(true);
 		bLoop = true;
 		break;
 	case EAoaAnimState::Move:
-		bUsingWalkClip = (bWalkMode || IsInSafeZone()) && !bWingHoverMode;
-		bUsingWingFlyClip = bWingHoverMode;
+		bUsingWalkClip = (bWalkMode || IsInSafeZone()) && !bWingHoverMode && !bFlying;
+		bUsingWingFlyClip = bWingHoverMode || bFlying;
 		Clip = GetLocomotionClipFor(false);
 		bLoop = true;
 		break;
@@ -1706,11 +1709,30 @@ void AAoaCharacter::SyncEquipmentToServer()
 	}
 }
 
+void AAoaCharacter::UpdateWeaponPose(bool bTown)
+{
+	if (!CharacterMesh) { return; }
+	auto Place = [this, bTown](UStaticMeshComponent* Item, const TCHAR* Hand, bool bShield)
+	{
+		if (!Item) { return; }
+		const FName Socket(bTown ? TEXT("Bone05") : Hand);
+		Item->AttachToComponent(CharacterMesh, FAttachmentTransformRules::SnapToTargetNotIncludingScale, Socket);
+		if (bTown)
+		{
+			Item->SetRelativeLocationAndRotation(bShield ? FVector(-7,0,2) : FVector(-11,-6,0),
+				bShield ? FRotator(0,90,0) : FRotator(-32,90,0));
+		}
+		else { Item->SetRelativeLocationAndRotation(FVector::ZeroVector, FRotator::ZeroRotator); }
+	};
+	Place(SwordVisual, TEXT("knife_gdf"), false);
+	Place(ShieldVisual, TEXT("hand_bofdgne01"), true);
+}
+
 void AAoaCharacter::RefreshEquipmentVisuals()
 {
 	// Pecas base (set 01) e de equipamento (set 102) como SkeletalMeshes separados que seguem o
 	// esqueleto/animacao do CharacterMesh via LeaderPose (equivalente UE ao attachment rigido do Xulek).
-	auto EnsurePiece = [this](USkeletalMeshComponent*& Comp, const TCHAR* Name, const TCHAR* MeshPath, bool bVisible)
+	auto EnsurePiece = [this](USkeletalMeshComponent*& Comp, const TCHAR* Name, const TCHAR* MeshPath, bool bVisible, USkeletalMesh* Custom = nullptr)
 	{
 		if (!Comp)
 		{
@@ -1719,16 +1741,19 @@ void AAoaCharacter::RefreshEquipmentVisuals()
 			Comp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 			Comp->RegisterComponent();
 			Comp->AttachToComponent(CharacterMesh, FAttachmentTransformRules::KeepRelativeTransform);
-			if (USkeletalMesh* Mesh = LoadObject<USkeletalMesh>(nullptr, MeshPath))
-			{
-				Comp->SetSkeletalMeshAsset(Mesh);
-			}
-			Comp->SetLeaderPoseComponent(CharacterMesh);
 			Comp->SetRelativeLocation(FVector::ZeroVector);
 			Comp->SetRelativeRotation(FRotator::ZeroRotator);
 			Comp->SetRelativeScale3D(FVector(1.f));
 		}
-		Comp->SetVisibility(bVisible, true);
+		USkeletalMesh* Desired = Custom ? Custom : LoadObject<USkeletalMesh>(nullptr, MeshPath);
+		if (Desired && Comp->GetSkeletalMeshAsset() != Desired)
+		{
+			Comp->SetLeaderPoseComponent(nullptr);
+			Comp->EmptyOverrideMaterials();
+			Comp->SetSkeletalMeshAsset(Desired);
+			Comp->SetLeaderPoseComponent(CharacterMesh, true);
+		}
+		Comp->SetVisibility(bVisible && Desired, false);
 	};
 	const bool bHelm = Equipment && Equipment->HasEquipped(EAoaEquipmentSlot::Helm);
 	const bool bArmor = Equipment && Equipment->HasEquipped(EAoaEquipmentSlot::Armor);
@@ -1750,11 +1775,18 @@ void AAoaCharacter::RefreshEquipmentVisuals()
 	const bool bDragonPants = IsDragonSlot(EAoaEquipmentSlot::Pants);
 	const bool bDragonBoots = IsDragonSlot(EAoaEquipmentSlot::Boots);
 	// CharacterMesh exibe o torso base (set 01); oculto quando o peitoral 102 ou o peitoral Dragon esta equipado.
-	if (CharacterMesh) { CharacterMesh->SetVisibility(!(bArmor || bDragonArmor), true); }
-	EnsurePiece(BaseHelmVisual, TEXT("AoaBaseHelm"), TEXT("/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_BaseHelm.PlayerHero_BaseHelm"), !(bHelm || bDragonHelm));
-	EnsurePiece(BaseGloveVisual, TEXT("AoaBaseGlove"), TEXT("/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_BaseGlove.PlayerHero_BaseGlove"), !(bGloves || bDragonGloves));
-	EnsurePiece(BasePantVisual, TEXT("AoaBasePant"), TEXT("/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_BasePant.PlayerHero_BasePant"), !(bPants || bDragonPants));
-	EnsurePiece(BaseBootVisual, TEXT("AoaBaseBoot"), TEXT("/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_BaseBoot.PlayerHero_BaseBoot"), !(bBoots || bDragonBoots));
+	USkeletalMesh* Torso = AoaVisualCatalog::Part(CharacterClassIndex, TEXT("Armor"), CharacterMesh);
+	if (CharacterMesh)
+	{
+		CharacterMesh->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+		CharacterMesh->SetVisibility(!Torso && !bArmor && !bDragonArmor, false);
+	}
+	if (Torso) { EnsurePiece(ClassTorsoVisual, TEXT("AoaClassTorso"), TEXT(""), !bArmor && !bDragonArmor, Torso); }
+	else if (ClassTorsoVisual) { ClassTorsoVisual->SetVisibility(false); }
+	EnsurePiece(BaseHelmVisual, TEXT("AoaBaseHelm"), TEXT("/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_BaseHelm.PlayerHero_BaseHelm"), !(bHelm || bDragonHelm), AoaVisualCatalog::Part(CharacterClassIndex, TEXT("Helm"), CharacterMesh));
+	EnsurePiece(BaseGloveVisual, TEXT("AoaBaseGlove"), TEXT("/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_BaseGlove.PlayerHero_BaseGlove"), !(bGloves || bDragonGloves), AoaVisualCatalog::Part(CharacterClassIndex, TEXT("Glove"), CharacterMesh));
+	EnsurePiece(BasePantVisual, TEXT("AoaBasePant"), TEXT("/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_BasePant.PlayerHero_BasePant"), !(bPants || bDragonPants), AoaVisualCatalog::Part(CharacterClassIndex, TEXT("Pant"), CharacterMesh));
+	EnsurePiece(BaseBootVisual, TEXT("AoaBaseBoot"), TEXT("/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_BaseBoot.PlayerHero_BaseBoot"), !(bBoots || bDragonBoots), AoaVisualCatalog::Part(CharacterClassIndex, TEXT("Boot"), CharacterMesh));
 	EnsurePiece(EquipHelmVisual, TEXT("AoaEquipHelm"), TEXT("/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_EquipHelm.PlayerHero_EquipHelm"), bHelm && !bDragonHelm);
 	EnsurePiece(EquipArmorVisual, TEXT("AoaEquipArmor"), TEXT("/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_EquipArmor.PlayerHero_EquipArmor"), bArmor && !bDragonArmor);
 	EnsurePiece(EquipGloveVisual, TEXT("AoaEquipGlove"), TEXT("/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_EquipGlove.PlayerHero_EquipGlove"), bGloves && !bDragonGloves);
@@ -1806,35 +1838,20 @@ void AAoaCharacter::RefreshEquipmentVisuals()
 		TEXT("/Game/AgeOfAether/Equipment/Shield01/Shield01.Shield01"), TEXT("hand_bofdgne01"));
 
 	const bool bDragonWings = IsDragonSlot(EAoaEquipmentSlot::Wings);
-	// Asa real Wing02 (SkeletalMesh + anim proprio) ligada ao osso Bone05 (Xulek DefaultWingBoneLink=47).
-	if (bWings && !bDragonWings)
+	UpdateWeaponPose(IsInSafeZone());
+	FAoaEquippedEntry Entry;
+	const FName DesiredWing = bWings && !bDragonWings && Equipment->GetEquipped(EAoaEquipmentSlot::Wings, Entry) ? Entry.DefinitionId : NAME_None;
+	if (DesiredWing != MountedWingId || (!DesiredWing.IsNone() && !WingVisual && !StaticWingVisual))
 	{
-		if (!WingVisual)
+		if (WingVisual) { WingVisual->DestroyComponent(); WingVisual = nullptr; }
+		if (StaticWingVisual) { StaticWingVisual->DestroyComponent(); StaticWingVisual = nullptr; }
+		MountedWingId = DesiredWing;
+		if (!DesiredWing.IsNone())
 		{
-			WingVisual = NewObject<USkeletalMeshComponent>(this, TEXT("AoaWingVisual"));
-			WingVisual->SetMobility(EComponentMobility::Movable);
-			WingVisual->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-			WingVisual->RegisterComponent();
-			WingVisual->AttachToComponent(CharacterMesh, FAttachmentTransformRules::SnapToTargetNotIncludingScale, TEXT("Bone05"));
-			WingVisual->SetRelativeLocationAndRotation(FVector::ZeroVector, FRotator::ZeroRotator);
-			WingVisual->SetRelativeScale3D(FVector(1.f));
-			if (USkeletalMesh* WingMesh = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/AgeOfAether/Equipment/Wing02/Wing02.Wing02")))
-			{
-				WingVisual->SetSkeletalMeshAsset(WingMesh);
-			}
-			WingVisual->SetAnimationMode(EAnimationMode::AnimationSingleNode);
-			if (UAnimSequence* WingAnim = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/AgeOfAether/Equipment/Wing02/Wing02_Act00.Wing02_Act00")))
-			{
-				WingVisual->PlayAnimation(WingAnim, true);
-				WingVisual->SetPlayRate(1.0f);
-			}
+			const auto Mounted = AoaVisualCatalog::AttachWings(this, CharacterMesh, DesiredWing);
+			WingVisual = Mounted.Rig;
+			StaticWingVisual = Mounted.Static;
 		}
-		WingVisual->SetVisibility(true, true);
-	}
-	else if (WingVisual)
-	{
-		WingVisual->DestroyComponent();
-		WingVisual = nullptr;
 	}
 
 	// UE-CP-119: Asas de Dragao (SK_Asas_Dragon + 8 animacoes proprias; mesmo espaco da armadura Dragon)
@@ -2218,7 +2235,7 @@ bool AAoaCharacter::IsEquipmentPieceVisible(EAoaEquipmentSlot Slot) const
 	case EAoaEquipmentSlot::Pants: return (bDragonPiecesEquipped[3] && DragonVis(3)) || (Vis(EquipPantVisual) && !Vis(BasePantVisual));
 	case EAoaEquipmentSlot::Gloves: return (bDragonPiecesEquipped[2] && DragonVis(2)) || (Vis(EquipGloveVisual) && !Vis(BaseGloveVisual));
 	case EAoaEquipmentSlot::Boots: return (bDragonPiecesEquipped[4] && DragonVis(4)) || (Vis(EquipBootVisual) && !Vis(BaseBootVisual));
-	case EAoaEquipmentSlot::Wings: return Vis(WingVisual) || Vis(DragonWingsVisual);
+	case EAoaEquipmentSlot::Wings: return Vis(WingVisual) || Vis(StaticWingVisual) || Vis(DragonWingsVisual);
 	case EAoaEquipmentSlot::Weapon: return Vis(SwordVisual);
 	case EAoaEquipmentSlot::Shield: return Vis(ShieldVisual);
 	default: return false;
@@ -2397,7 +2414,7 @@ void AAoaCharacter::SetFlying(bool bNewFlying)
 void AAoaCharacter::UpdateFlight(float DeltaSeconds)
 {
 	if (!bFlightConfigLoaded) { LoadFlightConfig(); }
-	const bool bEnabledNow = bDragonWingsEquipped && bFlightCfgEnabled && !bPlayerDead;
+	const bool bEnabledNow = bDragonWingsEquipped && bFlightCfgEnabled && !bPlayerDead && !IsInSafeZone();
 	if (bFlightEnabled != bEnabledNow)
 	{
 		bFlightEnabled = bEnabledNow;
@@ -2572,7 +2589,7 @@ void AAoaCharacter::LoadGameplayConfig()
 	bGameplayCfgLoaded = true;
 	bWingHoverEnabled = true; bWingHoverSafeZoneGrounded = true;
 	WingFlyActIndex = 34; WingStopFlyActIndex = 11;
-	SafeZoneSpeed = 300.f; NormalRunSpeed = FMath::Max(100.f, WalkSpeed); WingFlySpeed = 440.f; WingHoverZOffset = 0.f; WingHoverLerp = 8.f;
+	SafeZoneSpeed = 300.f; NormalRunSpeed = FMath::Max(100.f, WalkSpeed); WingFlySpeed = 440.f; WingHoverZOffset = 38.f; WingHoverLerp = 8.f;
 	PotionCooldownSeconds = 0.4;
 	// defaults iguais a GameServerInfo - Common.dat (Potion Settings)
 	const int32 PotionDefaults[24] = { 10, 20, 30, 40, 20, 30, 40, 25, 35, 45, 10, 5, 25, 10, 45, 20, 100, 100, 65, 0, 0, 0, 0, 0 };
@@ -2594,7 +2611,8 @@ void AAoaCharacter::LoadGameplayConfig()
 		SafeZoneSpeed = FMath::Clamp(static_cast<float>(NumF(WH, TEXT("safe_zone_speed"), SafeZoneSpeed)), 50.f, 2000.f);
 		NormalRunSpeed = FMath::Clamp(static_cast<float>(NumF(WH, TEXT("run_speed"), NormalRunSpeed)), 50.f, 2000.f);
 		WingFlySpeed = FMath::Clamp(static_cast<float>(NumF(WH, TEXT("wing_fly_speed"), WingFlySpeed)), 50.f, 4000.f);
-		WingHoverZOffset = FMath::Clamp(static_cast<float>(NumF(WH, TEXT("hover_z_cm"), 0.0)), -100.f, 300.f);
+		const float ConfigHeight = static_cast<float>(NumF(WH, TEXT("hover_z_cm"), 38.0));
+		WingHoverZOffset = ConfigHeight > 0.f ? FMath::Clamp(ConfigHeight, 1.f, 300.f) : 38.f;
 		WingHoverLerp = FMath::Clamp(static_cast<float>(NumF(WH, TEXT("hover_transition_speed"), 8.0)), 0.5f, 60.f);
 		auto GetAct = [&WH](const TCHAR* Key, int32 D) { const TSharedPtr<FJsonValue> V = WH->TryGetField(Key); if (V.IsValid() && V->Type == EJson::String) { const FString S = V->AsString(); int32 Idx = INDEX_NONE; if (S.FindLastChar(TEXT('_'), Idx) && S.Len() - Idx <= 4) { return FCString::Atoi(*S.Mid(Idx + 1)); } } return D; };
 		WingFlyActIndex = FMath::Clamp(GetAct(TEXT("fly_anim"), 34), 0, 283);
@@ -2689,6 +2707,9 @@ void AAoaCharacter::UpdateSafeZoneAndLocomotionSpeed(float DeltaSeconds)
 {
 	if (!bGameplayCfgLoaded) { LoadGameplayConfig(); }
 	const bool bSafe = IsInSafeZone();
+	const bool bChangedTown = bTownPose != bSafe;
+	bTownPose = bSafe;
+	if (bChangedTown) { UpdateWeaponPose(bSafe); }
 	const bool bHoverNow = bWingHoverEnabled && HasWingsEquipped() && !bFlying && !bPlayerDead && (!bSafe || !bWingHoverSafeZoneGrounded);
 	if (bHoverNow != bWingHoverMode)
 	{
@@ -2697,6 +2718,10 @@ void AAoaCharacter::UpdateSafeZoneAndLocomotionSpeed(float DeltaSeconds)
 		else if (!bWingHoverMode && bPrevWingHoverForAnim && !bFlying && bDragonWingsEquipped) { PlayDragonWingsClip(3, false); } // Pouso -> Vigilia
 	}
 	bPrevWingHoverForAnim = bWingHoverMode;
+	if (bChangedTown && !bPlayerDead && !bTempAnimActive && (AnimState == EAoaAnimState::Idle || AnimState == EAoaAnimState::Move))
+	{
+		PlayAnimState(GetVelocity().Size2D() > 20.f ? EAoaAnimState::Move : EAoaAnimState::Idle);
+	}
 	UCharacterMovementComponent* Move = GetCharacterMovement();
 	if (Move && !bFlying)
 	{
@@ -2714,23 +2739,27 @@ UAnimSequence* AAoaCharacter::GetRawActClip(int32 ActIndex)
 {
 	if (ActIndex < 0) { return nullptr; }
 	if (TObjectPtr<UAnimSequence>* Found = RawActClips.Find(ActIndex)) { return Found->Get(); }
-	const FString Name = FString::Printf(TEXT("PlayerHero_Act%03d"), ActIndex);
-	const FString Path = FString::Printf(TEXT("/Game/AgeOfAether/Characters/PlayerHero/%s.%s"), *Name, *Name);
-	UAnimSequence* Clip = LoadObject<UAnimSequence>(nullptr, *Path);
+	UAnimSequence* Clip = AoaVisualCatalog::Action(ActIndex, CharacterMesh);
 	RawActClips.Add(ActIndex, Clip);
 	return Clip;
 }
 
 UAnimSequence* AAoaCharacter::GetLocomotionClipFor(bool bIdle)
 {
-	if (bWingHoverMode)
+	const bool bFemale = CharacterClassIndex == 2 || CharacterClassIndex == 5;
+	const bool bSafe = IsInSafeZone();
+	if (!bSafe && (bWingHoverMode || bFlying))
 	{
-		// fora da area segura com asas: PlayerStopFly (act 11) parado / PlayerFly (act 34) em movimento (original)
-		if (UAnimSequence* FlyClip = GetRawActClip(bIdle ? WingStopFlyActIndex : WingFlyActIndex)) { return FlyClip; }
+		if (auto* Fly = GetRawActClip(bIdle ? WingStopFlyActIndex : WingFlyActIndex)) { return Fly; }
+	}
+	if (bSafe || !Equipment || !Equipment->HasEquipped(EAoaEquipmentSlot::Weapon))
+	{
+		const int32 Neutral = bIdle ? 0 : (bSafe || bWalkMode ? 15 : 25);
+		if (bFemale && Neutral != 25) { if (auto* Female = GetRawActClip(Neutral + 1)) { return Female; } }
+		if (auto* Common = GetRawActClip(Neutral)) { return Common; }
 	}
 	if (bIdle) { return AnimIdle; }
-	const bool bUseWalk = bWalkMode || IsInSafeZone();
-	return bUseWalk ? (AnimWalk ? AnimWalk : AnimRun) : (AnimRun ? AnimRun : AnimMove);
+	return (bWalkMode || bSafe) ? (AnimWalk ? AnimWalk : AnimRun) : (AnimRun ? AnimRun : AnimMove);
 }
 
 UAnimSequence* AAoaCharacter::PickSkillAnim(const FAoaSkillDef* Def)
@@ -2739,6 +2768,16 @@ UAnimSequence* AAoaCharacter::PickSkillAnim(const FAoaSkillDef* Def)
 	// 150 elf, 151 teleporte, 152 flash, 153 inferno, 154 hell, 160 chain lightning, 168 drain, 172 summon,
 	// 183 gigantic storm, 184 flame strike, 185 lightning shock.
 	if (!Def) { return AnimSkill ? AnimSkill : AnimSkill2; }
+	const FString Explicit = AoaVisualCatalog::Path(TEXT("skill.") + Def->SkillId.ToString());
+	if (!Explicit.IsEmpty() && CharacterMesh && CharacterMesh->GetSkeletalMeshAsset())
+	{
+		auto* Specific = LoadObject<UAnimSequence>(nullptr, *Explicit, nullptr, LOAD_NoWarn);
+		if (Specific && Specific->GetSkeleton() == CharacterMesh->GetSkeletalMeshAsset()->GetSkeleton())
+		{
+			LastSkillAnimName = Specific->GetName();
+			return Specific;
+		}
+	}
 	const FString N = Def->DisplayName.ToString().ToLower();
 	auto TryActs = [this](std::initializer_list<int32> Acts) -> UAnimSequence* { for (int32 A : Acts) { if (UAnimSequence* C = GetRawActClip(A)) { return C; } } return nullptr; };
 	UAnimSequence* Pick = nullptr;
@@ -5959,13 +5998,34 @@ void AAoaCharacter::TryBasicAttackNearest()
 void AAoaCharacter::TryUseSkillNearest()
 {
 	if (bPlayerDead) { Notify(TEXT("Voce esta morto - aguarde o respawn"), 2.0f); return; }
-	const bool bUseSelected = !SelectedSkillId.IsNone() && Combat->FindSkill(SelectedSkillId) != nullptr;
-	// UE-CP-121: sem skill selecionada, usa o slot 1 do hotbar (se atribuido) ou o Golpe Ardosiano
-	const FName CastId = bUseSelected ? SelectedSkillId : (!SkillSlots[0].IsNone() ? SkillSlots[0] : FAoaSkillRegistry::ArdosianStrikeId);
-	AAoaEnemyActor* Enemy = ResolveCombatTarget(CastId);
-	if (!Enemy) { Notify(TEXT("Habilidade sem alvo vivo"), 2.5f); return; }
-	CurrentTarget = Enemy;
-	const FAoaCombatResult R = Combat->ExecuteAttack(CastId, Enemy, GetNowSeconds());
+	if (!Combat) { Notify(TEXT("Combate indisponivel"), 2.f); return; }
+	const FName CastId = !SelectedSkillId.IsNone() ? SelectedSkillId :
+		(!SkillSlots[0].IsNone() ? SkillSlots[0] : FAoaSkillRegistry::ArdosianStrikeId);
+	const auto* Selected = Combat->FindSkill(CastId);
+	if (!Selected) { Notify(TEXT("Selecione uma habilidade valida na janela S"), 2.f); return; }
+	AActor* CastTarget = this;
+	if (!Combat->IsSelfCast(CastId))
+	{
+		AAoaEnemyActor* Enemy = nullptr;
+		if (auto* PC = Cast<APlayerController>(GetController()))
+		{
+			FHitResult Hit;
+			if (PC->GetHitResultUnderCursorByChannel(UEngineTypes::ConvertToTraceType(ECC_Visibility), false, Hit))
+			{
+				auto* Hovered = Cast<AAoaEnemyActor>(Hit.GetActor());
+				if (IsValid(Hovered) && !Hovered->IsDead()) { Enemy = Hovered; }
+			}
+		}
+		if (!Enemy) { Enemy = ResolveCombatTarget(CastId); }
+		if (!Enemy)
+		{
+			Notify(FString::Printf(TEXT("%s: selecione um monstro vivo a ate %.0f cm"), *Selected->DisplayName.ToString(), Selected->RangeCm), 2.5f);
+			return;
+		}
+		CurrentTarget = Enemy;
+		CastTarget = Enemy;
+	}
+	const FAoaCombatResult R = Combat->ExecuteAttack(CastId, CastTarget, GetNowSeconds());
 	if (!R.bSuccess)
 	{
 		Notify(FString::Printf(TEXT("Habilidade recusada: %s"), *R.Detail), 2.5f);
@@ -5998,7 +6058,13 @@ void AAoaCharacter::SetCharacterClassIndex(int32 Index)
 {
 	const int32 NextClass = FMath::Clamp(Index, 0, 6);
 	if (NextClass != CharacterClassIndex && Attributes) { Attributes->SetAssignedPoints(FAoaPrimaryAttrs()); }
+	const bool bNewClass = NextClass != CharacterClassIndex;
 	CharacterClassIndex = NextClass;
+	if (bNewClass && HasActorBegunPlay())
+	{
+		RefreshEquipmentVisuals();
+		if (!bPlayerDead && !bTempAnimActive) { PlayAnimState(GetVelocity().Size2D() > 20.f ? EAoaAnimState::Move : EAoaAnimState::Idle); }
+	}
 }
 
 FString AAoaCharacter::GetCharacterClassCode() const

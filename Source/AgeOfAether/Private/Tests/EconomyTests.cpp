@@ -53,6 +53,28 @@ namespace
 	};
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAoaUnlimitedTrade, "AgeOfAether.Economy.UnlimitedTrade",
+	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::ProductFilter)
+bool FAoaUnlimitedTrade::RunTest(const FString&)
+{
+	FEcoFixture F(1000);
+	const FName Item(TEXT("aoa.escudo.aco"));
+	F.Merchant->ConfigureEntry(Item, 90, -1, 45);
+	for (int32 N = 0; N < 4; ++N)
+	{
+		const auto Buy = F.Merchant->TryBuy(F.Wallet, F.Inv, Item, 1);
+		if (!TestTrue(TEXT("compra ilimitada com saldo"), Buy.bSuccess)) { return false; }
+		TestEqual(TEXT("compra preserva oferta"), Buy.StockAfter, -1);
+		const auto Snapshot = F.Inv->QuerySnapshot();
+		if (!TestEqual(TEXT("um escudo"), Snapshot.Items.Num(), 1)) { return false; }
+		const auto Sale = F.Merchant->TrySell(F.Wallet, F.Inv, F.Equip, Snapshot.Items[0].InstanceId, 1);
+		TestTrue(TEXT("revenda"), Sale.bSuccess);
+		TestEqual(TEXT("revenda preserva oferta"), F.StockOf(Item), -1);
+	}
+	TestEqual(TEXT("Zen debitado e creditado"), F.Wallet->GetBalance(), int64(820));
+	return true;
+}
+
 // ECO-01: comprar item com saldo e espaco; saldo, estoque, inventario corretos
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAoaEco01Buy, "AgeOfAether.Economy.ECO01_BuyValid",
 	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::ProductFilter)

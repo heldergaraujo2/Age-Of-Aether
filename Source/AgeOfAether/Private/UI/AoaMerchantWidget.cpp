@@ -309,8 +309,8 @@ void UAoaMerchantWidget::RefreshFromModel()
 			const FAoaItemDefinition* Def = FAoaItemRegistry::Find(E.DefinitionId);
 			const FString Name = Def ? Def->DisplayName.ToString() : E.DefinitionId.ToString();
 			RowNameTexts[i]->SetText(FText::FromString(Name));
-			RowPriceTexts[i]->SetText(FText::FromString(FString::Printf(TEXT("Compra: %d ouro  |  Venda: %d ouro  |  Estoque: %d%s"),
-				E.Price, E.SellPrice, E.Stock, E.Stock <= 0 ? TEXT("  (ESGOTADO)") : TEXT(""))));
+			RowPriceTexts[i]->SetText(FText::FromString(FString::Printf(TEXT("Compra: %d ouro  |  Venda: %d ouro%s"),
+				E.Price, E.SellPrice, E.Stock == 0 ? TEXT("  (ESGOTADO)") : TEXT(""))));
 			if (Def && RowPreviewImages.IsValidIndex(i) && RowPreviewImages[i])
 			{
 				RowHasPreview[i] = true;
@@ -431,8 +431,7 @@ void UAoaMerchantWidget::RefreshItemInfoText(bool bHover)
 		{
 			const int32 Price = Merchant->GetBuyPrice(Def->DefinitionId);
 			const int32 Sell = Merchant->GetSellPrice(Def->DefinitionId);
-			const int32 StockCount = Merchant->GetStock(Def->DefinitionId);
-			if (Price > 0) { Info += FString::Printf(TEXT("\nCompra %d | Venda %d | Estoque %d"), Price, Sell, StockCount); }
+			if (Price > 0) { Info += FString::Printf(TEXT("\nCompra %d | Venda %d"), Price, Sell); }
 			else { Info += TEXT("\nSem estoque neste comerciante"); }
 		}
 	}
@@ -532,7 +531,7 @@ void UAoaMerchantWidget::BuyRow(int32 RowIndex)
 	if (!Merchant->Stock.IsValidIndex(RowIndex)) { SetFeedback(false, TEXT("linha sem entrada de estoque")); return; }
 	const FName DefId = Merchant->Stock[RowIndex].DefinitionId;
 	const FAoaTradeResult R = Merchant->TryBuy(Wallet, Inventory, DefId, 1);
-	SetFeedback(R.bSuccess, R.bSuccess ? FString::Printf(TEXT("comprado %s x1 por %lld ouro (saldo %lld, estoque %d)"), *DefId.ToString(), R.TotalCost, R.WalletBalanceAfter, R.StockAfter) : R.Detail);
+	SetFeedback(R.bSuccess, R.bSuccess ? FString::Printf(TEXT("comprado %s x1 por %lld ouro (saldo %lld )"), *DefId.ToString(), R.TotalCost, R.WalletBalanceAfter) : R.Detail);
 	RefreshFromModel();
 }
 

@@ -1,4 +1,5 @@
 #include "UI/AoaClassicGensWidget.h"
+#include "AoaPanelRevision.h"
 #include "UI/AoaClientUiStyle.h"
 #include "Character/AoaCharacter.h"
 #include "Network/AoaGameClientSubsystem.h"
@@ -196,7 +197,10 @@ void UAoaClassicGensWidget::NativeTick(const FGeometry& InGeometry, float InDelt
 {
 	Super::NativeTick(InGeometry, InDeltaTime);
 	TickAccum += InDeltaTime;
-	if (TickAccum >= 0.3f) { TickAccum = 0.f; RefreshFromModel(); }
+	if (TickAccum >= 0.3f) {
+		TickAccum = 0.f;
+		if (AoaPanelRevision::Changed(LastPanelRevision, OwnerCharacter, GameClient ? FString::Printf(TEXT("%d/%d/%d/%d/%d/%d/%d/%d/%d/%d"), GameClient->GetGensFamily(), GameClient->GetGensRank(), GameClient->GetGensSymbol(), GameClient->GetGensContribution(), GameClient->GetGensNextContribution(), GameClient->GetGensInsertResult(), GameClient->GetGensDeleteResult(), GameClient->GetGensRewardResult(), GameClient->GetSessionState(), GameClient->GetGensViewportCount()) : FString())) { RefreshFromModel(); }
+	}
 }
 
 FReply UAoaClassicGensWidget::NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent)

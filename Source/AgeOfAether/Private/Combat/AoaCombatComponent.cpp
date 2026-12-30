@@ -23,6 +23,15 @@ UAoaAttributeComponent* UAoaCombatComponent::GetOwnerAttributes() const
 	return Owner ? Owner->FindComponentByClass<UAoaAttributeComponent>() : nullptr;
 }
 
+bool UAoaCombatComponent::IsSelfCast(FName SkillId) const
+{
+	const auto* Def = FindSkill(SkillId);
+	const auto* System = GetWorld() ? GetWorld()->GetSubsystem<UAoaSkillEffectSubsystem>() : nullptr;
+	const auto* Rule = System && Def ? System->MatchRule(*Def) : nullptr;
+	return Rule && Rule->bNoDamage &&
+		(Rule->Type == TEXT("buff_attack") || Rule->Type == TEXT("buff_defense") || Rule->Type == TEXT("heal_self"));
+}
+
 const FAoaSkillDef* UAoaCombatComponent::FindSkill(FName SkillId) const
 {
 	for (const FAoaSkillDef& S : Skills)
@@ -204,7 +213,8 @@ FAoaCombatResult UAoaCombatComponent::ExecuteAttack(FName SkillId, AActor* Targe
 		}
 	}
 	UAoaAttributeComponent* TargetAttrs = Target->FindComponentByClass<UAoaAttributeComponent>();
-	if (Target == Owner || !TargetAttrs)
+	const bool bSelfCast = Target == Owner && IsSelfCast(SkillId);
+	if ((Target == Owner && !bSelfCast) || !TargetAttrs)
 	{
 		return FAoaCombatResult::MakeError(EAoaCombatOp::InvalidTarget, TEXT("alvo invalido"));
 	}
@@ -226,7 +236,7 @@ FAoaCombatResult UAoaCombatComponent::ExecuteAttack(FName SkillId, AActor* Targe
 		const FVector Start = Owner->GetActorLocation() + FVector(0.f, 0.f, 50.f);
 		const FVector End = Target->GetActorLocation() + FVector(0.f, 0.f, 50.f);
 		FHitResult Hit;
-		if (AoaCombatVisibility::IsBlocked(*World, Start, End, Owner, Target, Hit))
+		if (!bSelfCast && AoaCombatVisibility::IsBlocked(*World, Start, End, Owner, Target, Hit))
 		{
 			return FAoaCombatResult::MakeError(EAoaCombatOp::LineOfSightBlocked,
 				FString::Printf(TEXT("linha de visao bloqueada por %s"), *GetNameSafe(Hit.GetActor())));
@@ -239,7 +249,7 @@ FAoaCombatResult UAoaCombatComponent::ExecuteAttack(FName SkillId, AActor* Targe
 		if (const AAoaCharacter* TargetChar = Cast<AAoaCharacter>(Target))
 		{
 			FString PvpBlockReason;
-			if (!AttackerChar->CanDealPvpDamageTo(TargetChar, &PvpBlockReason))
+			if (!bSelfCast && !AttackerChar->CanDealPvpDamageTo(TargetChar, &PvpBlockReason))
 			{
 				return FAoaCombatResult::MakeError(EAoaCombatOp::PvpBlocked, FString::Printf(TEXT("pvp bloqueado: %s"), *PvpBlockReason));
 			}

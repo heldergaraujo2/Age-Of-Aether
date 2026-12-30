@@ -1,4 +1,5 @@
 #include "UI/AoaClassicExpandedInventoryWidget.h"
+#include "AoaPanelRevision.h"
 #include "UI/AoaClientUiStyle.h"
 #include "Character/AoaCharacter.h"
 #include "Items/AoaInventoryComponent.h"
@@ -251,7 +252,10 @@ void UAoaClassicExpandedInventoryWidget::NativeTick(const FGeometry& InGeometry,
 {
 	Super::NativeTick(InGeometry, InDeltaTime);
 	TickAccum += InDeltaTime;
-	if (TickAccum >= 0.6f) { TickAccum = 0.f; RefreshFromModel(); }
+	if (TickAccum >= 0.6f) {
+		TickAccum = 0.f;
+		if (AoaPanelRevision::Changed(LastPanelRevision, OwnerCharacter)) { RefreshFromModel(); }
+	}
 }
 
 FReply UAoaClassicExpandedInventoryWidget::NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent)

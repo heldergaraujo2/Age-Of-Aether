@@ -127,7 +127,7 @@ FAoaTradeResult UAoaMerchantComponent::TryBuy(UAoaWalletComponent* Wallet, UAoaI
 	{
 		return FAoaTradeResult::MakeError(EAoaTradeOp::InvalidPrice, TEXT("preco de compra invalido (<= 0)"));
 	}
-	if (Entry->Stock < Quantity)
+	if (Entry->Stock != -1 && Entry->Stock < Quantity)
 	{
 		return FAoaTradeResult::MakeError(EAoaTradeOp::InsufficientStock, FString::Printf(TEXT("estoque %d < quantidade %d"), Entry->Stock, Quantity));
 	}
@@ -162,7 +162,7 @@ FAoaTradeResult UAoaMerchantComponent::TryBuy(UAoaWalletComponent* Wallet, UAoaI
 	FAoaMerchantStockEntry* MutableEntry = bOk ? FindEntryMutable(DefinitionId) : nullptr;
 	if (bOk && MutableEntry)
 	{
-		MutableEntry->Stock -= Quantity;
+		if (MutableEntry->Stock != -1) { MutableEntry->Stock -= Quantity; }
 	}
 	else if (bOk)
 	{
@@ -273,7 +273,7 @@ FAoaTradeResult UAoaMerchantComponent::TrySell(UAoaWalletComponent* Wallet, UAoa
 		Stock = StockBackup;
 		return FAoaTradeResult::MakeError(EAoaTradeOp::InvalidPrice, TEXT("credito recusado (overflow/invalido)"));
 	}
-	MutableEntry->Stock += Quantity;
+	if (MutableEntry->Stock >= 0) { MutableEntry->Stock = FMath::Min(MAX_int32 - Quantity, MutableEntry->Stock) + Quantity; }
 
 	Commit();
 	FAoaTradeResult Result = FAoaTradeResult::MakeOk();
