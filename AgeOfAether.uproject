@@ -1,0 +1,35 @@
+{
+	"FileVersion": 3,
+	"EngineAssociation": "5.9",
+	"Category": "",
+	"Description": "Age of AetheR - MMORPG original (fundacao nova autorizada, MISSAO_01_REV02). Projeto proprio; sem conteudo de terceiros.",
+	"Modules": [
+		{
+			"Name": "AgeOfAether",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{
+			"Name": "ProceduralMeshComponent",
+			"Enabled": true
+		},
+		{
+			"Name": "ArcanaFX",
+			"Enabled": true
+		},
+		{
+			"Name": "Astrarium",
+			"Enabled": true
+		},
+		{
+			"Name": "PythonScriptPlugin",
+			"Enabled": true
+		},
+		{
+			"Name": "EditorScriptingUtilities",
+			"Enabled": true
+		}
+	]
+}

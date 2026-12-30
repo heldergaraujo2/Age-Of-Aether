@@ -1,0 +1,231 @@
+{
+ "generated_at": "2026-12-29",
+ "source_root": "SEASON 6/MuServerX603_OGOCX",
+ "sections": {
+  "items": {
+   "count": 902,
+   "errors": 0,
+   "sections": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ]
+  },
+  "monsters": {
+   "count": 533,
+   "errors": 0
+  },
+  "spawns": {
+   "normal": 6409,
+   "invasion": 61,
+   "files": 64,
+   "errors": 0
+  },
+  "shops": {
+   "shops": 25,
+   "items": 625,
+   "errors": 0
+  },
+  "skills": {
+   "skills": 386,
+   "skill_errors": 0,
+   "master_nodes": 275,
+   "master_errors": 0
+  },
+  "event_bags": {
+   "bags": 127,
+   "items": 4155,
+   "errors": 0
+  },
+  "events": {
+   "files": 15,
+   "bytes": 50632
+  },
+  "server": {
+   "ini_sections": {
+    "connect_server": 2,
+    "join_server": 2,
+    "data_server": 2
+   },
+   "server_list": 2,
+   "game_server_files": [
+    "chaosmix",
+    "character",
+    "common",
+    "custom",
+    "event",
+    "skill"
+   ]
+  },
+  "move_gate": {
+   "moves": 39,
+   "gates": 341,
+   "summons": 21
+  },
+  "quests": {
+   "quest": 36,
+   "questobjective": 28,
+   "questreward": 9
+  },
+  "cashshop": {
+   "product": 352,
+   "package": 146
+  },
+  "item_rules": {
+   "item_option": 384,
+   "item_option_rate": 170,
+   "item_value": 227,
+   "item_drop": 91,
+   "item_stack": 44,
+   "item_move": 110,
+   "set_item_type": 166,
+   "set_item_option": 49,
+   "socket_item_type": 112,
+   "socket_item_option": 41,
+   "jewel_of_harmony_option": 29,
+   "jewel_of_harmony_type": 85,
+   "item_380_option": 8,
+   "item_380_type": 40,
+   "lucky_item": 53,
+   "item_buff_skill": 1,
+   "item_pet_damage": 24,
+   "item_pet_damage_zone": 0,
+   "item_wing_damage_zone": 0
+  },
+  "misc": {
+   "classes": 7,
+   "custom_files": 9,
+   "util_files": 3,
+   "message_files": 3,
+   "lua_copied": 164,
+   "lua_bytes": 702934
+  }
+ },
+ "files": [
+  {
+   "name": "README.md",
+   "bytes": 13195,
+   "sha256": "debdc4d809a06d697001782950d5ac54843a1bc289d38312112097a3c8b81979"
+  },
+  {
+   "name": "arenas.json",
+   "bytes": 4113,
+   "sha256": "99aa2784a990b483846d75db142173c223a4c3e30a8d1e557f86b2eb887a2506"
+  },
+  {
+   "name": "cashshop.json",
+   "bytes": 276184,
+   "sha256": "c8c98e9fdce2e017b3fcdd8153c570826ac7911957cf97623336470d6bde280c"
+  },
+  {
+   "name": "chaos_mix.json",
+   "bytes": 8637,
+   "sha256": "f614548d04334b078eb370125d94a615f67ba03a480a96f9c56d390ed2cebc4a"
+  },
+  {
+   "name": "event_bags.json",
+   "bytes": 980672,
+   "sha256": "0105353d9b2dc25532a9cdce0dde3ab5f23be5f1c8295a7df589772330b851e5"
+  },
+  {
+   "name": "events.json",
+   "bytes": 177779,
+   "sha256": "7190408abc205fd7605f8db403970763cbc9b0c58ed577c8fcea981d177bec95"
+  },
+  {
+   "name": "gates.json",
+   "bytes": 82522,
+   "sha256": "31d4e8a53a4f6658e7c1682b206b454dd5861e9db0119e37a5fa2120e3e6f90c"
+  },
+  {
+   "name": "item_enhance.json",
+   "bytes": 44754,
+   "sha256": "3953a5c0e9a98e175cf68a0b90944b83d53e3b26ceba400f960e3648700bd102"
+  },
+  {
+   "name": "item_rules.json",
+   "bytes": 345890,
+   "sha256": "e1c9734b46d06a35707fde093c00fbdd13c68b9dd2570812cf55ea99a35bfc1b"
+  },
+  {
+   "name": "items.json",
+   "bytes": 877824,
+   "sha256": "53ade86f1cfd21ec719c2a79a9df8789fdf36ebd3ce9004ff93aab393d7567ff"
+  },
+  {
+   "name": "manifest.json",
+   "bytes": 4616,
+   "sha256": "abeeaaac70f62cc293162081cc3d8f22e6caa5280250290917ac72fb2c42b81c"
+  },
+  {
+   "name": "master_skill_tree.json",
+   "bytes": 147644,
+   "sha256": "45b5bb1b5b7a6ceb626eb3da25e02d34f2e2827744b0bb3e0b2f7558479937bc"
+  },
+  {
+   "name": "misc.json",
+   "bytes": 52482,
+   "sha256": "1b3061585823951533148717b555abd2f84b4b69c0179a8b570a74e5ca60c62f"
+  },
+  {
+   "name": "monsters.json",
+   "bytes": 330479,
+   "sha256": "96e79b6d8109453faf1b5f2618f77406eb4efa70cee10651bd3f0dde73c4f0ec"
+  },
+  {
+   "name": "move_summons.json",
+   "bytes": 2147,
+   "sha256": "ea8f37d301b76c4373b9166ab3896dd7d69dfa029b387a744affefced1f40338"
+  },
+  {
+   "name": "moves.json",
+   "bytes": 7413,
+   "sha256": "db6f95db8d70de18708049cb80c6ea02d2b814b6447ebd7ed3167a75bc303a2b"
+  },
+  {
+   "name": "quests.json",
+   "bytes": 27382,
+   "sha256": "41c75118ca42ed922a7ec1ea1d60822b6678c844c84453f7324bb8fbb9ee60b2"
+  },
+  {
+   "name": "runtime.json",
+   "bytes": 1408,
+   "sha256": "ccd82ba97917ac793894e483d1392367fa51c666f279e9dab17d08c24c05d184"
+  },
+  {
+   "name": "server.json",
+   "bytes": 167435,
+   "sha256": "4d82ea911c2728532a1be14ee8c25fe58d7e7d7cc6a87487a6b63705b1af0be2"
+  },
+  {
+   "name": "shops.json",
+   "bytes": 191629,
+   "sha256": "eec165c401294656ed047dec59e8063d55d159bf6de89cb9b06773ae4a6be0e1"
+  },
+  {
+   "name": "skills.json",
+   "bytes": 161333,
+   "sha256": "c36f17ea1913603d7e628ce3b48e14bf7f881666e251a2376d1f6f838acafd96"
+  },
+  {
+   "name": "spawns.json",
+   "bytes": 1549479,
+   "sha256": "6bee26ba9165465b51a7d44c2d882d7296d9c3855dbbef738fdb2042ca12a3cb"
+  }
+ ],
+ "lua_scripts": 164,
+ "lua_bytes": 702934
+}

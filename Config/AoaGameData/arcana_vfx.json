@@ -1,0 +1,2000 @@
+{
+ "generated_at": "2026-12-29",
+ "batch": "UE-CP-119",
+ "source": "mapas/magias/Arcana-VFX-Unreal.zip (Guia/catalogo.json) + Config/AoaGameData/skills.json",
+ "arcana_effects": 271,
+ "mapped_skill_classes": 197,
+ "note": "by_class[<classe do jogo DW/DK/FE/MG/DL/SU/RF>][<nome da skill em minusculas>] = chave ArcanaFX. Habilidades passivas (Add ...) e sem equivalente no catalogo ficam sem efeito (fallback VFX original).",
+ "size_multiplier": 1.0,
+ "brightness": 1.0,
+ "playback_speed": 1.0,
+ "quality": 2,
+ "by_class": {
+  "DW": {
+   "poison": "DW_Poison",
+   "meteorite": "DW_Meteorite",
+   "lightning": "DW_Lightning",
+   "fire ball": "DW_Fire_Ball",
+   "flame": "DW_Flame",
+   "teleport": "DW_Teleport",
+   "ice": "DW_Ice",
+   "twister": "DW_Twister",
+   "evil spirit": "DW_Evil_Spirit",
+   "hell fire": "DW_Hellfire",
+   "power wave": "DW_Power_Wave",
+   "aqua beam": "DW_Aqua_Beam",
+   "blast": "DW_Cometfall",
+   "inferno": "DW_Inferno",
+   "teleport party": "DW_Teleport_Ally",
+   "mana shield": "DW_Soul_Barrier",
+   "energy ball": "DW_Energy_Ball",
+   "decay": "DW_Decay",
+   "ice storm": "DW_Ice_Storm",
+   "nova": "DW_Nova",
+   "mana glaive": "DW_Lance",
+   "stern": "CS_Stun",
+   "remove stern": "CS_Cancel_Stun",
+   "greater mana": "CS_Swell_Mana",
+   "invisibility": "CS_Invisibility",
+   "remove invisibility": "CS_Cancel_Invisibility",
+   "plasma storm": "DW_Plasma_Storm",
+   "order of protection": "IT_Spell_of_Protection",
+   "order of restraint": "IT_Spell_of_Restriction",
+   "order of tracking": "IT_Spell_of_Pursuit",
+   "order of weaken": "IT_Shield_Burn",
+   "magic circle": "DW_Earth_Prison"
+  },
+  "DK": {
+   "defense": "DK_Defense",
+   "falling slash": "DK_Falling_Slash",
+   "lunge": "DK_Lunge",
+   "uppercut": "DK_Uppercut",
+   "cyclone": "DK_Cyclone",
+   "slash": "DK_Slash",
+   "twisting slash": "DK_Twisting_Slash",
+   "rageful blow": "DK_Rageful_Blow",
+   "death stab": "DK_Death_Stab",
+   "crescent moon slash": "DK_Crescent_Moon_Slash",
+   "impale": "DK_Impale",
+   "greater life": "DK_Swell_Life",
+   "fire breath": "DK_Fire_Breath",
+   "stern": "CS_Stun",
+   "remove stern": "CS_Cancel_Stun",
+   "greater mana": "CS_Swell_Mana",
+   "invisibility": "CS_Invisibility",
+   "remove invisibility": "CS_Cancel_Invisibility",
+   "plasma storm": "DK_Plasma_Storm",
+   "order of protection": "IT_Spell_of_Protection",
+   "order of restraint": "IT_Spell_of_Restriction",
+   "order of tracking": "IT_Spell_of_Pursuit",
+   "order of weaken": "IT_Shield_Burn",
+   "frozen stab": "DK_Strike_of_Destruction"
+  },
+  "FE": {
+   "triple shot": "ELF_Triple_Shot",
+   "heal": "ELF_Heal",
+   "greater defense": "ELF_Greater_Defense",
+   "greater damage": "ELF_Greater_Damage",
+   "summon goblin": "ELF_Summon_Goblin",
+   "summon stone golem": "ELF_Summon_Stone_Golem",
+   "summon assassin": "ELF_Summon_Assassin",
+   "summon elite yeti": "ELF_Summon_Elite_Yeti",
+   "summon dark knight": "ELF_Summon_Dark_Knight",
+   "summon bali": "ELF_Summon_Bali",
+   "summon soldier": "ELF_Summon_Soldier",
+   "starfall": "ELF_Starfall",
+   "ice arrow": "ELF_Ice_Arrow",
+   "penetration": "ELF_Penetration",
+   "stern": "CS_Stun",
+   "remove stern": "CS_Cancel_Stun",
+   "greater mana": "CS_Swell_Mana",
+   "invisibility": "CS_Invisibility",
+   "remove invisibility": "CS_Cancel_Invisibility",
+   "plasma storm": "ELF_Plasma_Storm",
+   "infinity arrow": "ELF_Infinity_Arrow",
+   "order of protection": "IT_Spell_of_Protection",
+   "order of restraint": "IT_Spell_of_Restriction",
+   "order of tracking": "IT_Spell_of_Pursuit",
+   "order of weaken": "IT_Shield_Burn",
+   "shield recover": "ELF_Recovery",
+   "five shot": "ELF_Multi_Shot"
+  },
+  "MG": {
+   "poison": "MG_Poison",
+   "meteorite": "MG_Meteorite",
+   "lightning": "MG_Lightning",
+   "fire ball": "MG_Fire_Ball",
+   "flame": "MG_Flame",
+   "ice": "MG_Ice",
+   "twister": "MG_Twister",
+   "evil spirit": "MG_Evil_Spirit",
+   "hell fire": "MG_Hellfire",
+   "power wave": "MG_Power_Wave",
+   "aqua beam": "MG_Aqua_Beam",
+   "blast": "MG_Cometfall",
+   "inferno": "MG_Inferno",
+   "energy ball": "MG_Energy_Ball",
+   "defense": "MG_Defense",
+   "falling slash": "MG_Falling_Slash",
+   "lunge": "MG_Lunge",
+   "uppercut": "MG_Uppercut",
+   "cyclone": "MG_Cyclone",
+   "slash": "MG_Slash",
+   "twisting slash": "MG_Twisting_Slash",
+   "impale": "MG_Impale",
+   "fire slash": "MG_Fire_Slash",
+   "power slash": "MG_Power_Slash",
+   "spiral slash": "MG_Spiral_Slash",
+   "stern": "CS_Stun",
+   "remove stern": "CS_Cancel_Stun",
+   "greater mana": "CS_Swell_Mana",
+   "invisibility": "CS_Invisibility",
+   "remove invisibility": "CS_Cancel_Invisibility",
+   "mana rays": "MG_Mana_Rays",
+   "plasma storm": "MG_Plasma_Storm",
+   "order of protection": "IT_Spell_of_Protection",
+   "order of restraint": "IT_Spell_of_Restriction",
+   "order of tracking": "IT_Spell_of_Pursuit",
+   "order of weaken": "IT_Shield_Burn",
+   "sword slash": "MG_Power_Slash",
+   "lightning storm": "MG_Lightning"
+  },
+  "DL": {
+   "defense": "DL_Defense",
+   "falling slash": "DL_Falling_Slash",
+   "lunge": "DL_Lunge",
+   "uppercut": "DL_Uppercut",
+   "cyclone": "DL_Cyclone",
+   "slash": "DL_Slash",
+   "force": "DL_Force",
+   "fire burst": "DL_Fire_Burst",
+   "earthquake": "DL_Earthshake",
+   "summon party": "DL_Summon",
+   "greater critical damage": "DL_Increase_Critical_Damage",
+   "electric spark": "DL_Electric_Spike",
+   "force wave": "DL_Force_Wave",
+   "stern": "CS_Stun",
+   "remove stern": "CS_Cancel_Stun",
+   "greater mana": "CS_Swell_Mana",
+   "invisibility": "CS_Invisibility",
+   "remove invisibility": "CS_Cancel_Invisibility",
+   "remove all effect": "DL_Abolish_Magic",
+   "fire blast": "DL_Fire_Blast",
+   "brand": "DL_Force",
+   "plasma storm": "DL_Plasma_Storm",
+   "fire scream": "DL_Fire_Scream",
+   "explosion": "DL_Fire_Blast",
+   "order of protection": "IT_Spell_of_Protection",
+   "order of restraint": "IT_Spell_of_Restriction",
+   "order of tracking": "IT_Spell_of_Pursuit",
+   "order of weaken": "IT_Shield_Burn",
+   "birds": "DL_Dark_Raven"
+  },
+  "SU": {
+   "meteorite": "SUM_Meteorite",
+   "fire ball": "SUM_Fire_Ball",
+   "ice": "SUM_Ice",
+   "power wave": "SUM_Power_Wave",
+   "stern": "CS_Stun",
+   "remove stern": "CS_Cancel_Stun",
+   "greater mana": "CS_Swell_Mana",
+   "invisibility": "CS_Invisibility",
+   "remove invisibility": "CS_Cancel_Invisibility",
+   "plasma storm": "SUM_Plasma_Storm",
+   "order of protection": "IT_Spell_of_Protection",
+   "order of restraint": "IT_Spell_of_Restriction",
+   "order of tracking": "IT_Spell_of_Pursuit",
+   "order of weaken": "IT_Shield_Burn",
+   "drain life": "SUM_Drain_Life",
+   "chain lightning": "SUM_Chain_Lightning",
+   "electric surge": "SUM_Electric_Surge",
+   "damage reflect": "SUM_Damage_Reflection",
+   "sword power": "SUM_Berserker",
+   "sleep": "SUM_Sleep",
+   "lesser damage": "SUM_Weakness",
+   "lesser defense": "SUM_Pollution",
+   "neil": "SUM_Drain_Life",
+   "ghost phantom": "SUM_Requiem",
+   "red storm": "SUM_Explosion"
+  },
+  "RF": {
+   "falling slash": "RF_Falling_Slash",
+   "stern": "CS_Stun",
+   "remove stern": "CS_Cancel_Stun",
+   "greater mana": "CS_Swell_Mana",
+   "invisibility": "CS_Invisibility",
+   "remove invisibility": "CS_Cancel_Invisibility",
+   "plasma storm": "RF_Plasma_Storm",
+   "order of protection": "IT_Spell_of_Protection",
+   "order of restraint": "IT_Spell_of_Restriction",
+   "order of tracking": "IT_Spell_of_Pursuit",
+   "order of weaken": "IT_Shield_Burn",
+   "large ring blower": "RF_Chain_Drive",
+   "upper beast": "RF_Beast_Uppercut",
+   "chain driver": "RF_Chain_Drive",
+   "dark side": "RF_Dark_Side",
+   "dragon lore": "RF_Dragon_Roar",
+   "dragon slayer": "RF_Dragon_Slasher",
+   "greater ignore damage rate": "RF_Ignore_Defense",
+   "fitness": "RF_Increase_Health",
+   "greater defense success rate": "RF_Increase_Block",
+   "charge": "RF_Charge",
+   "phoenix shot": "RF_Phoenix_Shot"
+  }
+ },
+ "entries": [
+  {
+   "id": 1,
+   "name": "Poison",
+   "class": "DW",
+   "key": "DW_Poison",
+   "arcanaName": "Poison",
+   "duration": 1.54,
+   "aim": "T"
+  },
+  {
+   "id": 1,
+   "name": "Poison",
+   "class": "MG",
+   "key": "MG_Poison",
+   "arcanaName": "Poison",
+   "duration": 1.54,
+   "aim": "T"
+  },
+  {
+   "id": 2,
+   "name": "Meteorite",
+   "class": "DW",
+   "key": "DW_Meteorite",
+   "arcanaName": "Meteorite",
+   "duration": 1.24,
+   "aim": "T"
+  },
+  {
+   "id": 2,
+   "name": "Meteorite",
+   "class": "MG",
+   "key": "MG_Meteorite",
+   "arcanaName": "Meteorite",
+   "duration": 1.24,
+   "aim": "T"
+  },
+  {
+   "id": 2,
+   "name": "Meteorite",
+   "class": "SU",
+   "key": "SUM_Meteorite",
+   "arcanaName": "Meteorite",
+   "duration": 1.24,
+   "aim": "T"
+  },
+  {
+   "id": 3,
+   "name": "Lightning",
+   "class": "DW",
+   "key": "DW_Lightning",
+   "arcanaName": "Lightning",
+   "duration": 0.74,
+   "aim": "D"
+  },
+  {
+   "id": 3,
+   "name": "Lightning",
+   "class": "MG",
+   "key": "MG_Lightning",
+   "arcanaName": "Lightning",
+   "duration": 0.74,
+   "aim": "D"
+  },
+  {
+   "id": 4,
+   "name": "Fire Ball",
+   "class": "DW",
+   "key": "DW_Fire_Ball",
+   "arcanaName": "Fire Ball",
+   "duration": 0.94,
+   "aim": "D"
+  },
+  {
+   "id": 4,
+   "name": "Fire Ball",
+   "class": "MG",
+   "key": "MG_Fire_Ball",
+   "arcanaName": "Fire Ball",
+   "duration": 0.94,
+   "aim": "D"
+  },
+  {
+   "id": 4,
+   "name": "Fire Ball",
+   "class": "SU",
+   "key": "SUM_Fire_Ball",
+   "arcanaName": "Fire Ball",
+   "duration": 0.94,
+   "aim": "D"
+  },
+  {
+   "id": 5,
+   "name": "Flame",
+   "class": "DW",
+   "key": "DW_Flame",
+   "arcanaName": "Flame",
+   "duration": 1.43,
+   "aim": "T"
+  },
+  {
+   "id": 5,
+   "name": "Flame",
+   "class": "MG",
+   "key": "MG_Flame",
+   "arcanaName": "Flame",
+   "duration": 1.43,
+   "aim": "T"
+  },
+  {
+   "id": 6,
+   "name": "Teleport",
+   "class": "DW",
+   "key": "DW_Teleport",
+   "arcanaName": "Teleport",
+   "duration": 1.03,
+   "aim": "D"
+  },
+  {
+   "id": 7,
+   "name": "Ice",
+   "class": "DW",
+   "key": "DW_Ice",
+   "arcanaName": "Ice",
+   "duration": 1.07,
+   "aim": "D"
+  },
+  {
+   "id": 7,
+   "name": "Ice",
+   "class": "MG",
+   "key": "MG_Ice",
+   "arcanaName": "Ice",
+   "duration": 1.07,
+   "aim": "D"
+  },
+  {
+   "id": 7,
+   "name": "Ice",
+   "class": "SU",
+   "key": "SUM_Ice",
+   "arcanaName": "Ice",
+   "duration": 1.07,
+   "aim": "D"
+  },
+  {
+   "id": 8,
+   "name": "Twister",
+   "class": "DW",
+   "key": "DW_Twister",
+   "arcanaName": "Twister",
+   "duration": 1.48,
+   "aim": "D"
+  },
+  {
+   "id": 8,
+   "name": "Twister",
+   "class": "MG",
+   "key": "MG_Twister",
+   "arcanaName": "Twister",
+   "duration": 1.48,
+   "aim": "D"
+  },
+  {
+   "id": 9,
+   "name": "Evil Spirit",
+   "class": "DW",
+   "key": "DW_Evil_Spirit",
+   "arcanaName": "Evil Spirit",
+   "duration": 1.62,
+   "aim": "S"
+  },
+  {
+   "id": 9,
+   "name": "Evil Spirit",
+   "class": "MG",
+   "key": "MG_Evil_Spirit",
+   "arcanaName": "Evil Spirit",
+   "duration": 1.62,
+   "aim": "S"
+  },
+  {
+   "id": 10,
+   "name": "Hell Fire",
+   "class": "DW",
+   "key": "DW_Hellfire",
+   "arcanaName": "Hellfire",
+   "duration": 1.29,
+   "aim": "S"
+  },
+  {
+   "id": 10,
+   "name": "Hell Fire",
+   "class": "MG",
+   "key": "MG_Hellfire",
+   "arcanaName": "Hellfire",
+   "duration": 1.29,
+   "aim": "S"
+  },
+  {
+   "id": 11,
+   "name": "Power Wave",
+   "class": "DW",
+   "key": "DW_Power_Wave",
+   "arcanaName": "Power Wave",
+   "duration": 0.88,
+   "aim": "D"
+  },
+  {
+   "id": 11,
+   "name": "Power Wave",
+   "class": "MG",
+   "key": "MG_Power_Wave",
+   "arcanaName": "Power Wave",
+   "duration": 0.88,
+   "aim": "D"
+  },
+  {
+   "id": 11,
+   "name": "Power Wave",
+   "class": "SU",
+   "key": "SUM_Power_Wave",
+   "arcanaName": "Power Wave",
+   "duration": 0.88,
+   "aim": "D"
+  },
+  {
+   "id": 12,
+   "name": "Aqua Beam",
+   "class": "DW",
+   "key": "DW_Aqua_Beam",
+   "arcanaName": "Aqua Beam",
+   "duration": 1.06,
+   "aim": "D"
+  },
+  {
+   "id": 12,
+   "name": "Aqua Beam",
+   "class": "MG",
+   "key": "MG_Aqua_Beam",
+   "arcanaName": "Aqua Beam",
+   "duration": 1.06,
+   "aim": "D"
+  },
+  {
+   "id": 13,
+   "name": "Blast",
+   "class": "DW",
+   "key": "DW_Cometfall",
+   "arcanaName": "Cometfall",
+   "duration": 1.43,
+   "aim": "T"
+  },
+  {
+   "id": 13,
+   "name": "Blast",
+   "class": "MG",
+   "key": "MG_Cometfall",
+   "arcanaName": "Cometfall",
+   "duration": 1.43,
+   "aim": "T"
+  },
+  {
+   "id": 14,
+   "name": "Inferno",
+   "class": "DW",
+   "key": "DW_Inferno",
+   "arcanaName": "Inferno",
+   "duration": 1.73,
+   "aim": "S"
+  },
+  {
+   "id": 14,
+   "name": "Inferno",
+   "class": "MG",
+   "key": "MG_Inferno",
+   "arcanaName": "Inferno",
+   "duration": 1.73,
+   "aim": "S"
+  },
+  {
+   "id": 15,
+   "name": "Teleport Party",
+   "class": "DW",
+   "key": "DW_Teleport_Ally",
+   "arcanaName": "Teleport Ally",
+   "duration": 1.29,
+   "aim": "D"
+  },
+  {
+   "id": 16,
+   "name": "Mana Shield",
+   "class": "DW",
+   "key": "DW_Soul_Barrier",
+   "arcanaName": "Soul Barrier",
+   "duration": 1.74,
+   "aim": "T"
+  },
+  {
+   "id": 17,
+   "name": "Energy Ball",
+   "class": "DW",
+   "key": "DW_Energy_Ball",
+   "arcanaName": "Energy Ball",
+   "duration": 0.83,
+   "aim": "D"
+  },
+  {
+   "id": 17,
+   "name": "Energy Ball",
+   "class": "MG",
+   "key": "MG_Energy_Ball",
+   "arcanaName": "Energy Ball",
+   "duration": 0.83,
+   "aim": "D"
+  },
+  {
+   "id": 18,
+   "name": "Defense",
+   "class": "DK",
+   "key": "DK_Defense",
+   "arcanaName": "Defense",
+   "duration": 1.08,
+   "aim": "S"
+  },
+  {
+   "id": 18,
+   "name": "Defense",
+   "class": "MG",
+   "key": "MG_Defense",
+   "arcanaName": "Defense",
+   "duration": 1.08,
+   "aim": "S"
+  },
+  {
+   "id": 18,
+   "name": "Defense",
+   "class": "DL",
+   "key": "DL_Defense",
+   "arcanaName": "Defense",
+   "duration": 1.08,
+   "aim": "S"
+  },
+  {
+   "id": 19,
+   "name": "Falling Slash",
+   "class": "DK",
+   "key": "DK_Falling_Slash",
+   "arcanaName": "Falling Slash",
+   "duration": 0.71,
+   "aim": "M"
+  },
+  {
+   "id": 19,
+   "name": "Falling Slash",
+   "class": "MG",
+   "key": "MG_Falling_Slash",
+   "arcanaName": "Falling Slash",
+   "duration": 0.71,
+   "aim": "M"
+  },
+  {
+   "id": 19,
+   "name": "Falling Slash",
+   "class": "DL",
+   "key": "DL_Falling_Slash",
+   "arcanaName": "Falling Slash",
+   "duration": 0.71,
+   "aim": "M"
+  },
+  {
+   "id": 19,
+   "name": "Falling Slash",
+   "class": "RF",
+   "key": "RF_Falling_Slash",
+   "arcanaName": "Falling Slash",
+   "duration": 0.71,
+   "aim": "M"
+  },
+  {
+   "id": 20,
+   "name": "Lunge",
+   "class": "DK",
+   "key": "DK_Lunge",
+   "arcanaName": "Lunge",
+   "duration": 0.62,
+   "aim": "M"
+  },
+  {
+   "id": 20,
+   "name": "Lunge",
+   "class": "MG",
+   "key": "MG_Lunge",
+   "arcanaName": "Lunge",
+   "duration": 0.62,
+   "aim": "M"
+  },
+  {
+   "id": 20,
+   "name": "Lunge",
+   "class": "DL",
+   "key": "DL_Lunge",
+   "arcanaName": "Lunge",
+   "duration": 0.62,
+   "aim": "M"
+  },
+  {
+   "id": 21,
+   "name": "Uppercut",
+   "class": "DK",
+   "key": "DK_Uppercut",
+   "arcanaName": "Uppercut",
+   "duration": 0.71,
+   "aim": "M"
+  },
+  {
+   "id": 21,
+   "name": "Uppercut",
+   "class": "MG",
+   "key": "MG_Uppercut",
+   "arcanaName": "Uppercut",
+   "duration": 0.71,
+   "aim": "M"
+  },
+  {
+   "id": 21,
+   "name": "Uppercut",
+   "class": "DL",
+   "key": "DL_Uppercut",
+   "arcanaName": "Uppercut",
+   "duration": 0.71,
+   "aim": "M"
+  },
+  {
+   "id": 22,
+   "name": "Cyclone",
+   "class": "DK",
+   "key": "DK_Cyclone",
+   "arcanaName": "Cyclone",
+   "duration": 0.77,
+   "aim": "S"
+  },
+  {
+   "id": 22,
+   "name": "Cyclone",
+   "class": "MG",
+   "key": "MG_Cyclone",
+   "arcanaName": "Cyclone",
+   "duration": 0.77,
+   "aim": "S"
+  },
+  {
+   "id": 22,
+   "name": "Cyclone",
+   "class": "DL",
+   "key": "DL_Cyclone",
+   "arcanaName": "Cyclone",
+   "duration": 0.77,
+   "aim": "S"
+  },
+  {
+   "id": 23,
+   "name": "Slash",
+   "class": "DK",
+   "key": "DK_Slash",
+   "arcanaName": "Slash",
+   "duration": 0.58,
+   "aim": "M"
+  },
+  {
+   "id": 23,
+   "name": "Slash",
+   "class": "MG",
+   "key": "MG_Slash",
+   "arcanaName": "Slash",
+   "duration": 0.58,
+   "aim": "M"
+  },
+  {
+   "id": 23,
+   "name": "Slash",
+   "class": "DL",
+   "key": "DL_Slash",
+   "arcanaName": "Slash",
+   "duration": 0.58,
+   "aim": "M"
+  },
+  {
+   "id": 24,
+   "name": "Triple Shot",
+   "class": "FE",
+   "key": "ELF_Triple_Shot",
+   "arcanaName": "Triple Shot",
+   "duration": 0.86,
+   "aim": "D"
+  },
+  {
+   "id": 26,
+   "name": "Heal",
+   "class": "FE",
+   "key": "ELF_Heal",
+   "arcanaName": "Heal",
+   "duration": 1.54,
+   "aim": "T"
+  },
+  {
+   "id": 27,
+   "name": "Greater Defense",
+   "class": "FE",
+   "key": "ELF_Greater_Defense",
+   "arcanaName": "Greater Defense",
+   "duration": 1.58,
+   "aim": "T"
+  },
+  {
+   "id": 28,
+   "name": "Greater Damage",
+   "class": "FE",
+   "key": "ELF_Greater_Damage",
+   "arcanaName": "Greater Damage",
+   "duration": 1.55,
+   "aim": "T"
+  },
+  {
+   "id": 30,
+   "name": "Summon Goblin",
+   "class": "FE",
+   "key": "ELF_Summon_Goblin",
+   "arcanaName": "Summon Goblin",
+   "duration": 1.53,
+   "aim": "T"
+  },
+  {
+   "id": 31,
+   "name": "Summon Stone Golem",
+   "class": "FE",
+   "key": "ELF_Summon_Stone_Golem",
+   "arcanaName": "Summon Stone Golem",
+   "duration": 1.95,
+   "aim": "T"
+  },
+  {
+   "id": 32,
+   "name": "Summon Assassin",
+   "class": "FE",
+   "key": "ELF_Summon_Assassin",
+   "arcanaName": "Summon Assassin",
+   "duration": 1.49,
+   "aim": "T"
+  },
+  {
+   "id": 33,
+   "name": "Summon Elite Yeti",
+   "class": "FE",
+   "key": "ELF_Summon_Elite_Yeti",
+   "arcanaName": "Summon Elite Yeti",
+   "duration": 1.81,
+   "aim": "T"
+  },
+  {
+   "id": 34,
+   "name": "Summon Dark Knight",
+   "class": "FE",
+   "key": "ELF_Summon_Dark_Knight",
+   "arcanaName": "Summon Dark Knight",
+   "duration": 1.73,
+   "aim": "T"
+  },
+  {
+   "id": 35,
+   "name": "Summon Bali",
+   "class": "FE",
+   "key": "ELF_Summon_Bali",
+   "arcanaName": "Summon Bali",
+   "duration": 1.74,
+   "aim": "T"
+  },
+  {
+   "id": 36,
+   "name": "Summon Soldier",
+   "class": "FE",
+   "key": "ELF_Summon_Soldier",
+   "arcanaName": "Summon Soldier",
+   "duration": 1.86,
+   "aim": "T"
+  },
+  {
+   "id": 38,
+   "name": "Decay",
+   "class": "DW",
+   "key": "DW_Decay",
+   "arcanaName": "Decay",
+   "duration": 1.89,
+   "aim": "T"
+  },
+  {
+   "id": 39,
+   "name": "Ice Storm",
+   "class": "DW",
+   "key": "DW_Ice_Storm",
+   "arcanaName": "Ice Storm",
+   "duration": 1.75,
+   "aim": "T"
+  },
+  {
+   "id": 40,
+   "name": "Nova",
+   "class": "DW",
+   "key": "DW_Nova",
+   "arcanaName": "Nova",
+   "duration": 1.84,
+   "aim": "S"
+  },
+  {
+   "id": 41,
+   "name": "Twisting Slash",
+   "class": "DK",
+   "key": "DK_Twisting_Slash",
+   "arcanaName": "Twisting Slash",
+   "duration": 1.05,
+   "aim": "S"
+  },
+  {
+   "id": 41,
+   "name": "Twisting Slash",
+   "class": "MG",
+   "key": "MG_Twisting_Slash",
+   "arcanaName": "Twisting Slash",
+   "duration": 1.05,
+   "aim": "S"
+  },
+  {
+   "id": 42,
+   "name": "Rageful Blow",
+   "class": "DK",
+   "key": "DK_Rageful_Blow",
+   "arcanaName": "Rageful Blow",
+   "duration": 1.31,
+   "aim": "S"
+  },
+  {
+   "id": 43,
+   "name": "Death Stab",
+   "class": "DK",
+   "key": "DK_Death_Stab",
+   "arcanaName": "Death Stab",
+   "duration": 0.95,
+   "aim": "D"
+  },
+  {
+   "id": 44,
+   "name": "Crescent Moon Slash",
+   "class": "DK",
+   "key": "DK_Crescent_Moon_Slash",
+   "arcanaName": "Crescent Moon Slash",
+   "duration": 1.07,
+   "aim": "D"
+  },
+  {
+   "id": 45,
+   "name": "Mana Glaive",
+   "class": "DW",
+   "key": "DW_Lance",
+   "arcanaName": "Lance",
+   "duration": 0.92,
+   "aim": "D"
+  },
+  {
+   "id": 46,
+   "name": "Starfall",
+   "class": "FE",
+   "key": "ELF_Starfall",
+   "arcanaName": "Starfall",
+   "duration": 1.46,
+   "aim": "T"
+  },
+  {
+   "id": 47,
+   "name": "Impale",
+   "class": "DK",
+   "key": "DK_Impale",
+   "arcanaName": "Impale",
+   "duration": 0.94,
+   "aim": "M"
+  },
+  {
+   "id": 47,
+   "name": "Impale",
+   "class": "MG",
+   "key": "MG_Impale",
+   "arcanaName": "Impale",
+   "duration": 0.94,
+   "aim": "M"
+  },
+  {
+   "id": 48,
+   "name": "Greater Life",
+   "class": "DK",
+   "key": "DK_Swell_Life",
+   "arcanaName": "Swell Life",
+   "duration": 1.8,
+   "aim": "S"
+  },
+  {
+   "id": 49,
+   "name": "Fire Breath",
+   "class": "DK",
+   "key": "DK_Fire_Breath",
+   "arcanaName": "Fire Breath",
+   "duration": 1.26,
+   "aim": "D"
+  },
+  {
+   "id": 51,
+   "name": "Ice Arrow",
+   "class": "FE",
+   "key": "ELF_Ice_Arrow",
+   "arcanaName": "Ice Arrow",
+   "duration": 1.12,
+   "aim": "D"
+  },
+  {
+   "id": 52,
+   "name": "Penetration",
+   "class": "FE",
+   "key": "ELF_Penetration",
+   "arcanaName": "Penetration",
+   "duration": 0.98,
+   "aim": "D"
+  },
+  {
+   "id": 55,
+   "name": "Fire Slash",
+   "class": "MG",
+   "key": "MG_Fire_Slash",
+   "arcanaName": "Fire Slash",
+   "duration": 0.92,
+   "aim": "M"
+  },
+  {
+   "id": 56,
+   "name": "Power Slash",
+   "class": "MG",
+   "key": "MG_Power_Slash",
+   "arcanaName": "Power Slash",
+   "duration": 1.11,
+   "aim": "D"
+  },
+  {
+   "id": 57,
+   "name": "Spiral Slash",
+   "class": "MG",
+   "key": "MG_Spiral_Slash",
+   "arcanaName": "Spiral Slash",
+   "duration": 1.01,
+   "aim": "S"
+  },
+  {
+   "id": 60,
+   "name": "Force",
+   "class": "DL",
+   "key": "DL_Force",
+   "arcanaName": "Force",
+   "duration": 0.78,
+   "aim": "D"
+  },
+  {
+   "id": 61,
+   "name": "Fire Burst",
+   "class": "DL",
+   "key": "DL_Fire_Burst",
+   "arcanaName": "Fire Burst",
+   "duration": 1.18,
+   "aim": "D"
+  },
+  {
+   "id": 62,
+   "name": "Earthquake",
+   "class": "DL",
+   "key": "DL_Earthshake",
+   "arcanaName": "Earthshake",
+   "duration": 1.32,
+   "aim": "S"
+  },
+  {
+   "id": 63,
+   "name": "Summon Party",
+   "class": "DL",
+   "key": "DL_Summon",
+   "arcanaName": "Summon",
+   "duration": 1.97,
+   "aim": "S"
+  },
+  {
+   "id": 64,
+   "name": "Greater Critical Damage",
+   "class": "DL",
+   "key": "DL_Increase_Critical_Damage",
+   "arcanaName": "Increase Critical Damage",
+   "duration": 1.67,
+   "aim": "S"
+  },
+  {
+   "id": 65,
+   "name": "Electric Spark",
+   "class": "DL",
+   "key": "DL_Electric_Spike",
+   "arcanaName": "Electric Spike",
+   "duration": 1.15,
+   "aim": "D"
+  },
+  {
+   "id": 66,
+   "name": "Force Wave",
+   "class": "DL",
+   "key": "DL_Force_Wave",
+   "arcanaName": "Force Wave",
+   "duration": 0.97,
+   "aim": "D"
+  },
+  {
+   "id": 67,
+   "name": "Stern",
+   "class": "DW",
+   "key": "CS_Stun",
+   "arcanaName": "Stun",
+   "duration": 1.14,
+   "aim": "T"
+  },
+  {
+   "id": 67,
+   "name": "Stern",
+   "class": "DK",
+   "key": "CS_Stun",
+   "arcanaName": "Stun",
+   "duration": 1.14,
+   "aim": "T"
+  },
+  {
+   "id": 67,
+   "name": "Stern",
+   "class": "FE",
+   "key": "CS_Stun",
+   "arcanaName": "Stun",
+   "duration": 1.14,
+   "aim": "T"
+  },
+  {
+   "id": 67,
+   "name": "Stern",
+   "class": "MG",
+   "key": "CS_Stun",
+   "arcanaName": "Stun",
+   "duration": 1.14,
+   "aim": "T"
+  },
+  {
+   "id": 67,
+   "name": "Stern",
+   "class": "DL",
+   "key": "CS_Stun",
+   "arcanaName": "Stun",
+   "duration": 1.14,
+   "aim": "T"
+  },
+  {
+   "id": 67,
+   "name": "Stern",
+   "class": "SU",
+   "key": "CS_Stun",
+   "arcanaName": "Stun",
+   "duration": 1.14,
+   "aim": "T"
+  },
+  {
+   "id": 67,
+   "name": "Stern",
+   "class": "RF",
+   "key": "CS_Stun",
+   "arcanaName": "Stun",
+   "duration": 1.14,
+   "aim": "T"
+  },
+  {
+   "id": 68,
+   "name": "Remove Stern",
+   "class": "DW",
+   "key": "CS_Cancel_Stun",
+   "arcanaName": "Cancel Stun",
+   "duration": 0.93,
+   "aim": "T"
+  },
+  {
+   "id": 68,
+   "name": "Remove Stern",
+   "class": "DK",
+   "key": "CS_Cancel_Stun",
+   "arcanaName": "Cancel Stun",
+   "duration": 0.93,
+   "aim": "T"
+  },
+  {
+   "id": 68,
+   "name": "Remove Stern",
+   "class": "FE",
+   "key": "CS_Cancel_Stun",
+   "arcanaName": "Cancel Stun",
+   "duration": 0.93,
+   "aim": "T"
+  },
+  {
+   "id": 68,
+   "name": "Remove Stern",
+   "class": "MG",
+   "key": "CS_Cancel_Stun",
+   "arcanaName": "Cancel Stun",
+   "duration": 0.93,
+   "aim": "T"
+  },
+  {
+   "id": 68,
+   "name": "Remove Stern",
+   "class": "DL",
+   "key": "CS_Cancel_Stun",
+   "arcanaName": "Cancel Stun",
+   "duration": 0.93,
+   "aim": "T"
+  },
+  {
+   "id": 68,
+   "name": "Remove Stern",
+   "class": "SU",
+   "key": "CS_Cancel_Stun",
+   "arcanaName": "Cancel Stun",
+   "duration": 0.93,
+   "aim": "T"
+  },
+  {
+   "id": 68,
+   "name": "Remove Stern",
+   "class": "RF",
+   "key": "CS_Cancel_Stun",
+   "arcanaName": "Cancel Stun",
+   "duration": 0.93,
+   "aim": "T"
+  },
+  {
+   "id": 69,
+   "name": "Greater Mana",
+   "class": "DW",
+   "key": "CS_Swell_Mana",
+   "arcanaName": "Swell Mana",
+   "duration": 1.69,
+   "aim": "S"
+  },
+  {
+   "id": 69,
+   "name": "Greater Mana",
+   "class": "DK",
+   "key": "CS_Swell_Mana",
+   "arcanaName": "Swell Mana",
+   "duration": 1.69,
+   "aim": "S"
+  },
+  {
+   "id": 69,
+   "name": "Greater Mana",
+   "class": "FE",
+   "key": "CS_Swell_Mana",
+   "arcanaName": "Swell Mana",
+   "duration": 1.69,
+   "aim": "S"
+  },
+  {
+   "id": 69,
+   "name": "Greater Mana",
+   "class": "MG",
+   "key": "CS_Swell_Mana",
+   "arcanaName": "Swell Mana",
+   "duration": 1.69,
+   "aim": "S"
+  },
+  {
+   "id": 69,
+   "name": "Greater Mana",
+   "class": "DL",
+   "key": "CS_Swell_Mana",
+   "arcanaName": "Swell Mana",
+   "duration": 1.69,
+   "aim": "S"
+  },
+  {
+   "id": 69,
+   "name": "Greater Mana",
+   "class": "SU",
+   "key": "CS_Swell_Mana",
+   "arcanaName": "Swell Mana",
+   "duration": 1.69,
+   "aim": "S"
+  },
+  {
+   "id": 69,
+   "name": "Greater Mana",
+   "class": "RF",
+   "key": "CS_Swell_Mana",
+   "arcanaName": "Swell Mana",
+   "duration": 1.69,
+   "aim": "S"
+  },
+  {
+   "id": 70,
+   "name": "Invisibility",
+   "class": "DW",
+   "key": "CS_Invisibility",
+   "arcanaName": "Invisibility",
+   "duration": 1.25,
+   "aim": "T"
+  },
+  {
+   "id": 70,
+   "name": "Invisibility",
+   "class": "DK",
+   "key": "CS_Invisibility",
+   "arcanaName": "Invisibility",
+   "duration": 1.25,
+   "aim": "T"
+  },
+  {
+   "id": 70,
+   "name": "Invisibility",
+   "class": "FE",
+   "key": "CS_Invisibility",
+   "arcanaName": "Invisibility",
+   "duration": 1.25,
+   "aim": "T"
+  },
+  {
+   "id": 70,
+   "name": "Invisibility",
+   "class": "MG",
+   "key": "CS_Invisibility",
+   "arcanaName": "Invisibility",
+   "duration": 1.25,
+   "aim": "T"
+  },
+  {
+   "id": 70,
+   "name": "Invisibility",
+   "class": "DL",
+   "key": "CS_Invisibility",
+   "arcanaName": "Invisibility",
+   "duration": 1.25,
+   "aim": "T"
+  },
+  {
+   "id": 70,
+   "name": "Invisibility",
+   "class": "SU",
+   "key": "CS_Invisibility",
+   "arcanaName": "Invisibility",
+   "duration": 1.25,
+   "aim": "T"
+  },
+  {
+   "id": 70,
+   "name": "Invisibility",
+   "class": "RF",
+   "key": "CS_Invisibility",
+   "arcanaName": "Invisibility",
+   "duration": 1.25,
+   "aim": "T"
+  },
+  {
+   "id": 71,
+   "name": "Remove Invisibility",
+   "class": "DW",
+   "key": "CS_Cancel_Invisibility",
+   "arcanaName": "Cancel Invisibility",
+   "duration": 1.12,
+   "aim": "T"
+  },
+  {
+   "id": 71,
+   "name": "Remove Invisibility",
+   "class": "DK",
+   "key": "CS_Cancel_Invisibility",
+   "arcanaName": "Cancel Invisibility",
+   "duration": 1.12,
+   "aim": "T"
+  },
+  {
+   "id": 71,
+   "name": "Remove Invisibility",
+   "class": "FE",
+   "key": "CS_Cancel_Invisibility",
+   "arcanaName": "Cancel Invisibility",
+   "duration": 1.12,
+   "aim": "T"
+  },
+  {
+   "id": 71,
+   "name": "Remove Invisibility",
+   "class": "MG",
+   "key": "CS_Cancel_Invisibility",
+   "arcanaName": "Cancel Invisibility",
+   "duration": 1.12,
+   "aim": "T"
+  },
+  {
+   "id": 71,
+   "name": "Remove Invisibility",
+   "class": "DL",
+   "key": "CS_Cancel_Invisibility",
+   "arcanaName": "Cancel Invisibility",
+   "duration": 1.12,
+   "aim": "T"
+  },
+  {
+   "id": 71,
+   "name": "Remove Invisibility",
+   "class": "SU",
+   "key": "CS_Cancel_Invisibility",
+   "arcanaName": "Cancel Invisibility",
+   "duration": 1.12,
+   "aim": "T"
+  },
+  {
+   "id": 71,
+   "name": "Remove Invisibility",
+   "class": "RF",
+   "key": "CS_Cancel_Invisibility",
+   "arcanaName": "Cancel Invisibility",
+   "duration": 1.12,
+   "aim": "T"
+  },
+  {
+   "id": 72,
+   "name": "Remove All Effect",
+   "class": "DL",
+   "key": "DL_Abolish_Magic",
+   "arcanaName": "Abolish Magic",
+   "duration": 1.01,
+   "aim": "T"
+  },
+  {
+   "id": 73,
+   "name": "Mana Rays",
+   "class": "MG",
+   "key": "MG_Mana_Rays",
+   "arcanaName": "Mana Rays",
+   "duration": 1.17,
+   "aim": "D"
+  },
+  {
+   "id": 74,
+   "name": "Fire Blast",
+   "class": "DL",
+   "key": "DL_Fire_Blast",
+   "arcanaName": "Fire Blast",
+   "duration": 1.28,
+   "aim": "T"
+  },
+  {
+   "id": 75,
+   "name": "Brand",
+   "class": "DL",
+   "key": "DL_Force",
+   "arcanaName": "Force",
+   "duration": 0.78,
+   "aim": "D"
+  },
+  {
+   "id": 76,
+   "name": "Plasma Storm",
+   "class": "DW",
+   "key": "DW_Plasma_Storm",
+   "arcanaName": "Plasma Storm",
+   "duration": 1.31,
+   "aim": "S"
+  },
+  {
+   "id": 76,
+   "name": "Plasma Storm",
+   "class": "DK",
+   "key": "DK_Plasma_Storm",
+   "arcanaName": "Plasma Storm",
+   "duration": 1.31,
+   "aim": "S"
+  },
+  {
+   "id": 76,
+   "name": "Plasma Storm",
+   "class": "FE",
+   "key": "ELF_Plasma_Storm",
+   "arcanaName": "Plasma Storm",
+   "duration": 1.31,
+   "aim": "S"
+  },
+  {
+   "id": 76,
+   "name": "Plasma Storm",
+   "class": "MG",
+   "key": "MG_Plasma_Storm",
+   "arcanaName": "Plasma Storm",
+   "duration": 1.31,
+   "aim": "S"
+  },
+  {
+   "id": 76,
+   "name": "Plasma Storm",
+   "class": "DL",
+   "key": "DL_Plasma_Storm",
+   "arcanaName": "Plasma Storm",
+   "duration": 1.31,
+   "aim": "S"
+  },
+  {
+   "id": 76,
+   "name": "Plasma Storm",
+   "class": "SU",
+   "key": "SUM_Plasma_Storm",
+   "arcanaName": "Plasma Storm",
+   "duration": 1.31,
+   "aim": "S"
+  },
+  {
+   "id": 76,
+   "name": "Plasma Storm",
+   "class": "RF",
+   "key": "RF_Plasma_Storm",
+   "arcanaName": "Plasma Storm",
+   "duration": 1.31,
+   "aim": "S"
+  },
+  {
+   "id": 77,
+   "name": "Infinity Arrow",
+   "class": "FE",
+   "key": "ELF_Infinity_Arrow",
+   "arcanaName": "Infinity Arrow",
+   "duration": 1.78,
+   "aim": "S"
+  },
+  {
+   "id": 78,
+   "name": "Fire Scream",
+   "class": "DL",
+   "key": "DL_Fire_Scream",
+   "arcanaName": "Fire Scream",
+   "duration": 1.32,
+   "aim": "D"
+  },
+  {
+   "id": 79,
+   "name": "Explosion",
+   "class": "DL",
+   "key": "DL_Fire_Blast",
+   "arcanaName": "Fire Blast",
+   "duration": 1.28,
+   "aim": "T"
+  },
+  {
+   "id": 210,
+   "name": "Order of Protection",
+   "class": "DW",
+   "key": "IT_Spell_of_Protection",
+   "arcanaName": "Spell of Protection",
+   "duration": 1.54,
+   "aim": "S"
+  },
+  {
+   "id": 210,
+   "name": "Order of Protection",
+   "class": "DK",
+   "key": "IT_Spell_of_Protection",
+   "arcanaName": "Spell of Protection",
+   "duration": 1.54,
+   "aim": "S"
+  },
+  {
+   "id": 210,
+   "name": "Order of Protection",
+   "class": "FE",
+   "key": "IT_Spell_of_Protection",
+   "arcanaName": "Spell of Protection",
+   "duration": 1.54,
+   "aim": "S"
+  },
+  {
+   "id": 210,
+   "name": "Order of Protection",
+   "class": "MG",
+   "key": "IT_Spell_of_Protection",
+   "arcanaName": "Spell of Protection",
+   "duration": 1.54,
+   "aim": "S"
+  },
+  {
+   "id": 210,
+   "name": "Order of Protection",
+   "class": "DL",
+   "key": "IT_Spell_of_Protection",
+   "arcanaName": "Spell of Protection",
+   "duration": 1.54,
+   "aim": "S"
+  },
+  {
+   "id": 210,
+   "name": "Order of Protection",
+   "class": "SU",
+   "key": "IT_Spell_of_Protection",
+   "arcanaName": "Spell of Protection",
+   "duration": 1.54,
+   "aim": "S"
+  },
+  {
+   "id": 210,
+   "name": "Order of Protection",
+   "class": "RF",
+   "key": "IT_Spell_of_Protection",
+   "arcanaName": "Spell of Protection",
+   "duration": 1.54,
+   "aim": "S"
+  },
+  {
+   "id": 211,
+   "name": "Order of Restraint",
+   "class": "DW",
+   "key": "IT_Spell_of_Restriction",
+   "arcanaName": "Spell of Restriction",
+   "duration": 1.36,
+   "aim": "T"
+  },
+  {
+   "id": 211,
+   "name": "Order of Restraint",
+   "class": "DK",
+   "key": "IT_Spell_of_Restriction",
+   "arcanaName": "Spell of Restriction",
+   "duration": 1.36,
+   "aim": "T"
+  },
+  {
+   "id": 211,
+   "name": "Order of Restraint",
+   "class": "FE",
+   "key": "IT_Spell_of_Restriction",
+   "arcanaName": "Spell of Restriction",
+   "duration": 1.36,
+   "aim": "T"
+  },
+  {
+   "id": 211,
+   "name": "Order of Restraint",
+   "class": "MG",
+   "key": "IT_Spell_of_Restriction",
+   "arcanaName": "Spell of Restriction",
+   "duration": 1.36,
+   "aim": "T"
+  },
+  {
+   "id": 211,
+   "name": "Order of Restraint",
+   "class": "DL",
+   "key": "IT_Spell_of_Restriction",
+   "arcanaName": "Spell of Restriction",
+   "duration": 1.36,
+   "aim": "T"
+  },
+  {
+   "id": 211,
+   "name": "Order of Restraint",
+   "class": "SU",
+   "key": "IT_Spell_of_Restriction",
+   "arcanaName": "Spell of Restriction",
+   "duration": 1.36,
+   "aim": "T"
+  },
+  {
+   "id": 211,
+   "name": "Order of Restraint",
+   "class": "RF",
+   "key": "IT_Spell_of_Restriction",
+   "arcanaName": "Spell of Restriction",
+   "duration": 1.36,
+   "aim": "T"
+  },
+  {
+   "id": 212,
+   "name": "Order of Tracking",
+   "class": "DW",
+   "key": "IT_Spell_of_Pursuit",
+   "arcanaName": "Spell of Pursuit",
+   "duration": 1.07,
+   "aim": "D"
+  },
+  {
+   "id": 212,
+   "name": "Order of Tracking",
+   "class": "DK",
+   "key": "IT_Spell_of_Pursuit",
+   "arcanaName": "Spell of Pursuit",
+   "duration": 1.07,
+   "aim": "D"
+  },
+  {
+   "id": 212,
+   "name": "Order of Tracking",
+   "class": "FE",
+   "key": "IT_Spell_of_Pursuit",
+   "arcanaName": "Spell of Pursuit",
+   "duration": 1.07,
+   "aim": "D"
+  },
+  {
+   "id": 212,
+   "name": "Order of Tracking",
+   "class": "MG",
+   "key": "IT_Spell_of_Pursuit",
+   "arcanaName": "Spell of Pursuit",
+   "duration": 1.07,
+   "aim": "D"
+  },
+  {
+   "id": 212,
+   "name": "Order of Tracking",
+   "class": "DL",
+   "key": "IT_Spell_of_Pursuit",
+   "arcanaName": "Spell of Pursuit",
+   "duration": 1.07,
+   "aim": "D"
+  },
+  {
+   "id": 212,
+   "name": "Order of Tracking",
+   "class": "SU",
+   "key": "IT_Spell_of_Pursuit",
+   "arcanaName": "Spell of Pursuit",
+   "duration": 1.07,
+   "aim": "D"
+  },
+  {
+   "id": 212,
+   "name": "Order of Tracking",
+   "class": "RF",
+   "key": "IT_Spell_of_Pursuit",
+   "arcanaName": "Spell of Pursuit",
+   "duration": 1.07,
+   "aim": "D"
+  },
+  {
+   "id": 213,
+   "name": "Order of Weaken",
+   "class": "DW",
+   "key": "IT_Shield_Burn",
+   "arcanaName": "Shield-Burn",
+   "duration": 1.05,
+   "aim": "T"
+  },
+  {
+   "id": 213,
+   "name": "Order of Weaken",
+   "class": "DK",
+   "key": "IT_Shield_Burn",
+   "arcanaName": "Shield-Burn",
+   "duration": 1.05,
+   "aim": "T"
+  },
+  {
+   "id": 213,
+   "name": "Order of Weaken",
+   "class": "FE",
+   "key": "IT_Shield_Burn",
+   "arcanaName": "Shield-Burn",
+   "duration": 1.05,
+   "aim": "T"
+  },
+  {
+   "id": 213,
+   "name": "Order of Weaken",
+   "class": "MG",
+   "key": "IT_Shield_Burn",
+   "arcanaName": "Shield-Burn",
+   "duration": 1.05,
+   "aim": "T"
+  },
+  {
+   "id": 213,
+   "name": "Order of Weaken",
+   "class": "DL",
+   "key": "IT_Shield_Burn",
+   "arcanaName": "Shield-Burn",
+   "duration": 1.05,
+   "aim": "T"
+  },
+  {
+   "id": 213,
+   "name": "Order of Weaken",
+   "class": "SU",
+   "key": "IT_Shield_Burn",
+   "arcanaName": "Shield-Burn",
+   "duration": 1.05,
+   "aim": "T"
+  },
+  {
+   "id": 213,
+   "name": "Order of Weaken",
+   "class": "RF",
+   "key": "IT_Shield_Burn",
+   "arcanaName": "Shield-Burn",
+   "duration": 1.05,
+   "aim": "T"
+  },
+  {
+   "id": 214,
+   "name": "Drain Life",
+   "class": "SU",
+   "key": "SUM_Drain_Life",
+   "arcanaName": "Drain Life",
+   "duration": 1.33,
+   "aim": "D"
+  },
+  {
+   "id": 215,
+   "name": "Chain Lightning",
+   "class": "SU",
+   "key": "SUM_Chain_Lightning",
+   "arcanaName": "Chain Lightning",
+   "duration": 1.02,
+   "aim": "D"
+  },
+  {
+   "id": 216,
+   "name": "Electric Surge",
+   "class": "SU",
+   "key": "SUM_Electric_Surge",
+   "arcanaName": "Electric Surge",
+   "duration": 1.08,
+   "aim": "D"
+  },
+  {
+   "id": 217,
+   "name": "Damage Reflect",
+   "class": "SU",
+   "key": "SUM_Damage_Reflection",
+   "arcanaName": "Damage Reflection",
+   "duration": 1.54,
+   "aim": "T"
+  },
+  {
+   "id": 218,
+   "name": "Sword Power",
+   "class": "SU",
+   "key": "SUM_Berserker",
+   "arcanaName": "Berserker",
+   "duration": 1.72,
+   "aim": "S"
+  },
+  {
+   "id": 219,
+   "name": "Sleep",
+   "class": "SU",
+   "key": "SUM_Sleep",
+   "arcanaName": "Sleep",
+   "duration": 1.91,
+   "aim": "T"
+  },
+  {
+   "id": 221,
+   "name": "Lesser Damage",
+   "class": "SU",
+   "key": "SUM_Weakness",
+   "arcanaName": "Weakness",
+   "duration": 1.6,
+   "aim": "T"
+  },
+  {
+   "id": 222,
+   "name": "Lesser Defense",
+   "class": "SU",
+   "key": "SUM_Pollution",
+   "arcanaName": "Pollution",
+   "duration": 2.06,
+   "aim": "T"
+  },
+  {
+   "id": 224,
+   "name": "Neil",
+   "class": "SU",
+   "key": "SUM_Drain_Life",
+   "arcanaName": "Drain Life",
+   "duration": 1.33,
+   "aim": "D"
+  },
+  {
+   "id": 225,
+   "name": "Ghost Phantom",
+   "class": "SU",
+   "key": "SUM_Requiem",
+   "arcanaName": "Requiem",
+   "duration": 1.69,
+   "aim": "T"
+  },
+  {
+   "id": 230,
+   "name": "Red Storm",
+   "class": "SU",
+   "key": "SUM_Explosion",
+   "arcanaName": "Explosion",
+   "duration": 1.38,
+   "aim": "T"
+  },
+  {
+   "id": 232,
+   "name": "Frozen Stab",
+   "class": "DK",
+   "key": "DK_Strike_of_Destruction",
+   "arcanaName": "Strike of Destruction",
+   "duration": 1.24,
+   "aim": "T"
+  },
+  {
+   "id": 233,
+   "name": "Magic Circle",
+   "class": "DW",
+   "key": "DW_Earth_Prison",
+   "arcanaName": "Earth Prison",
+   "duration": 1.85,
+   "aim": "S"
+  },
+  {
+   "id": 234,
+   "name": "Shield Recover",
+   "class": "FE",
+   "key": "ELF_Recovery",
+   "arcanaName": "Recovery",
+   "duration": 1.42,
+   "aim": "T"
+  },
+  {
+   "id": 235,
+   "name": "Five Shot",
+   "class": "FE",
+   "key": "ELF_Multi_Shot",
+   "arcanaName": "Multi-Shot",
+   "duration": 1.03,
+   "aim": "D"
+  },
+  {
+   "id": 236,
+   "name": "Sword Slash",
+   "class": "MG",
+   "key": "MG_Power_Slash",
+   "arcanaName": "Power Slash",
+   "duration": 1.11,
+   "aim": "D"
+  },
+  {
+   "id": 237,
+   "name": "Lightning Storm",
+   "class": "MG",
+   "key": "MG_Lightning",
+   "arcanaName": "Lightning",
+   "duration": 0.74,
+   "aim": "D"
+  },
+  {
+   "id": 238,
+   "name": "Birds",
+   "class": "DL",
+   "key": "DL_Dark_Raven",
+   "arcanaName": "Dark Raven",
+   "duration": 1.16,
+   "aim": "D"
+  },
+  {
+   "id": 260,
+   "name": "Large Ring Blower",
+   "class": "RF",
+   "key": "RF_Chain_Drive",
+   "arcanaName": "Chain Drive",
+   "duration": 1.17,
+   "aim": "M"
+  },
+  {
+   "id": 261,
+   "name": "Upper Beast",
+   "class": "RF",
+   "key": "RF_Beast_Uppercut",
+   "arcanaName": "Beast Uppercut",
+   "duration": 0.9,
+   "aim": "M"
+  },
+  {
+   "id": 262,
+   "name": "Chain Driver",
+   "class": "RF",
+   "key": "RF_Chain_Drive",
+   "arcanaName": "Chain Drive",
+   "duration": 1.17,
+   "aim": "M"
+  },
+  {
+   "id": 263,
+   "name": "Dark Side",
+   "class": "RF",
+   "key": "RF_Dark_Side",
+   "arcanaName": "Dark Side",
+   "duration": 1.37,
+   "aim": "S"
+  },
+  {
+   "id": 264,
+   "name": "Dragon Lore",
+   "class": "RF",
+   "key": "RF_Dragon_Roar",
+   "arcanaName": "Dragon Roar",
+   "duration": 1.54,
+   "aim": "S"
+  },
+  {
+   "id": 265,
+   "name": "Dragon Slayer",
+   "class": "RF",
+   "key": "RF_Dragon_Slasher",
+   "arcanaName": "Dragon Slasher",
+   "duration": 0.97,
+   "aim": "D"
+  },
+  {
+   "id": 266,
+   "name": "Greater Ignore Damage Rate",
+   "class": "RF",
+   "key": "RF_Ignore_Defense",
+   "arcanaName": "Ignore Defense",
+   "duration": 1.55,
+   "aim": "S"
+  },
+  {
+   "id": 267,
+   "name": "Fitness",
+   "class": "RF",
+   "key": "RF_Increase_Health",
+   "arcanaName": "Increase Health",
+   "duration": 1.8,
+   "aim": "S"
+  },
+  {
+   "id": 268,
+   "name": "Greater Defense Success Rate",
+   "class": "RF",
+   "key": "RF_Increase_Block",
+   "arcanaName": "Increase Block",
+   "duration": 1.67,
+   "aim": "S"
+  },
+  {
+   "id": 269,
+   "name": "Charge",
+   "class": "RF",
+   "key": "RF_Charge",
+   "arcanaName": "Charge",
+   "duration": 0.87,
+   "aim": "D"
+  },
+  {
+   "id": 270,
+   "name": "Phoenix Shot",
+   "class": "RF",
+   "key": "RF_Phoenix_Shot",
+   "arcanaName": "Phoenix Shot",
+   "duration": 1.23,
+   "aim": "D"
+  }
+ ]
+}

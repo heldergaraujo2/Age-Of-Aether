@@ -1,0 +1,174 @@
+{
+ "_comment": "Arenas de evento (BloodCastle/DevilSquare/ChaosCastle/Crywolf/Kanturu/DoubleGoer/ImperialGuardian/IllusionTemple/Raklion/CastleDeep). Editavel: eventFile liga ao events.json (tempo lido de EventTime), rewardBagId liga ao event_bags.json; o resto e configuracao de objetivo/ondas/monstros (ids de monsters.json).",
+ "version": 1,
+ "source": "SEASON 6/MuServerX603_OGOCX/Data/Event/*.dat + Data/EventItemBag + Data/Monster/Monster.txt",
+ "arenas": [
+  {
+   "eventFile": "BloodCastle.dat",
+   "name": "Blood Castle",
+   "objective": "KillAndInteract",
+   "objectiveLabel": "Derrote os guardioes e entregue a arma no Altar",
+   "killsRequired": 5,
+   "waveSize": 3,
+   "interactAfterKills": true,
+   "monsterIds": [
+    14,
+    15
+   ],
+   "rewardBagId": 12,
+   "rewardBagName": "Blood Castle 1",
+   "arenaRadiusCm": 700
+  },
+  {
+   "eventFile": "DevilSquare.dat",
+   "name": "Devil Square",
+   "objective": "Kills",
+   "objectiveLabel": "Sobreviva e derrote os demonios do Devil Square",
+   "killsRequired": 6,
+   "waveSize": 3,
+   "interactAfterKills": false,
+   "monsterIds": [
+    0,
+    1,
+    5
+   ],
+   "rewardBagId": 0,
+   "rewardBagName": "Box of Luck",
+   "arenaRadiusCm": 750
+  },
+  {
+   "eventFile": "ChaosCastle.dat",
+   "name": "Chaos Castle",
+   "objective": "Kills",
+   "objectiveLabel": "Elimine os monstros do Chaos Castle",
+   "killsRequired": 6,
+   "waveSize": 3,
+   "interactAfterKills": false,
+   "monsterIds": [
+    26,
+    33,
+    27
+   ],
+   "rewardBagId": 20,
+   "rewardBagName": "Chaos Castle 1",
+   "arenaRadiusCm": 650
+  },
+  {
+   "eventFile": "Crywolf.dat",
+   "name": "Crywolf",
+   "objective": "Kills",
+   "objectiveLabel": "Defenda Crywolf derrotando os lobos",
+   "killsRequired": 6,
+   "waveSize": 3,
+   "interactAfterKills": false,
+   "monsterIds": [
+    420,
+    1,
+    5
+   ],
+   "rewardBagId": 107,
+   "rewardBagName": "Crywolf",
+   "arenaRadiusCm": 700
+  },
+  {
+   "eventFile": "Kanturu.dat",
+   "name": "Kanturu",
+   "objective": "BossKill",
+   "objectiveLabel": "Derrote Maya, a guardia de Kanturu",
+   "killsRequired": 1,
+   "waveSize": 1,
+   "interactAfterKills": false,
+   "bossMonsterId": 364,
+   "monsterIds": [
+    364
+   ],
+   "rewardBagId": 46,
+   "rewardBagName": "Maya Hand Left",
+   "arenaRadiusCm": 700
+  },
+  {
+   "eventFile": "DoubleGoer.dat",
+   "name": "Double Goer",
+   "objective": "Kills",
+   "objectiveLabel": "Corrida cronometrada: derrote os goblins",
+   "killsRequired": 6,
+   "waveSize": 3,
+   "interactAfterKills": false,
+   "monsterIds": [
+    26,
+    33,
+    27
+   ],
+   "rewardBagId": 78,
+   "rewardBagName": "Double Goer Silver Chest 1",
+   "arenaRadiusCm": 700
+  },
+  {
+   "eventFile": "ImperialGuardian.dat",
+   "name": "Imperial Guardian",
+   "objective": "Kills",
+   "objectiveLabel": "Derrote os guardioes imperiais",
+   "killsRequired": 6,
+   "waveSize": 3,
+   "interactAfterKills": false,
+   "monsterIds": [
+    352,
+    350,
+    54
+   ],
+   "rewardBagId": 93,
+   "rewardBagName": "Imperial Guardian Main Boss 1",
+   "arenaRadiusCm": 750
+  },
+  {
+   "eventFile": "IllusionTemple.dat",
+   "name": "Illusion Temple",
+   "objective": "KillAndInteract",
+   "objectiveLabel": "Derrote os guardioes e capture a reliquia",
+   "killsRequired": 5,
+   "waveSize": 3,
+   "interactAfterKills": true,
+   "monsterIds": [
+    21,
+    22,
+    14
+   ],
+   "rewardBagId": 56,
+   "rewardBagName": "Illusion Temple 1",
+   "arenaRadiusCm": 650
+  },
+  {
+   "eventFile": "Raklion.dat",
+   "name": "Raklion",
+   "objective": "BossKill",
+   "objectiveLabel": "Derrote Selupan",
+   "killsRequired": 1,
+   "waveSize": 1,
+   "interactAfterKills": false,
+   "bossMonsterId": 459,
+   "monsterIds": [
+    459
+   ],
+   "rewardBagId": 67,
+   "rewardBagName": "Selupan",
+   "arenaRadiusCm": 700
+  },
+  {
+   "eventFile": "CastleDeep.dat",
+   "name": "Castle Deep",
+   "objective": "Kills",
+   "objectiveLabel": "Derrote as hordas do Castle Deep",
+   "killsRequired": 6,
+   "waveSize": 3,
+   "interactAfterKills": false,
+   "monsterIds": [
+    420,
+    422,
+    55
+   ],
+   "rewardBagId": 48,
+   "rewardBagName": "Nightmare",
+   "arenaRadiusCm": 750
+  }
+ ]
+}

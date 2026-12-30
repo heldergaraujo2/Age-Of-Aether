@@ -1,0 +1,7063 @@
+{
+ "generated_at": "2026-12-29",
+ "batch": "FULL_GAME_DATA_01",
+ "connect_server": {
+  "sections": {
+   "default": {},
+   "ConnectServerInfo": {
+    "ConnectServerPortTCP": "44405",
+    "ConnectServerPortUDP": "55557",
+    "MaxIpConnection": "2",
+    "AntiFloodMinTimeCheck": "5",
+    "AntiFloodMaxTimeCheck": "5",
+    "AntiFloodMaxCount": "10",
+    "AntiFloodBlockTime": "60",
+    "ShowConnectLog": "1"
+   }
+  },
+  "entries": [
+   {
+    "section": "ConnectServerInfo",
+    "key": "ConnectServerPortTCP",
+    "value": "44405"
+   },
+   {
+    "section": "ConnectServerInfo",
+    "key": "ConnectServerPortUDP",
+    "value": "55557"
+   },
+   {
+    "section": "ConnectServerInfo",
+    "key": "MaxIpConnection",
+    "value": "2"
+   },
+   {
+    "section": "ConnectServerInfo",
+    "key": "AntiFloodMinTimeCheck",
+    "value": "5"
+   },
+   {
+    "section": "ConnectServerInfo",
+    "key": "AntiFloodMaxTimeCheck",
+    "value": "5"
+   },
+   {
+    "section": "ConnectServerInfo",
+    "key": "AntiFloodMaxCount",
+    "value": "10"
+   },
+   {
+    "section": "ConnectServerInfo",
+    "key": "AntiFloodBlockTime",
+    "value": "60"
+   },
+   {
+    "section": "ConnectServerInfo",
+    "key": "ShowConnectLog",
+    "value": "1"
+   }
+  ],
+  "source": "SEASON 6/MuServerX603_OGOCX/ConnectServer/ConnectServer.ini"
+ },
+ "join_server": {
+  "sections": {
+   "default": {},
+   "JoinServerInfo": {
+    "JoinServerODBC": "OGOCXS6",
+    "JoinServerPort": "55970",
+    "ConnectServerAddress": "127.0.0.1",
+    "ConnectServerPort": "55557",
+    "CaseSensitive": "0",
+    "MD5Encryption": "0",
+    "RegexFixAccount": "0",
+    "VipTable": "\"MEMB_INFO\"",
+    "VipColumn": "\"vip\"",
+    "VipWhere": "\"memb___id\"",
+    "UserEmail": "\"\""
+   }
+  },
+  "entries": [
+   {
+    "section": "JoinServerInfo",
+    "key": "JoinServerODBC",
+    "value": "OGOCXS6"
+   },
+   {
+    "section": "JoinServerInfo",
+    "key": "JoinServerPort",
+    "value": "55970"
+   },
+   {
+    "section": "JoinServerInfo",
+    "key": "ConnectServerAddress",
+    "value": "127.0.0.1"
+   },
+   {
+    "section": "JoinServerInfo",
+    "key": "ConnectServerPort",
+    "value": "55557"
+   },
+   {
+    "section": "JoinServerInfo",
+    "key": "CaseSensitive",
+    "value": "0"
+   },
+   {
+    "section": "JoinServerInfo",
+    "key": "MD5Encryption",
+    "value": "0"
+   },
+   {
+    "section": "JoinServerInfo",
+    "key": "RegexFixAccount",
+    "value": "0"
+   },
+   {
+    "section": "JoinServerInfo",
+    "key": "VipTable",
+    "value": "\"MEMB_INFO\""
+   },
+   {
+    "section": "JoinServerInfo",
+    "key": "VipColumn",
+    "value": "\"vip\""
+   },
+   {
+    "section": "JoinServerInfo",
+    "key": "VipWhere",
+    "value": "\"memb___id\""
+   },
+   {
+    "section": "JoinServerInfo",
+    "key": "UserEmail",
+    "value": "\"\""
+   }
+  ],
+  "source": "SEASON 6/MuServerX603_OGOCX/JoinServer/JoinServer.ini"
+ },
+ "data_server": {
+  "sections": {
+   "default": {},
+   "DataServerInfo": {
+    "DataServerODBC": "OGOCXS6",
+    "DataServerPort": "55960",
+    "MaxCharacters": "5",
+    "UserEmail": "\"\"",
+    "DisableCheckName": "0",
+    "RecycleSerial": "0"
+   }
+  },
+  "entries": [
+   {
+    "section": "DataServerInfo",
+    "key": "DataServerODBC",
+    "value": "OGOCXS6"
+   },
+   {
+    "section": "DataServerInfo",
+    "key": "DataServerPort",
+    "value": "55960"
+   },
+   {
+    "section": "DataServerInfo",
+    "key": "MaxCharacters",
+    "value": "5"
+   },
+   {
+    "section": "DataServerInfo",
+    "key": "UserEmail",
+    "value": "\"\""
+   },
+   {
+    "section": "DataServerInfo",
+    "key": "DisableCheckName",
+    "value": "0"
+   },
+   {
+    "section": "DataServerInfo",
+    "key": "RecycleSerial",
+    "value": "0"
+   }
+  ],
+  "source": "SEASON 6/MuServerX603_OGOCX/DataServer/DataServer.ini"
+ },
+ "server_list": {
+  "source": "SEASON 6/MuServerX603_OGOCX/ConnectServer/ServerList.dat",
+  "servers": [
+   {
+    "serverCode": 0,
+    "serverName": "GameServer",
+    "address": "127.0.0.2",
+    "port": 55901,
+    "type": "SHOW"
+   },
+   {
+    "serverCode": 19,
+    "serverName": "GameServerCS",
+    "address": "127.0.0.2",
+    "port": 55919,
+    "type": "HIDE"
+   }
+  ]
+ },
+ "game_server": {
+  "chaosmix": {
+   "sections": {
+    "default": {},
+    "GameServerInfo": {
+     "ChaosItemMixRate_FREE": "-1",
+     "ChaosItemMixRate_VIP1": "-1",
+     "ChaosItemMixRate_VIP2": "-1",
+     "ChaosItemMixRate_VIP3": "-1",
+     "DevilSquareMixRate1_FREE": "80",
+     "DevilSquareMixRate1_VIP1": "80",
+     "DevilSquareMixRate1_VIP2": "80",
+     "DevilSquareMixRate1_VIP3": "80",
+     "DevilSquareMixRate2_FREE": "80",
+     "DevilSquareMixRate2_VIP1": "80",
+     "DevilSquareMixRate2_VIP2": "80",
+     "DevilSquareMixRate2_VIP3": "80",
+     "DevilSquareMixRate3_FREE": "80",
+     "DevilSquareMixRate3_VIP1": "80",
+     "DevilSquareMixRate3_VIP2": "80",
+     "DevilSquareMixRate3_VIP3": "80",
+     "DevilSquareMixRate4_FREE": "80",
+     "DevilSquareMixRate4_VIP1": "80",
+     "DevilSquareMixRate4_VIP2": "80",
+     "DevilSquareMixRate4_VIP3": "80",
+     "DevilSquareMixRate5_FREE": "70",
+     "DevilSquareMixRate5_VIP1": "70",
+     "DevilSquareMixRate5_VIP2": "70",
+     "DevilSquareMixRate5_VIP3": "70",
+     "DevilSquareMixRate6_FREE": "70",
+     "DevilSquareMixRate6_VIP1": "70",
+     "DevilSquareMixRate6_VIP2": "70",
+     "DevilSquareMixRate6_VIP3": "70",
+     "DevilSquareMixRate7_FREE": "70",
+     "DevilSquareMixRate7_VIP1": "70",
+     "DevilSquareMixRate7_VIP2": "70",
+     "DevilSquareMixRate7_VIP3": "70",
+     "PlusItemLevelMixRate1_FREE": "60",
+     "PlusItemLevelMixRate1_VIP1": "60",
+     "PlusItemLevelMixRate1_VIP2": "60",
+     "PlusItemLevelMixRate1_VIP3": "60",
+     "PlusItemLevelMixRate2_FREE": "60",
+     "PlusItemLevelMixRate2_VIP1": "60",
+     "PlusItemLevelMixRate2_VIP2": "60",
+     "PlusItemLevelMixRate2_VIP3": "60",
+     "PlusItemLevelMixRate3_FREE": "50",
+     "PlusItemLevelMixRate3_VIP1": "50",
+     "PlusItemLevelMixRate3_VIP2": "50",
+     "PlusItemLevelMixRate3_VIP3": "50",
+     "PlusItemLevelMixRate4_FREE": "50",
+     "PlusItemLevelMixRate4_VIP1": "50",
+     "PlusItemLevelMixRate4_VIP2": "50",
+     "PlusItemLevelMixRate4_VIP3": "50",
+     "PlusItemLevelMixRate5_FREE": "40",
+     "PlusItemLevelMixRate5_VIP1": "40",
+     "PlusItemLevelMixRate5_VIP2": "40",
+     "PlusItemLevelMixRate5_VIP3": "40",
+     "PlusItemLevelMixRate6_FREE": "40",
+     "PlusItemLevelMixRate6_VIP1": "40",
+     "PlusItemLevelMixRate6_VIP2": "40",
+     "PlusItemLevelMixRate6_VIP3": "40",
+     "DinorantMixRate_FREE": "70",
+     "DinorantMixRate_VIP1": "70",
+     "DinorantMixRate_VIP2": "70",
+     "DinorantMixRate_VIP3": "70",
+     "FruitMixRate_FREE": "90",
+     "FruitMixRate_VIP1": "90",
+     "FruitMixRate_VIP2": "90",
+     "FruitMixRate_VIP3": "90",
+     "Wing2MixRate_FREE": "-1",
+     "Wing2MixRate_VIP1": "-1",
+     "Wing2MixRate_VIP2": "-1",
+     "Wing2MixRate_VIP3": "-1",
+     "BloodCastleMixRate1_FREE": "80",
+     "BloodCastleMixRate1_VIP1": "80",
+     "BloodCastleMixRate1_VIP2": "80",
+     "BloodCastleMixRate1_VIP3": "80",
+     "BloodCastleMixRate2_FREE": "80",
+     "BloodCastleMixRate2_VIP1": "80",
+     "BloodCastleMixRate2_VIP2": "80",
+     "BloodCastleMixRate2_VIP3": "80",
+     "BloodCastleMixRate3_FREE": "80",
+     "BloodCastleMixRate3_VIP1": "80",
+     "BloodCastleMixRate3_VIP2": "80",
+     "BloodCastleMixRate3_VIP3": "80",
+     "BloodCastleMixRate4_FREE": "80",
+     "BloodCastleMixRate4_VIP1": "80",
+     "BloodCastleMixRate4_VIP2": "80",
+     "BloodCastleMixRate4_VIP3": "80",
+     "BloodCastleMixRate5_FREE": "80",
+     "BloodCastleMixRate5_VIP1": "80",
+     "BloodCastleMixRate5_VIP2": "80",
+     "BloodCastleMixRate5_VIP3": "80",
+     "BloodCastleMixRate6_FREE": "80",
+     "BloodCastleMixRate6_VIP1": "80",
+     "BloodCastleMixRate6_VIP2": "80",
+     "BloodCastleMixRate6_VIP3": "80",
+     "BloodCastleMixRate7_FREE": "80",
+     "BloodCastleMixRate7_VIP1": "80",
+     "BloodCastleMixRate7_VIP2": "80",
+     "BloodCastleMixRate7_VIP3": "80",
+     "BloodCastleMixRate8_FREE": "80",
+     "BloodCastleMixRate8_VIP1": "80",
+     "BloodCastleMixRate8_VIP2": "80",
+     "BloodCastleMixRate8_VIP3": "80",
+     "Wing1MixRate_FREE": "-1",
+     "Wing1MixRate_VIP1": "-1",
+     "Wing1MixRate_VIP2": "-1",
+     "Wing1MixRate_VIP3": "-1",
+     "PetMixRate_FREE": "60",
+     "PetMixRate_VIP1": "60",
+     "PetMixRate_VIP2": "60",
+     "PetMixRate_VIP3": "60",
+     "PieceOfHornMixRate_FREE": "70",
+     "PieceOfHornMixRate_VIP1": "70",
+     "PieceOfHornMixRate_VIP2": "70",
+     "PieceOfHornMixRate_VIP3": "70",
+     "BrokenHornMixRate_FREE": "50",
+     "BrokenHornMixRate_VIP1": "50",
+     "BrokenHornMixRate_VIP2": "50",
+     "BrokenHornMixRate_VIP3": "50",
+     "HornOfFenrirMixRate_FREE": "30",
+     "HornOfFenrirMixRate_VIP1": "30",
+     "HornOfFenrirMixRate_VIP2": "30",
+     "HornOfFenrirMixRate_VIP3": "30",
+     "HornOfFenrirUpgradeMixRate_FREE": "-1",
+     "HornOfFenrirUpgradeMixRate_VIP1": "-1",
+     "HornOfFenrirUpgradeMixRate_VIP2": "-1",
+     "HornOfFenrirUpgradeMixRate_VIP3": "-1",
+     "ShieldPotionMixRate1_FREE": "50",
+     "ShieldPotionMixRate1_VIP1": "50",
+     "ShieldPotionMixRate1_VIP2": "50",
+     "ShieldPotionMixRate1_VIP3": "50",
+     "ShieldPotionMixRate2_FREE": "30",
+     "ShieldPotionMixRate2_VIP1": "30",
+     "ShieldPotionMixRate2_VIP2": "30",
+     "ShieldPotionMixRate2_VIP3": "30",
+     "ShieldPotionMixRate3_FREE": "30",
+     "ShieldPotionMixRate3_VIP1": "30",
+     "ShieldPotionMixRate3_VIP2": "30",
+     "ShieldPotionMixRate3_VIP3": "30",
+     "JewelOfHarmonyItemPurityMixRate_FREE": "100",
+     "JewelOfHarmonyItemPurityMixRate_VIP1": "100",
+     "JewelOfHarmonyItemPurityMixRate_VIP2": "100",
+     "JewelOfHarmonyItemPurityMixRate_VIP3": "100",
+     "JewelOfHarmonyItemSmeltMixRate1_FREE": "50",
+     "JewelOfHarmonyItemSmeltMixRate1_VIP1": "50",
+     "JewelOfHarmonyItemSmeltMixRate1_VIP2": "50",
+     "JewelOfHarmonyItemSmeltMixRate1_VIP3": "50",
+     "JewelOfHarmonyItemSmeltMixRate2_FREE": "100",
+     "JewelOfHarmonyItemSmeltMixRate2_VIP1": "100",
+     "JewelOfHarmonyItemSmeltMixRate2_VIP2": "100",
+     "JewelOfHarmonyItemSmeltMixRate2_VIP3": "100",
+     "JewelOfHarmonyItemRestoreMixRate_FREE": "100",
+     "JewelOfHarmonyItemRestoreMixRate_VIP1": "100",
+     "JewelOfHarmonyItemRestoreMixRate_VIP2": "100",
+     "JewelOfHarmonyItemRestoreMixRate_VIP3": "100",
+     "Item380MixRate1_FREE": "50",
+     "Item380MixRate1_VIP1": "50",
+     "Item380MixRate1_VIP2": "50",
+     "Item380MixRate1_VIP3": "50",
+     "Item380MixRate2_FREE": "70",
+     "Item380MixRate2_VIP1": "70",
+     "Item380MixRate2_VIP2": "70",
+     "Item380MixRate2_VIP3": "70",
+     "IllusionTempleMixRate1_FREE": "70",
+     "IllusionTempleMixRate1_VIP1": "70",
+     "IllusionTempleMixRate1_VIP2": "70",
+     "IllusionTempleMixRate1_VIP3": "70",
+     "IllusionTempleMixRate2_FREE": "70",
+     "IllusionTempleMixRate2_VIP1": "70",
+     "IllusionTempleMixRate2_VIP2": "70",
+     "IllusionTempleMixRate2_VIP3": "70",
+     "IllusionTempleMixRate3_FREE": "70",
+     "IllusionTempleMixRate3_VIP1": "70",
+     "IllusionTempleMixRate3_VIP2": "70",
+     "IllusionTempleMixRate3_VIP3": "70",
+     "IllusionTempleMixRate4_FREE": "70",
+     "IllusionTempleMixRate4_VIP1": "70",
+     "IllusionTempleMixRate4_VIP2": "70",
+     "IllusionTempleMixRate4_VIP3": "70",
+     "IllusionTempleMixRate5_FREE": "70",
+     "IllusionTempleMixRate5_VIP1": "70",
+     "IllusionTempleMixRate5_VIP2": "70",
+     "IllusionTempleMixRate5_VIP3": "70",
+     "IllusionTempleMixRate6_FREE": "70",
+     "IllusionTempleMixRate6_VIP1": "70",
+     "IllusionTempleMixRate6_VIP2": "70",
+     "IllusionTempleMixRate6_VIP3": "70",
+     "FeatherOfCondorMixRate_FREE": "-1",
+     "FeatherOfCondorMixRate_VIP1": "-1",
+     "FeatherOfCondorMixRate_VIP2": "-1",
+     "FeatherOfCondorMixRate_VIP3": "-1",
+     "Wing3MixRate_FREE": "-1",
+     "Wing3MixRate_VIP1": "-1",
+     "Wing3MixRate_VIP2": "-1",
+     "Wing3MixRate_VIP3": "-1",
+     "SocketItemCreateSeedMixRate_FREE": "-1",
+     "SocketItemCreateSeedMixRate_VIP1": "-1",
+     "SocketItemCreateSeedMixRate_VIP2": "-1",
+     "SocketItemCreateSeedMixRate_VIP3": "-1",
+     "SocketItemCreateSeedSphereMixRate_FREE": "-1",
+     "SocketItemCreateSeedSphereMixRate_VIP1": "-1",
+     "SocketItemCreateSeedSphereMixRate_VIP2": "-1",
+     "SocketItemCreateSeedSphereMixRate_VIP3": "-1",
+     "LuckyItemRefineMixRate1_FREE": "60",
+     "LuckyItemRefineMixRate1_VIP1": "60",
+     "LuckyItemRefineMixRate1_VIP2": "60",
+     "LuckyItemRefineMixRate1_VIP3": "60",
+     "LuckyItemRefineMixRate2_FREE": "10",
+     "LuckyItemRefineMixRate2_VIP1": "10",
+     "LuckyItemRefineMixRate2_VIP2": "10",
+     "LuckyItemRefineMixRate2_VIP3": "10"
+    }
+   },
+   "entries": [
+    {
+     "section": "GameServerInfo",
+     "key": "ChaosItemMixRate_FREE",
+     "value": "-1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ChaosItemMixRate_VIP1",
+     "value": "-1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ChaosItemMixRate_VIP2",
+     "value": "-1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ChaosItemMixRate_VIP3",
+     "value": "-1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DevilSquareMixRate1_FREE",
+     "value": "80"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DevilSquareMixRate1_VIP1",
+     "value": "80"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DevilSquareMixRate1_VIP2",
+     "value": "80"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DevilSquareMixRate1_VIP3",
+     "value": "80"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DevilSquareMixRate2_FREE",
+     "value": "80"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DevilSquareMixRate2_VIP1",
+     "value": "80"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DevilSquareMixRate2_VIP2",
+     "value": "80"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DevilSquareMixRate2_VIP3",
+     "value": "80"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DevilSquareMixRate3_FREE",
+     "value": "80"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DevilSquareMixRate3_VIP1",
+     "value": "80"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DevilSquareMixRate3_VIP2",
+     "value": "80"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DevilSquareMixRate3_VIP3",
+     "value": "80"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DevilSquareMixRate4_FREE",
+     "value": "80"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DevilSquareMixRate4_VIP1",
+     "value": "80"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DevilSquareMixRate4_VIP2",
+     "value": "80"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DevilSquareMixRate4_VIP3",
+     "value": "80"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DevilSquareMixRate5_FREE",
+     "value": "70"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DevilSquareMixRate5_VIP1",
+     "value": "70"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DevilSquareMixRate5_VIP2",
+     "value": "70"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DevilSquareMixRate5_VIP3",
+     "value": "70"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DevilSquareMixRate6_FREE",
+     "value": "70"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DevilSquareMixRate6_VIP1",
+     "value": "70"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DevilSquareMixRate6_VIP2",
+     "value": "70"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DevilSquareMixRate6_VIP3",
+     "value": "70"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DevilSquareMixRate7_FREE",
+     "value": "70"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DevilSquareMixRate7_VIP1",
+     "value": "70"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DevilSquareMixRate7_VIP2",
+     "value": "70"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DevilSquareMixRate7_VIP3",
+     "value": "70"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PlusItemLevelMixRate1_FREE",
+     "value": "60"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PlusItemLevelMixRate1_VIP1",
+     "value": "60"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PlusItemLevelMixRate1_VIP2",
+     "value": "60"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PlusItemLevelMixRate1_VIP3",
+     "value": "60"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PlusItemLevelMixRate2_FREE",
+     "value": "60"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PlusItemLevelMixRate2_VIP1",
+     "value": "60"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PlusItemLevelMixRate2_VIP2",
+     "value": "60"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PlusItemLevelMixRate2_VIP3",
+     "value": "60"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PlusItemLevelMixRate3_FREE",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PlusItemLevelMixRate3_VIP1",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PlusItemLevelMixRate3_VIP2",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PlusItemLevelMixRate3_VIP3",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PlusItemLevelMixRate4_FREE",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PlusItemLevelMixRate4_VIP1",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PlusItemLevelMixRate4_VIP2",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PlusItemLevelMixRate4_VIP3",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PlusItemLevelMixRate5_FREE",
+     "value": "40"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PlusItemLevelMixRate5_VIP1",
+     "value": "40"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PlusItemLevelMixRate5_VIP2",
+     "value": "40"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PlusItemLevelMixRate5_VIP3",
+     "value": "40"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PlusItemLevelMixRate6_FREE",
+     "value": "40"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PlusItemLevelMixRate6_VIP1",
+     "value": "40"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PlusItemLevelMixRate6_VIP2",
+     "value": "40"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PlusItemLevelMixRate6_VIP3",
+     "value": "40"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DinorantMixRate_FREE",
+     "value": "70"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DinorantMixRate_VIP1",
+     "value": "70"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DinorantMixRate_VIP2",
+     "value": "70"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DinorantMixRate_VIP3",
+     "value": "70"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FruitMixRate_FREE",
+     "value": "90"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FruitMixRate_VIP1",
+     "value": "90"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FruitMixRate_VIP2",
+     "value": "90"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FruitMixRate_VIP3",
+     "value": "90"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "Wing2MixRate_FREE",
+     "value": "-1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "Wing2MixRate_VIP1",
+     "value": "-1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "Wing2MixRate_VIP2",
+     "value": "-1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "Wing2MixRate_VIP3",
+     "value": "-1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "BloodCastleMixRate1_FREE",
+     "value": "80"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "BloodCastleMixRate1_VIP1",
+     "value": "80"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "BloodCastleMixRate1_VIP2",
+     "value": "80"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "BloodCastleMixRate1_VIP3",
+     "value": "80"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "BloodCastleMixRate2_FREE",
+     "value": "80"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "BloodCastleMixRate2_VIP1",
+     "value": "80"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "BloodCastleMixRate2_VIP2",
+     "value": "80"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "BloodCastleMixRate2_VIP3",
+     "value": "80"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "BloodCastleMixRate3_FREE",
+     "value": "80"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "BloodCastleMixRate3_VIP1",
+     "value": "80"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "BloodCastleMixRate3_VIP2",
+     "value": "80"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "BloodCastleMixRate3_VIP3",
+     "value": "80"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "BloodCastleMixRate4_FREE",
+     "value": "80"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "BloodCastleMixRate4_VIP1",
+     "value": "80"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "BloodCastleMixRate4_VIP2",
+     "value": "80"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "BloodCastleMixRate4_VIP3",
+     "value": "80"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "BloodCastleMixRate5_FREE",
+     "value": "80"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "BloodCastleMixRate5_VIP1",
+     "value": "80"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "BloodCastleMixRate5_VIP2",
+     "value": "80"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "BloodCastleMixRate5_VIP3",
+     "value": "80"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "BloodCastleMixRate6_FREE",
+     "value": "80"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "BloodCastleMixRate6_VIP1",
+     "value": "80"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "BloodCastleMixRate6_VIP2",
+     "value": "80"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "BloodCastleMixRate6_VIP3",
+     "value": "80"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "BloodCastleMixRate7_FREE",
+     "value": "80"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "BloodCastleMixRate7_VIP1",
+     "value": "80"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "BloodCastleMixRate7_VIP2",
+     "value": "80"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "BloodCastleMixRate7_VIP3",
+     "value": "80"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "BloodCastleMixRate8_FREE",
+     "value": "80"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "BloodCastleMixRate8_VIP1",
+     "value": "80"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "BloodCastleMixRate8_VIP2",
+     "value": "80"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "BloodCastleMixRate8_VIP3",
+     "value": "80"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "Wing1MixRate_FREE",
+     "value": "-1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "Wing1MixRate_VIP1",
+     "value": "-1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "Wing1MixRate_VIP2",
+     "value": "-1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "Wing1MixRate_VIP3",
+     "value": "-1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PetMixRate_FREE",
+     "value": "60"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PetMixRate_VIP1",
+     "value": "60"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PetMixRate_VIP2",
+     "value": "60"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PetMixRate_VIP3",
+     "value": "60"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PieceOfHornMixRate_FREE",
+     "value": "70"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PieceOfHornMixRate_VIP1",
+     "value": "70"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PieceOfHornMixRate_VIP2",
+     "value": "70"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PieceOfHornMixRate_VIP3",
+     "value": "70"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "BrokenHornMixRate_FREE",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "BrokenHornMixRate_VIP1",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "BrokenHornMixRate_VIP2",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "BrokenHornMixRate_VIP3",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "HornOfFenrirMixRate_FREE",
+     "value": "30"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "HornOfFenrirMixRate_VIP1",
+     "value": "30"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "HornOfFenrirMixRate_VIP2",
+     "value": "30"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "HornOfFenrirMixRate_VIP3",
+     "value": "30"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "HornOfFenrirUpgradeMixRate_FREE",
+     "value": "-1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "HornOfFenrirUpgradeMixRate_VIP1",
+     "value": "-1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "HornOfFenrirUpgradeMixRate_VIP2",
+     "value": "-1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "HornOfFenrirUpgradeMixRate_VIP3",
+     "value": "-1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ShieldPotionMixRate1_FREE",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ShieldPotionMixRate1_VIP1",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ShieldPotionMixRate1_VIP2",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ShieldPotionMixRate1_VIP3",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ShieldPotionMixRate2_FREE",
+     "value": "30"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ShieldPotionMixRate2_VIP1",
+     "value": "30"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ShieldPotionMixRate2_VIP2",
+     "value": "30"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ShieldPotionMixRate2_VIP3",
+     "value": "30"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ShieldPotionMixRate3_FREE",
+     "value": "30"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ShieldPotionMixRate3_VIP1",
+     "value": "30"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ShieldPotionMixRate3_VIP2",
+     "value": "30"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ShieldPotionMixRate3_VIP3",
+     "value": "30"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "JewelOfHarmonyItemPurityMixRate_FREE",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "JewelOfHarmonyItemPurityMixRate_VIP1",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "JewelOfHarmonyItemPurityMixRate_VIP2",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "JewelOfHarmonyItemPurityMixRate_VIP3",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "JewelOfHarmonyItemSmeltMixRate1_FREE",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "JewelOfHarmonyItemSmeltMixRate1_VIP1",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "JewelOfHarmonyItemSmeltMixRate1_VIP2",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "JewelOfHarmonyItemSmeltMixRate1_VIP3",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "JewelOfHarmonyItemSmeltMixRate2_FREE",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "JewelOfHarmonyItemSmeltMixRate2_VIP1",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "JewelOfHarmonyItemSmeltMixRate2_VIP2",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "JewelOfHarmonyItemSmeltMixRate2_VIP3",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "JewelOfHarmonyItemRestoreMixRate_FREE",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "JewelOfHarmonyItemRestoreMixRate_VIP1",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "JewelOfHarmonyItemRestoreMixRate_VIP2",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "JewelOfHarmonyItemRestoreMixRate_VIP3",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "Item380MixRate1_FREE",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "Item380MixRate1_VIP1",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "Item380MixRate1_VIP2",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "Item380MixRate1_VIP3",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "Item380MixRate2_FREE",
+     "value": "70"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "Item380MixRate2_VIP1",
+     "value": "70"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "Item380MixRate2_VIP2",
+     "value": "70"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "Item380MixRate2_VIP3",
+     "value": "70"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "IllusionTempleMixRate1_FREE",
+     "value": "70"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "IllusionTempleMixRate1_VIP1",
+     "value": "70"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "IllusionTempleMixRate1_VIP2",
+     "value": "70"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "IllusionTempleMixRate1_VIP3",
+     "value": "70"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "IllusionTempleMixRate2_FREE",
+     "value": "70"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "IllusionTempleMixRate2_VIP1",
+     "value": "70"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "IllusionTempleMixRate2_VIP2",
+     "value": "70"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "IllusionTempleMixRate2_VIP3",
+     "value": "70"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "IllusionTempleMixRate3_FREE",
+     "value": "70"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "IllusionTempleMixRate3_VIP1",
+     "value": "70"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "IllusionTempleMixRate3_VIP2",
+     "value": "70"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "IllusionTempleMixRate3_VIP3",
+     "value": "70"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "IllusionTempleMixRate4_FREE",
+     "value": "70"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "IllusionTempleMixRate4_VIP1",
+     "value": "70"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "IllusionTempleMixRate4_VIP2",
+     "value": "70"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "IllusionTempleMixRate4_VIP3",
+     "value": "70"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "IllusionTempleMixRate5_FREE",
+     "value": "70"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "IllusionTempleMixRate5_VIP1",
+     "value": "70"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "IllusionTempleMixRate5_VIP2",
+     "value": "70"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "IllusionTempleMixRate5_VIP3",
+     "value": "70"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "IllusionTempleMixRate6_FREE",
+     "value": "70"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "IllusionTempleMixRate6_VIP1",
+     "value": "70"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "IllusionTempleMixRate6_VIP2",
+     "value": "70"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "IllusionTempleMixRate6_VIP3",
+     "value": "70"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FeatherOfCondorMixRate_FREE",
+     "value": "-1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FeatherOfCondorMixRate_VIP1",
+     "value": "-1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FeatherOfCondorMixRate_VIP2",
+     "value": "-1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FeatherOfCondorMixRate_VIP3",
+     "value": "-1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "Wing3MixRate_FREE",
+     "value": "-1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "Wing3MixRate_VIP1",
+     "value": "-1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "Wing3MixRate_VIP2",
+     "value": "-1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "Wing3MixRate_VIP3",
+     "value": "-1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SocketItemCreateSeedMixRate_FREE",
+     "value": "-1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SocketItemCreateSeedMixRate_VIP1",
+     "value": "-1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SocketItemCreateSeedMixRate_VIP2",
+     "value": "-1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SocketItemCreateSeedMixRate_VIP3",
+     "value": "-1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SocketItemCreateSeedSphereMixRate_FREE",
+     "value": "-1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SocketItemCreateSeedSphereMixRate_VIP1",
+     "value": "-1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SocketItemCreateSeedSphereMixRate_VIP2",
+     "value": "-1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SocketItemCreateSeedSphereMixRate_VIP3",
+     "value": "-1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "LuckyItemRefineMixRate1_FREE",
+     "value": "60"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "LuckyItemRefineMixRate1_VIP1",
+     "value": "60"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "LuckyItemRefineMixRate1_VIP2",
+     "value": "60"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "LuckyItemRefineMixRate1_VIP3",
+     "value": "60"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "LuckyItemRefineMixRate2_FREE",
+     "value": "10"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "LuckyItemRefineMixRate2_VIP1",
+     "value": "10"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "LuckyItemRefineMixRate2_VIP2",
+     "value": "10"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "LuckyItemRefineMixRate2_VIP3",
+     "value": "10"
+    }
+   ],
+   "file": "GameServerInfo - ChaosMix.dat",
+   "source": "SEASON 6/MuServerX603_OGOCX/GameServer/DATA/GameServerInfo - ChaosMix.dat"
+  },
+  "character": {
+   "sections": {
+    "default": {},
+    "GameServerInfo": {
+     "DuelDamageRate": "60",
+     "GensDamageRate": "60",
+     "CustomArenaDamageRate": "50",
+     "ChaosCastleDamageRate": "50",
+     "IllusionTempleDamageRate": "50",
+     "CastleSiegeDamageRate1": "40",
+     "CastleSiegeDamageRate2": "0",
+     "CastleSiegeDamageRate3": "5",
+     "GeneralDamageRatePvP": "100",
+     "GeneralDamageRatePvM": "100",
+     "ReflectDamageRatePvP": "100",
+     "ReflectDamageRatePvM": "100",
+     "DWDamageRatePvP": "100",
+     "DKDamageRatePvP": "100",
+     "FEDamageRatePvP": "100",
+     "MGDamageRatePvP": "100",
+     "DLDamageRatePvP": "100",
+     "SUDamageRatePvP": "100",
+     "RFDamageRatePvP": "100",
+     "DWDamageRatePvM": "100",
+     "DKDamageRatePvM": "100",
+     "FEDamageRatePvM": "100",
+     "MGDamageRatePvM": "100",
+     "DLDamageRatePvM": "100",
+     "SUDamageRatePvM": "100",
+     "RFDamageRatePvM": "100",
+     "DWDamageRateToDW": "100",
+     "DWDamageRateToDK": "100",
+     "DWDamageRateToFE": "100",
+     "DWDamageRateToMG": "100",
+     "DWDamageRateToDL": "100",
+     "DWDamageRateToSU": "100",
+     "DWDamageRateToRF": "100",
+     "DKDamageRateToDW": "100",
+     "DKDamageRateToDK": "100",
+     "DKDamageRateToFE": "100",
+     "DKDamageRateToMG": "100",
+     "DKDamageRateToDL": "100",
+     "DKDamageRateToSU": "100",
+     "DKDamageRateToRF": "100",
+     "FEDamageRateToDW": "100",
+     "FEDamageRateToDK": "100",
+     "FEDamageRateToFE": "100",
+     "FEDamageRateToMG": "100",
+     "FEDamageRateToDL": "100",
+     "FEDamageRateToSU": "100",
+     "FEDamageRateToRF": "100",
+     "MGDamageRateToDW": "100",
+     "MGDamageRateToDK": "100",
+     "MGDamageRateToFE": "100",
+     "MGDamageRateToMG": "100",
+     "MGDamageRateToDL": "100",
+     "MGDamageRateToSU": "100",
+     "MGDamageRateToRF": "100",
+     "DLDamageRateToDW": "100",
+     "DLDamageRateToDK": "100",
+     "DLDamageRateToFE": "100",
+     "DLDamageRateToMG": "100",
+     "DLDamageRateToDL": "100",
+     "DLDamageRateToSU": "100",
+     "DLDamageRateToRF": "100",
+     "SUDamageRateToDW": "100",
+     "SUDamageRateToDK": "100",
+     "SUDamageRateToFE": "100",
+     "SUDamageRateToMG": "100",
+     "SUDamageRateToDL": "100",
+     "SUDamageRateToSU": "100",
+     "SUDamageRateToRF": "100",
+     "RFDamageRateToDW": "100",
+     "RFDamageRateToDK": "100",
+     "RFDamageRateToFE": "100",
+     "RFDamageRateToMG": "100",
+     "RFDamageRateToDL": "100",
+     "RFDamageRateToSU": "100",
+     "RFDamageRateToRF": "100",
+     "DWDamageStuckRate": "0",
+     "DKDamageStuckRate": "0",
+     "FEDamageStuckRate": "0",
+     "MGDamageStuckRate": "0",
+     "DLDamageStuckRate": "0",
+     "SUDamageStuckRate": "0",
+     "RFDamageStuckRate": "0",
+     "DKDamageMultiplierConstA": "10",
+     "DLDamageMultiplierConstA": "20",
+     "RFDamageMultiplierConstA": "8",
+     "RFDamageMultiplierConstB": "10",
+     "RFDamageMultiplierConstC": "10",
+     "DKDamageMultiplierMaxRate": "500",
+     "DLDamageMultiplierMaxRate": "500",
+     "RFDamageMultiplierMaxRate": "500",
+     "DarkSpiritRangeAttackRate": "30",
+     "DarkSpiritCriticalDamageRate": "30",
+     "DarkSpiritExcellentDamageRate": "0",
+     "DarkSpiritAttackDamageMinConstA": "180",
+     "DarkSpiritAttackDamageMinConstB": "15",
+     "DarkSpiritAttackDamageMinConstC": "8",
+     "DarkSpiritAttackDamageMaxConstA": "200",
+     "DarkSpiritAttackDamageMaxConstB": "15",
+     "DarkSpiritAttackDamageMaxConstC": "4",
+     "DarkSpiritAttackSpeedConstA": "20",
+     "DarkSpiritAttackSpeedConstB": "4",
+     "DarkSpiritAttackSpeedConstC": "5",
+     "DarkSpiritAttackSpeedConstD": "50",
+     "DarkSpiritAttackSuccessRateConstA": "1000",
+     "DarkSpiritAttackSuccessRateConstB": "16",
+     "DarkSpiritAttackSuccessRateConstC": "1",
+     "ComboDamageConstA": "2",
+     "ComboDamageConstB": "1",
+     "EarthquakeDamageConstA": "10",
+     "EarthquakeDamageConstB": "5",
+     "EarthquakeDamageConstC": "10",
+     "ElectricSparkDamageConstA": "10",
+     "ElectricSparkDamageConstB": "250",
+     "DLSkillDamageConstA": "25",
+     "DLSkillDamageConstB": "50",
+     "NovaDamageConstA": "20",
+     "NovaDamageConstB": "5",
+     "NovaDamageConstC": "2",
+     "DWHPRecoveryRate": "0",
+     "DKHPRecoveryRate": "0",
+     "FEHPRecoveryRate": "0",
+     "MGHPRecoveryRate": "0",
+     "DLHPRecoveryRate": "0",
+     "SUHPRecoveryRate": "0",
+     "RFHPRecoveryRate": "0",
+     "DWMPRecoveryRate": "4",
+     "DKMPRecoveryRate": "4",
+     "FEMPRecoveryRate": "4",
+     "MGMPRecoveryRate": "4",
+     "DLMPRecoveryRate": "4",
+     "SUMPRecoveryRate": "4",
+     "RFMPRecoveryRate": "4",
+     "DWBPRecoveryRate": "3",
+     "DKBPRecoveryRate": "5",
+     "FEBPRecoveryRate": "3",
+     "MGBPRecoveryRate": "3",
+     "DLBPRecoveryRate": "3",
+     "SUBPRecoveryRate": "3",
+     "RFBPRecoveryRate": "3",
+     "DWSDRecoveryRate": "4",
+     "DKSDRecoveryRate": "4",
+     "FESDRecoveryRate": "4",
+     "MGSDRecoveryRate": "4",
+     "DLSDRecoveryRate": "4",
+     "SUSDRecoveryRate": "4",
+     "RFSDRecoveryRate": "4",
+     "DWPlasmaStormDamageConstA": "5",
+     "DWPlasmaStormDamageConstB": "5",
+     "DWPlasmaStormDamageConstC": "7",
+     "DWPlasmaStormDamageConstD": "3",
+     "DKPlasmaStormDamageConstA": "3",
+     "DKPlasmaStormDamageConstB": "5",
+     "DKPlasmaStormDamageConstC": "5",
+     "DKPlasmaStormDamageConstD": "7",
+     "FEPlasmaStormDamageConstA": "5",
+     "FEPlasmaStormDamageConstB": "3",
+     "FEPlasmaStormDamageConstC": "7",
+     "FEPlasmaStormDamageConstD": "5",
+     "MGPlasmaStormDamageConstA": "3",
+     "MGPlasmaStormDamageConstB": "5",
+     "MGPlasmaStormDamageConstC": "5",
+     "MGPlasmaStormDamageConstD": "7",
+     "DLPlasmaStormDamageConstA": "5",
+     "DLPlasmaStormDamageConstB": "5",
+     "DLPlasmaStormDamageConstC": "7",
+     "DLPlasmaStormDamageConstD": "3",
+     "DLPlasmaStormDamageConstE": "3",
+     "SUPlasmaStormDamageConstA": "5",
+     "SUPlasmaStormDamageConstB": "5",
+     "SUPlasmaStormDamageConstC": "7",
+     "SUPlasmaStormDamageConstD": "3",
+     "RFPlasmaStormDamageConstA": "5",
+     "RFPlasmaStormDamageConstB": "5",
+     "RFPlasmaStormDamageConstC": "3",
+     "RFPlasmaStormDamageConstD": "7",
+     "DWPhysiDamageMinConstA": "6",
+     "DWPhysiDamageMaxConstA": "4",
+     "DWMagicDamageMinConstA": "9",
+     "DWMagicDamageMaxConstA": "4",
+     "DKPhysiDamageMinConstA": "8",
+     "DKPhysiDamageMaxConstA": "4",
+     "DKMagicDamageMinConstA": "9",
+     "DKMagicDamageMaxConstA": "4",
+     "FEPhysiDamageMinConstA": "7",
+     "FEPhysiDamageMaxConstA": "4",
+     "FEPhysiDamageMinBowConstA": "14",
+     "FEPhysiDamageMinBowConstB": "7",
+     "FEPhysiDamageMaxBowConstA": "8",
+     "FEPhysiDamageMaxBowConstB": "4",
+     "FEMagicDamageMinConstA": "9",
+     "FEMagicDamageMaxConstA": "4",
+     "MGPhysiDamageMinConstA": "6",
+     "MGPhysiDamageMinConstB": "12",
+     "MGPhysiDamageMaxConstA": "4",
+     "MGPhysiDamageMaxConstB": "8",
+     "MGMagicDamageMinConstA": "9",
+     "MGMagicDamageMaxConstA": "4",
+     "DLPhysiDamageMinConstA": "7",
+     "DLPhysiDamageMinConstB": "14",
+     "DLPhysiDamageMaxConstA": "5",
+     "DLPhysiDamageMaxConstB": "10",
+     "DLMagicDamageMinConstA": "9",
+     "DLMagicDamageMaxConstA": "4",
+     "SUPhysiDamageMinConstA": "8",
+     "SUPhysiDamageMaxConstA": "4",
+     "SUMagicDamageMinConstA": "9",
+     "SUMagicDamageMaxConstA": "4",
+     "RFPhysiDamageMinConstA": "7",
+     "RFPhysiDamageMinConstB": "15",
+     "RFPhysiDamageMaxConstA": "5",
+     "RFPhysiDamageMaxConstB": "12",
+     "RFMagicDamageMinConstA": "9",
+     "RFMagicDamageMaxConstA": "4",
+     "DWAttackSuccessRateConstA": "5",
+     "DWAttackSuccessRateConstB": "3",
+     "DWAttackSuccessRateConstC": "2",
+     "DWAttackSuccessRateConstD": "4",
+     "DKAttackSuccessRateConstA": "5",
+     "DKAttackSuccessRateConstB": "3",
+     "DKAttackSuccessRateConstC": "2",
+     "DKAttackSuccessRateConstD": "4",
+     "FEAttackSuccessRateConstA": "5",
+     "FEAttackSuccessRateConstB": "3",
+     "FEAttackSuccessRateConstC": "2",
+     "FEAttackSuccessRateConstD": "4",
+     "MGAttackSuccessRateConstA": "5",
+     "MGAttackSuccessRateConstB": "3",
+     "MGAttackSuccessRateConstC": "2",
+     "MGAttackSuccessRateConstD": "4",
+     "DLAttackSuccessRateConstA": "5",
+     "DLAttackSuccessRateConstB": "6",
+     "DLAttackSuccessRateConstC": "2",
+     "DLAttackSuccessRateConstD": "4",
+     "DLAttackSuccessRateConstE": "10",
+     "SUAttackSuccessRateConstA": "5",
+     "SUAttackSuccessRateConstB": "3",
+     "SUAttackSuccessRateConstC": "2",
+     "SUAttackSuccessRateConstD": "4",
+     "RFAttackSuccessRateConstA": "3",
+     "RFAttackSuccessRateConstB": "5",
+     "RFAttackSuccessRateConstC": "4",
+     "RFAttackSuccessRateConstD": "6",
+     "DWAttackSuccessRatePvPConstA": "3",
+     "DWAttackSuccessRatePvPConstB": "1",
+     "DWAttackSuccessRatePvPConstC": "4",
+     "DWAttackSuccessRatePvPConstD": "1",
+     "DKAttackSuccessRatePvPConstA": "3",
+     "DKAttackSuccessRatePvPConstB": "1",
+     "DKAttackSuccessRatePvPConstC": "45",
+     "DKAttackSuccessRatePvPConstD": "10",
+     "FEAttackSuccessRatePvPConstA": "3",
+     "FEAttackSuccessRatePvPConstB": "1",
+     "FEAttackSuccessRatePvPConstC": "6",
+     "FEAttackSuccessRatePvPConstD": "10",
+     "MGAttackSuccessRatePvPConstA": "3",
+     "MGAttackSuccessRatePvPConstB": "1",
+     "MGAttackSuccessRatePvPConstC": "35",
+     "MGAttackSuccessRatePvPConstD": "10",
+     "DLAttackSuccessRatePvPConstA": "3",
+     "DLAttackSuccessRatePvPConstB": "1",
+     "DLAttackSuccessRatePvPConstC": "4",
+     "DLAttackSuccessRatePvPConstD": "1",
+     "SUAttackSuccessRatePvPConstA": "3",
+     "SUAttackSuccessRatePvPConstB": "1",
+     "SUAttackSuccessRatePvPConstC": "35",
+     "SUAttackSuccessRatePvPConstD": "10",
+     "RFAttackSuccessRatePvPConstA": "26",
+     "RFAttackSuccessRatePvPConstB": "10",
+     "RFAttackSuccessRatePvPConstC": "36",
+     "RFAttackSuccessRatePvPConstD": "10",
+     "DWPhysiSpeedConstA": "20",
+     "DWMagicSpeedConstA": "10",
+     "DKPhysiSpeedConstA": "15",
+     "DKMagicSpeedConstA": "20",
+     "FEPhysiSpeedConstA": "50",
+     "FEMagicSpeedConstA": "50",
+     "MGPhysiSpeedConstA": "15",
+     "MGMagicSpeedConstA": "20",
+     "DLPhysiSpeedConstA": "10",
+     "DLMagicSpeedConstA": "10",
+     "SUPhysiSpeedConstA": "20",
+     "SUMagicSpeedConstA": "20",
+     "RFPhysiSpeedConstA": "9",
+     "RFMagicSpeedConstA": "9",
+     "DWDefenseSuccessRateConstA": "3",
+     "DKDefenseSuccessRateConstA": "3",
+     "FEDefenseSuccessRateConstA": "4",
+     "MGDefenseSuccessRateConstA": "3",
+     "DLDefenseSuccessRateConstA": "7",
+     "SUDefenseSuccessRateConstA": "4",
+     "RFDefenseSuccessRateConstA": "10",
+     "DWDefenseSuccessRatePvPConstA": "2",
+     "DWDefenseSuccessRatePvPConstB": "1",
+     "DWDefenseSuccessRatePvPConstC": "4",
+     "DKDefenseSuccessRatePvPConstA": "2",
+     "DKDefenseSuccessRatePvPConstB": "1",
+     "DKDefenseSuccessRatePvPConstC": "2",
+     "FEDefenseSuccessRatePvPConstA": "2",
+     "FEDefenseSuccessRatePvPConstB": "1",
+     "FEDefenseSuccessRatePvPConstC": "10",
+     "MGDefenseSuccessRatePvPConstA": "2",
+     "MGDefenseSuccessRatePvPConstB": "1",
+     "MGDefenseSuccessRatePvPConstC": "4",
+     "DLDefenseSuccessRatePvPConstA": "2",
+     "DLDefenseSuccessRatePvPConstB": "1",
+     "DLDefenseSuccessRatePvPConstC": "2",
+     "SUDefenseSuccessRatePvPConstA": "2",
+     "SUDefenseSuccessRatePvPConstB": "1",
+     "SUDefenseSuccessRatePvPConstC": "2",
+     "RFDefenseSuccessRatePvPConstA": "15",
+     "RFDefenseSuccessRatePvPConstB": "10",
+     "RFDefenseSuccessRatePvPConstC": "5",
+     "DWDefenseConstA": "4",
+     "DKDefenseConstA": "3",
+     "FEDefenseConstA": "10",
+     "MGDefenseConstA": "4",
+     "DLDefenseConstA": "7",
+     "SUDefenseConstA": "3",
+     "RFDefenseConstA": "8",
+     "DWMaxAttackSpeed": "-1",
+     "DKMaxAttackSpeed": "-1",
+     "FEMaxAttackSpeed": "-1",
+     "MGMaxAttackSpeed": "-1",
+     "DLMaxAttackSpeed": "-1",
+     "SUMaxAttackSpeed": "-1",
+     "RFMaxAttackSpeed": "-1"
+    }
+   },
+   "entries": [
+    {
+     "section": "GameServerInfo",
+     "key": "DuelDamageRate",
+     "value": "60"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GensDamageRate",
+     "value": "60"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomArenaDamageRate",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ChaosCastleDamageRate",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "IllusionTempleDamageRate",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CastleSiegeDamageRate1",
+     "value": "40"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CastleSiegeDamageRate2",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CastleSiegeDamageRate3",
+     "value": "5"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GeneralDamageRatePvP",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GeneralDamageRatePvM",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ReflectDamageRatePvP",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ReflectDamageRatePvM",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DWDamageRatePvP",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DKDamageRatePvP",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FEDamageRatePvP",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MGDamageRatePvP",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DLDamageRatePvP",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SUDamageRatePvP",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "RFDamageRatePvP",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DWDamageRatePvM",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DKDamageRatePvM",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FEDamageRatePvM",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MGDamageRatePvM",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DLDamageRatePvM",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SUDamageRatePvM",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "RFDamageRatePvM",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DWDamageRateToDW",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DWDamageRateToDK",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DWDamageRateToFE",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DWDamageRateToMG",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DWDamageRateToDL",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DWDamageRateToSU",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DWDamageRateToRF",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DKDamageRateToDW",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DKDamageRateToDK",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DKDamageRateToFE",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DKDamageRateToMG",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DKDamageRateToDL",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DKDamageRateToSU",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DKDamageRateToRF",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FEDamageRateToDW",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FEDamageRateToDK",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FEDamageRateToFE",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FEDamageRateToMG",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FEDamageRateToDL",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FEDamageRateToSU",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FEDamageRateToRF",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MGDamageRateToDW",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MGDamageRateToDK",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MGDamageRateToFE",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MGDamageRateToMG",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MGDamageRateToDL",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MGDamageRateToSU",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MGDamageRateToRF",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DLDamageRateToDW",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DLDamageRateToDK",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DLDamageRateToFE",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DLDamageRateToMG",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DLDamageRateToDL",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DLDamageRateToSU",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DLDamageRateToRF",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SUDamageRateToDW",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SUDamageRateToDK",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SUDamageRateToFE",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SUDamageRateToMG",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SUDamageRateToDL",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SUDamageRateToSU",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SUDamageRateToRF",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "RFDamageRateToDW",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "RFDamageRateToDK",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "RFDamageRateToFE",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "RFDamageRateToMG",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "RFDamageRateToDL",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "RFDamageRateToSU",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "RFDamageRateToRF",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DWDamageStuckRate",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DKDamageStuckRate",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FEDamageStuckRate",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MGDamageStuckRate",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DLDamageStuckRate",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SUDamageStuckRate",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "RFDamageStuckRate",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DKDamageMultiplierConstA",
+     "value": "10"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DLDamageMultiplierConstA",
+     "value": "20"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "RFDamageMultiplierConstA",
+     "value": "8"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "RFDamageMultiplierConstB",
+     "value": "10"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "RFDamageMultiplierConstC",
+     "value": "10"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DKDamageMultiplierMaxRate",
+     "value": "500"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DLDamageMultiplierMaxRate",
+     "value": "500"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "RFDamageMultiplierMaxRate",
+     "value": "500"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DarkSpiritRangeAttackRate",
+     "value": "30"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DarkSpiritCriticalDamageRate",
+     "value": "30"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DarkSpiritExcellentDamageRate",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DarkSpiritAttackDamageMinConstA",
+     "value": "180"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DarkSpiritAttackDamageMinConstB",
+     "value": "15"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DarkSpiritAttackDamageMinConstC",
+     "value": "8"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DarkSpiritAttackDamageMaxConstA",
+     "value": "200"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DarkSpiritAttackDamageMaxConstB",
+     "value": "15"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DarkSpiritAttackDamageMaxConstC",
+     "value": "4"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DarkSpiritAttackSpeedConstA",
+     "value": "20"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DarkSpiritAttackSpeedConstB",
+     "value": "4"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DarkSpiritAttackSpeedConstC",
+     "value": "5"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DarkSpiritAttackSpeedConstD",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DarkSpiritAttackSuccessRateConstA",
+     "value": "1000"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DarkSpiritAttackSuccessRateConstB",
+     "value": "16"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DarkSpiritAttackSuccessRateConstC",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ComboDamageConstA",
+     "value": "2"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ComboDamageConstB",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "EarthquakeDamageConstA",
+     "value": "10"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "EarthquakeDamageConstB",
+     "value": "5"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "EarthquakeDamageConstC",
+     "value": "10"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ElectricSparkDamageConstA",
+     "value": "10"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ElectricSparkDamageConstB",
+     "value": "250"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DLSkillDamageConstA",
+     "value": "25"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DLSkillDamageConstB",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "NovaDamageConstA",
+     "value": "20"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "NovaDamageConstB",
+     "value": "5"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "NovaDamageConstC",
+     "value": "2"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DWHPRecoveryRate",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DKHPRecoveryRate",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FEHPRecoveryRate",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MGHPRecoveryRate",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DLHPRecoveryRate",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SUHPRecoveryRate",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "RFHPRecoveryRate",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DWMPRecoveryRate",
+     "value": "4"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DKMPRecoveryRate",
+     "value": "4"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FEMPRecoveryRate",
+     "value": "4"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MGMPRecoveryRate",
+     "value": "4"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DLMPRecoveryRate",
+     "value": "4"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SUMPRecoveryRate",
+     "value": "4"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "RFMPRecoveryRate",
+     "value": "4"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DWBPRecoveryRate",
+     "value": "3"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DKBPRecoveryRate",
+     "value": "5"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FEBPRecoveryRate",
+     "value": "3"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MGBPRecoveryRate",
+     "value": "3"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DLBPRecoveryRate",
+     "value": "3"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SUBPRecoveryRate",
+     "value": "3"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "RFBPRecoveryRate",
+     "value": "3"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DWSDRecoveryRate",
+     "value": "4"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DKSDRecoveryRate",
+     "value": "4"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FESDRecoveryRate",
+     "value": "4"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MGSDRecoveryRate",
+     "value": "4"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DLSDRecoveryRate",
+     "value": "4"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SUSDRecoveryRate",
+     "value": "4"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "RFSDRecoveryRate",
+     "value": "4"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DWPlasmaStormDamageConstA",
+     "value": "5"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DWPlasmaStormDamageConstB",
+     "value": "5"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DWPlasmaStormDamageConstC",
+     "value": "7"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DWPlasmaStormDamageConstD",
+     "value": "3"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DKPlasmaStormDamageConstA",
+     "value": "3"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DKPlasmaStormDamageConstB",
+     "value": "5"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DKPlasmaStormDamageConstC",
+     "value": "5"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DKPlasmaStormDamageConstD",
+     "value": "7"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FEPlasmaStormDamageConstA",
+     "value": "5"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FEPlasmaStormDamageConstB",
+     "value": "3"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FEPlasmaStormDamageConstC",
+     "value": "7"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FEPlasmaStormDamageConstD",
+     "value": "5"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MGPlasmaStormDamageConstA",
+     "value": "3"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MGPlasmaStormDamageConstB",
+     "value": "5"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MGPlasmaStormDamageConstC",
+     "value": "5"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MGPlasmaStormDamageConstD",
+     "value": "7"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DLPlasmaStormDamageConstA",
+     "value": "5"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DLPlasmaStormDamageConstB",
+     "value": "5"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DLPlasmaStormDamageConstC",
+     "value": "7"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DLPlasmaStormDamageConstD",
+     "value": "3"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DLPlasmaStormDamageConstE",
+     "value": "3"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SUPlasmaStormDamageConstA",
+     "value": "5"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SUPlasmaStormDamageConstB",
+     "value": "5"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SUPlasmaStormDamageConstC",
+     "value": "7"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SUPlasmaStormDamageConstD",
+     "value": "3"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "RFPlasmaStormDamageConstA",
+     "value": "5"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "RFPlasmaStormDamageConstB",
+     "value": "5"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "RFPlasmaStormDamageConstC",
+     "value": "3"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "RFPlasmaStormDamageConstD",
+     "value": "7"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DWPhysiDamageMinConstA",
+     "value": "6"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DWPhysiDamageMaxConstA",
+     "value": "4"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DWMagicDamageMinConstA",
+     "value": "9"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DWMagicDamageMaxConstA",
+     "value": "4"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DKPhysiDamageMinConstA",
+     "value": "8"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DKPhysiDamageMaxConstA",
+     "value": "4"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DKMagicDamageMinConstA",
+     "value": "9"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DKMagicDamageMaxConstA",
+     "value": "4"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FEPhysiDamageMinConstA",
+     "value": "7"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FEPhysiDamageMaxConstA",
+     "value": "4"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FEPhysiDamageMinBowConstA",
+     "value": "14"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FEPhysiDamageMinBowConstB",
+     "value": "7"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FEPhysiDamageMaxBowConstA",
+     "value": "8"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FEPhysiDamageMaxBowConstB",
+     "value": "4"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FEMagicDamageMinConstA",
+     "value": "9"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FEMagicDamageMaxConstA",
+     "value": "4"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MGPhysiDamageMinConstA",
+     "value": "6"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MGPhysiDamageMinConstB",
+     "value": "12"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MGPhysiDamageMaxConstA",
+     "value": "4"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MGPhysiDamageMaxConstB",
+     "value": "8"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MGMagicDamageMinConstA",
+     "value": "9"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MGMagicDamageMaxConstA",
+     "value": "4"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DLPhysiDamageMinConstA",
+     "value": "7"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DLPhysiDamageMinConstB",
+     "value": "14"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DLPhysiDamageMaxConstA",
+     "value": "5"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DLPhysiDamageMaxConstB",
+     "value": "10"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DLMagicDamageMinConstA",
+     "value": "9"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DLMagicDamageMaxConstA",
+     "value": "4"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SUPhysiDamageMinConstA",
+     "value": "8"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SUPhysiDamageMaxConstA",
+     "value": "4"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SUMagicDamageMinConstA",
+     "value": "9"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SUMagicDamageMaxConstA",
+     "value": "4"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "RFPhysiDamageMinConstA",
+     "value": "7"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "RFPhysiDamageMinConstB",
+     "value": "15"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "RFPhysiDamageMaxConstA",
+     "value": "5"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "RFPhysiDamageMaxConstB",
+     "value": "12"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "RFMagicDamageMinConstA",
+     "value": "9"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "RFMagicDamageMaxConstA",
+     "value": "4"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DWAttackSuccessRateConstA",
+     "value": "5"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DWAttackSuccessRateConstB",
+     "value": "3"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DWAttackSuccessRateConstC",
+     "value": "2"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DWAttackSuccessRateConstD",
+     "value": "4"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DKAttackSuccessRateConstA",
+     "value": "5"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DKAttackSuccessRateConstB",
+     "value": "3"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DKAttackSuccessRateConstC",
+     "value": "2"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DKAttackSuccessRateConstD",
+     "value": "4"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FEAttackSuccessRateConstA",
+     "value": "5"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FEAttackSuccessRateConstB",
+     "value": "3"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FEAttackSuccessRateConstC",
+     "value": "2"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FEAttackSuccessRateConstD",
+     "value": "4"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MGAttackSuccessRateConstA",
+     "value": "5"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MGAttackSuccessRateConstB",
+     "value": "3"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MGAttackSuccessRateConstC",
+     "value": "2"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MGAttackSuccessRateConstD",
+     "value": "4"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DLAttackSuccessRateConstA",
+     "value": "5"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DLAttackSuccessRateConstB",
+     "value": "6"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DLAttackSuccessRateConstC",
+     "value": "2"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DLAttackSuccessRateConstD",
+     "value": "4"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DLAttackSuccessRateConstE",
+     "value": "10"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SUAttackSuccessRateConstA",
+     "value": "5"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SUAttackSuccessRateConstB",
+     "value": "3"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SUAttackSuccessRateConstC",
+     "value": "2"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SUAttackSuccessRateConstD",
+     "value": "4"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "RFAttackSuccessRateConstA",
+     "value": "3"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "RFAttackSuccessRateConstB",
+     "value": "5"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "RFAttackSuccessRateConstC",
+     "value": "4"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "RFAttackSuccessRateConstD",
+     "value": "6"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DWAttackSuccessRatePvPConstA",
+     "value": "3"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DWAttackSuccessRatePvPConstB",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DWAttackSuccessRatePvPConstC",
+     "value": "4"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DWAttackSuccessRatePvPConstD",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DKAttackSuccessRatePvPConstA",
+     "value": "3"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DKAttackSuccessRatePvPConstB",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DKAttackSuccessRatePvPConstC",
+     "value": "45"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DKAttackSuccessRatePvPConstD",
+     "value": "10"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FEAttackSuccessRatePvPConstA",
+     "value": "3"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FEAttackSuccessRatePvPConstB",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FEAttackSuccessRatePvPConstC",
+     "value": "6"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FEAttackSuccessRatePvPConstD",
+     "value": "10"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MGAttackSuccessRatePvPConstA",
+     "value": "3"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MGAttackSuccessRatePvPConstB",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MGAttackSuccessRatePvPConstC",
+     "value": "35"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MGAttackSuccessRatePvPConstD",
+     "value": "10"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DLAttackSuccessRatePvPConstA",
+     "value": "3"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DLAttackSuccessRatePvPConstB",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DLAttackSuccessRatePvPConstC",
+     "value": "4"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DLAttackSuccessRatePvPConstD",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SUAttackSuccessRatePvPConstA",
+     "value": "3"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SUAttackSuccessRatePvPConstB",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SUAttackSuccessRatePvPConstC",
+     "value": "35"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SUAttackSuccessRatePvPConstD",
+     "value": "10"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "RFAttackSuccessRatePvPConstA",
+     "value": "26"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "RFAttackSuccessRatePvPConstB",
+     "value": "10"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "RFAttackSuccessRatePvPConstC",
+     "value": "36"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "RFAttackSuccessRatePvPConstD",
+     "value": "10"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DWPhysiSpeedConstA",
+     "value": "20"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DWMagicSpeedConstA",
+     "value": "10"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DKPhysiSpeedConstA",
+     "value": "15"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DKMagicSpeedConstA",
+     "value": "20"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FEPhysiSpeedConstA",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FEMagicSpeedConstA",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MGPhysiSpeedConstA",
+     "value": "15"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MGMagicSpeedConstA",
+     "value": "20"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DLPhysiSpeedConstA",
+     "value": "10"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DLMagicSpeedConstA",
+     "value": "10"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SUPhysiSpeedConstA",
+     "value": "20"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SUMagicSpeedConstA",
+     "value": "20"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "RFPhysiSpeedConstA",
+     "value": "9"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "RFMagicSpeedConstA",
+     "value": "9"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DWDefenseSuccessRateConstA",
+     "value": "3"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DKDefenseSuccessRateConstA",
+     "value": "3"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FEDefenseSuccessRateConstA",
+     "value": "4"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MGDefenseSuccessRateConstA",
+     "value": "3"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DLDefenseSuccessRateConstA",
+     "value": "7"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SUDefenseSuccessRateConstA",
+     "value": "4"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "RFDefenseSuccessRateConstA",
+     "value": "10"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DWDefenseSuccessRatePvPConstA",
+     "value": "2"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DWDefenseSuccessRatePvPConstB",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DWDefenseSuccessRatePvPConstC",
+     "value": "4"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DKDefenseSuccessRatePvPConstA",
+     "value": "2"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DKDefenseSuccessRatePvPConstB",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DKDefenseSuccessRatePvPConstC",
+     "value": "2"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FEDefenseSuccessRatePvPConstA",
+     "value": "2"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FEDefenseSuccessRatePvPConstB",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FEDefenseSuccessRatePvPConstC",
+     "value": "10"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MGDefenseSuccessRatePvPConstA",
+     "value": "2"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MGDefenseSuccessRatePvPConstB",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MGDefenseSuccessRatePvPConstC",
+     "value": "4"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DLDefenseSuccessRatePvPConstA",
+     "value": "2"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DLDefenseSuccessRatePvPConstB",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DLDefenseSuccessRatePvPConstC",
+     "value": "2"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SUDefenseSuccessRatePvPConstA",
+     "value": "2"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SUDefenseSuccessRatePvPConstB",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SUDefenseSuccessRatePvPConstC",
+     "value": "2"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "RFDefenseSuccessRatePvPConstA",
+     "value": "15"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "RFDefenseSuccessRatePvPConstB",
+     "value": "10"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "RFDefenseSuccessRatePvPConstC",
+     "value": "5"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DWDefenseConstA",
+     "value": "4"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DKDefenseConstA",
+     "value": "3"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FEDefenseConstA",
+     "value": "10"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MGDefenseConstA",
+     "value": "4"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DLDefenseConstA",
+     "value": "7"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SUDefenseConstA",
+     "value": "3"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "RFDefenseConstA",
+     "value": "8"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DWMaxAttackSpeed",
+     "value": "-1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DKMaxAttackSpeed",
+     "value": "-1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FEMaxAttackSpeed",
+     "value": "-1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MGMaxAttackSpeed",
+     "value": "-1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DLMaxAttackSpeed",
+     "value": "-1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SUMaxAttackSpeed",
+     "value": "-1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "RFMaxAttackSpeed",
+     "value": "-1"
+    }
+   ],
+   "file": "GameServerInfo - Character.dat",
+   "source": "SEASON 6/MuServerX603_OGOCX/GameServer/DATA/GameServerInfo - Character.dat"
+  },
+  "common": {
+   "sections": {
+    "default": {},
+    "GameServerInfo": {
+     "ServerName": "OgocX",
+     "ServerCode": "0",
+     "ServerLock": "0",
+     "ServerPort": "55901",
+     "ServerVersion": "1.04.05",
+     "ServerSerial": "TbYehR2hFUPBKgZj",
+     "ServerMaxUserNumber": "100",
+     "UserEmail": "\"\"",
+     "DataServerAddress": "127.0.0.1",
+     "DataServerPort": "55960",
+     "JoinServerAddress": "127.0.0.1",
+     "JoinServerPort": "55970",
+     "ConnectServerAddress": "127.0.0.1",
+     "ConnectServerPort": "55557",
+     "RecycleSerial": "0",
+     "WriteChatLog": "0",
+     "WriteCommandLog": "0",
+     "WriteTradeLog": "0",
+     "WriteConnectLog": "1",
+     "WriteHackLog": "1",
+     "WriteCashShopLog": "0",
+     "WriteChaosMixLog": "0",
+     "WriteSkillHackLog": "0",
+     "WriteInventoryLog": "0",
+     "WriteWarehouseLog": "0",
+     "WriteTradeXLog": "0",
+     "CheckSpeedHack": "0",
+     "CheckSpeedHackTolerance": "0",
+     "CheckLatencyHack": "0",
+     "CheckLatencyHackTolerance": "0",
+     "CheckAutoPotionHack": "0",
+     "CheckAutoPotionHackTolerance": "0",
+     "CheckAutoComboHack": "0",
+     "CheckAutoComboHackTolerance": "0",
+     "SkillHackCheckSwitch": "0",
+     "SkillHackCheckType": "2",
+     "AntiFloodMinTimeCheck": "5\t// min time for check player connection",
+     "AntiFloodMaxCount": "10\t// max connections per MinTimecheck",
+     "AntiFloodBlockTime": "600\t// time in seconds for ip will stay block",
+     "SkillHackCheckDebug": "0",
+     "SkillHackSpeedCheckSwitch": "0",
+     "SkillHackSpeedCheckDebug": "0",
+     "MaxItemOption": "7",
+     "MaxIpConnection": "10",
+     "PersonalCodeCheck": "0",
+     "SetItemAcceptHarmonySwitch": "0",
+     "InfinitArrows": "0",
+     "UserLoggoutTimer": "5",
+     "SelfDefenseTimer": "60",
+     "ComboSwitch": "1",
+     "PetsImortal": "0",
+     "NewPetsImortal": "0",
+     "MonsterLifeRate": "100",
+     "MonsterHealthBarSwitch": "1",
+     "NonPK": "0",
+     "PKLimitFree": "0",
+     "PKDownTime1": "3600",
+     "PKDownTime2": "3600",
+     "TradeSwitch": "1",
+     "TradeXSwitch": "0",
+     "PersonalShopSwitch": "1",
+     "PersonalShopCustom": "0",
+     "DuelSwitch": "1",
+     "DuelArenaAnnounceSwitch": "0",
+     "GuildCreateSwitch": "1",
+     "GuildDeleteSwitch": "1",
+     "GuildCreateMinLevel": "100",
+     "GuildInsertMaxUser1": "40",
+     "GuildInsertMaxUser2": "80",
+     "GuildAllianceMinUser": "1",
+     "GuildAllianceMaxCount": "5",
+     "GuildOwnerDestroyLimit": "1",
+     "ElfBufferMaxLevel_FREE": "220",
+     "ElfBufferMaxLevel_VIP1": "220",
+     "ElfBufferMaxLevel_VIP2": "220",
+     "ElfBufferMaxLevel_VIP3": "220",
+     "ElfBufferMaxReset_FREE": "10000",
+     "ElfBufferMaxReset_VIP1": "10000",
+     "ElfBufferMaxReset_VIP2": "10000",
+     "ElfBufferMaxReset_VIP3": "10000",
+     "ElfBufferDamageConstA": "50",
+     "ElfBufferDamageConstB": "5",
+     "ElfBufferDefenseConstA": "45",
+     "ElfBufferDefenseConstB": "3",
+     "AddExperienceRate_FREE": "1",
+     "AddExperienceRate_VIP1": "1",
+     "AddExperienceRate_VIP2": "1",
+     "AddExperienceRate_VIP3": "1",
+     "AddMasterExperienceRate_FREE": "1",
+     "AddMasterExperienceRate_VIP1": "1",
+     "AddMasterExperienceRate_VIP2": "1",
+     "AddMasterExperienceRate_VIP3": "1",
+     "MinMasterExperienceMonsterLevel_FREE": "95",
+     "MinMasterExperienceMonsterLevel_VIP1": "95",
+     "MinMasterExperienceMonsterLevel_VIP2": "95",
+     "MinMasterExperienceMonsterLevel_VIP3": "95",
+     "AddEventExperienceRate_FREE": "1",
+     "AddEventExperienceRate_VIP1": "1",
+     "AddEventExperienceRate_VIP2": "1",
+     "AddEventExperienceRate_VIP3": "1",
+     "AddQuestExperienceRate_FREE": "1",
+     "AddQuestExperienceRate_VIP1": "1",
+     "AddQuestExperienceRate_VIP2": "1",
+     "AddQuestExperienceRate_VIP3": "1",
+     "ItemDropTime": "30",
+     "ItemDropRate_FREE": "100",
+     "ItemDropRate_VIP1": "100",
+     "ItemDropRate_VIP2": "100",
+     "ItemDropRate_VIP3": "100",
+     "MoneyDropTime": "30",
+     "MoneyAmountDropRate_FREE": "50",
+     "MoneyAmountDropRate_VIP1": "50",
+     "MoneyAmountDropRate_VIP2": "50",
+     "MoneyAmountDropRate_VIP3": "50",
+     "MoneyValue_FREE": "0",
+     "MoneyValue_VIP1": "0",
+     "MoneyValue_VIP2": "0",
+     "MoneyValue_VIP3": "0",
+     "WeaponDurabilityRate": "100",
+     "ArmorDurabilityRate": "100",
+     "WingDurabilityRate": "100",
+     "GuardianDurabilityRate": "100",
+     "PendantDurabilityRate": "100",
+     "RingDurabilityRate": "100",
+     "PetDurabilityRate": "100",
+     "TradeItemBlock": "0",
+     "TradeItemBlockExc": "0",
+     "TradeItemBlockSet": "0",
+     "TradeItemBlockHarmony": "0",
+     "TradeItemBlockSell": "0",
+     "MaxLevel": "400",
+     "MaxLevelUp": "1",
+     "MaxLevelUpEvent": "1",
+     "MaxLevelUpQuest": "1",
+     "MaxStatPoint_FREE": "65000",
+     "MaxStatPoint_VIP1": "65000",
+     "MaxStatPoint_VIP2": "65000",
+     "MaxStatPoint_VIP3": "65000",
+     "DWLevelUpPoint": "5",
+     "DKLevelUpPoint": "5",
+     "FELevelUpPoint": "5",
+     "MGLevelUpPoint": "7",
+     "DLLevelUpPoint": "7",
+     "SULevelUpPoint": "5",
+     "RFLevelUpPoint": "7",
+     "PlusStatPoint": "1",
+     "CharacterCreateSwitch": "1",
+     "MGCreateType": "1",
+     "DLCreateType": "1",
+     "SUCreateType": "1",
+     "RFCreateType": "1",
+     "MGCreateLevel_FREE": "220",
+     "MGCreateLevel_VIP1": "220",
+     "MGCreateLevel_VIP2": "220",
+     "MGCreateLevel_VIP3": "220",
+     "DLCreateLevel_FREE": "250",
+     "DLCreateLevel_VIP1": "250",
+     "DLCreateLevel_VIP2": "250",
+     "DLCreateLevel_VIP3": "250",
+     "SUCreateLevel_FREE": "0",
+     "SUCreateLevel_VIP1": "0",
+     "SUCreateLevel_VIP2": "0",
+     "SUCreateLevel_VIP3": "0",
+     "RFCreateLevel_FREE": "150",
+     "RFCreateLevel_VIP1": "150",
+     "RFCreateLevel_VIP2": "150",
+     "RFCreateLevel_VIP3": "150",
+     "ShieldGaugeRate": "90",
+     "ShieldGaugeConstA": "12",
+     "ShieldGaugeConstB": "15",
+     "ShieldGaugeAttackRate": "2",
+     "ShieldGaugeAttackComboMiss": "0",
+     "MasterSkillTree": "1",
+     "MasterSkillTreePoint": "1",
+     "MasterSkillTreeMaxLevel": "200",
+     "GensSystemSwitch": "1",
+     "GensSystemGuildLock": "0",
+     "GensSystemPartyLock": "0",
+     "GensSystemInsertMinLevel": "50",
+     "GensSystemContributionFloodTime": "30",
+     "GensSystemVictimContributionDecrease": "3",
+     "GensSystemKillerContributionIncrease": "5",
+     "GensSystemVictimMinContributionDecrease": "1",
+     "GensSystemVictimMaxContributionDecrease": "15",
+     "GensSystemKillerMinContributionIncrease": "1",
+     "GensSystemKillerMaxContributionIncrease": "15",
+     "GensSystemStartRewardDay": "1",
+     "GensSystemFinalRewardDay": "7",
+     "HelperSwitch": "1",
+     "HelperActiveLevel": "80",
+     "HelperActiveDelay": "5",
+     "HelperActiveMoney1": "20",
+     "HelperActiveMoney2": "50",
+     "HelperActiveMoney3": "80",
+     "HelperActiveMoney4": "100",
+     "HelperActiveMoney5": "120",
+     "CashShopSwitch": "1",
+     "CashShopScriptVersion1": "512",
+     "CashShopScriptVersion2": "2011",
+     "CashShopScriptVersion3": "6",
+     "CashShopBannerVersion1": "583",
+     "CashShopBannerVersion2": "2010",
+     "CashShopBannerVersion3": "5",
+     "CashShopGoblinPointDelay": "10",
+     "CashShopGoblinPointValue_FREE": "1",
+     "CashShopGoblinPointValue_VIP1": "1",
+     "CashShopGoblinPointValue_VIP2": "1",
+     "CashShopGoblinPointValue_VIP3": "1",
+     "PartyReconnectTime": "300",
+     "PartyGeneralExperience1": "100",
+     "PartyGeneralExperience2": "80",
+     "PartyGeneralExperience3": "60",
+     "PartyGeneralExperience4": "50",
+     "PartyGeneralExperience5": "45",
+     "PartySpecialExperience1": "100",
+     "PartySpecialExperience2": "80",
+     "PartySpecialExperience3": "75",
+     "PartySpecialExperience4": "65",
+     "PartySpecialExperience5": "60",
+     "PotionInfinite": "0",
+     "ApplePotionRate": "10",
+     "SmallLifePotionRate": "20",
+     "MidleLifePotionRate": "30",
+     "LargeLifePotionRate": "40",
+     "SmallManaPotionRate": "20",
+     "MidleManaPotionRate": "30",
+     "LargeManaPotionRate": "40",
+     "SmallShieldPotionRate": "25",
+     "MidleShieldPotionRate": "35",
+     "LargeShieldPotionRate": "45",
+     "SmallCompoundPotionRate1": "10",
+     "SmallCompoundPotionRate2": "5",
+     "MidleCompoundPotionRate1": "25",
+     "MidleCompoundPotionRate2": "10",
+     "LargeCompoundPotionRate1": "45",
+     "LargeCompoundPotionRate2": "20",
+     "EliteLifePotionRate": "100",
+     "EliteManaPotionRate": "100",
+     "EliteShieldPotionRate": "65",
+     "TransformationRing1": "2",
+     "TransformationRing2": "7",
+     "TransformationRing3": "14",
+     "TransformationRing4": "8",
+     "TransformationRing5": "9",
+     "TransformationRing6": "41",
+     "SoulSuccessRate_FREE": "50",
+     "SoulSuccessRate_VIP1": "50",
+     "SoulSuccessRate_VIP2": "50",
+     "SoulSuccessRate_VIP3": "50",
+     "LifeSuccessRate_FREE": "50",
+     "LifeSuccessRate_VIP1": "50",
+     "LifeSuccessRate_VIP2": "50",
+     "LifeSuccessRate_VIP3": "50",
+     "HarmonySuccessRate_FREE": "50",
+     "HarmonySuccessRate_VIP1": "50",
+     "HarmonySuccessRate_VIP2": "50",
+     "HarmonySuccessRate_VIP3": "50",
+     "SmeltStoneSuccessRate1_FREE": "50",
+     "SmeltStoneSuccessRate1_VIP1": "50",
+     "SmeltStoneSuccessRate1_VIP2": "50",
+     "SmeltStoneSuccessRate1_VIP3": "50",
+     "SmeltStoneSuccessRate2_FREE": "70",
+     "SmeltStoneSuccessRate2_VIP1": "70",
+     "SmeltStoneSuccessRate2_VIP2": "70",
+     "SmeltStoneSuccessRate2_VIP3": "70",
+     "AddLuckSuccessRate1_FREE": "25",
+     "AddLuckSuccessRate1_VIP1": "25",
+     "AddLuckSuccessRate1_VIP2": "25",
+     "AddLuckSuccessRate1_VIP3": "25",
+     "AddLuckSuccessRate2_FREE": "20",
+     "AddLuckSuccessRate2_VIP1": "20",
+     "AddLuckSuccessRate2_VIP2": "20",
+     "AddLuckSuccessRate2_VIP3": "20",
+     "FruitAddPointMin": "1",
+     "FruitAddPointMax": "3",
+     "FruitAddPointSuccessRate_FREE": "-1",
+     "FruitAddPointSuccessRate_VIP1": "-1",
+     "FruitAddPointSuccessRate_VIP2": "-1",
+     "FruitAddPointSuccessRate_VIP3": "-1",
+     "FruitSubPointMin": "1",
+     "FruitSubPointMax": "9",
+     "FruitSubPointSuccessRate_FREE": "-1",
+     "FruitSubPointSuccessRate_VIP1": "-1",
+     "FruitSubPointSuccessRate_VIP2": "-1",
+     "FruitSubPointSuccessRate_VIP3": "-1"
+    }
+   },
+   "entries": [
+    {
+     "section": "GameServerInfo",
+     "key": "ServerName",
+     "value": "OgocX"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ServerCode",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ServerLock",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ServerPort",
+     "value": "55901"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ServerVersion",
+     "value": "1.04.05"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ServerSerial",
+     "value": "TbYehR2hFUPBKgZj"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ServerMaxUserNumber",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "UserEmail",
+     "value": "\"\""
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DataServerAddress",
+     "value": "127.0.0.1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DataServerPort",
+     "value": "55960"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "JoinServerAddress",
+     "value": "127.0.0.1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "JoinServerPort",
+     "value": "55970"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ConnectServerAddress",
+     "value": "127.0.0.1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ConnectServerPort",
+     "value": "55557"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "RecycleSerial",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "WriteChatLog",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "WriteCommandLog",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "WriteTradeLog",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "WriteConnectLog",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "WriteHackLog",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "WriteCashShopLog",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "WriteChaosMixLog",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "WriteSkillHackLog",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "WriteInventoryLog",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "WriteWarehouseLog",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "WriteTradeXLog",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CheckSpeedHack",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CheckSpeedHackTolerance",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CheckLatencyHack",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CheckLatencyHackTolerance",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CheckAutoPotionHack",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CheckAutoPotionHackTolerance",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CheckAutoComboHack",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CheckAutoComboHackTolerance",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SkillHackCheckSwitch",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SkillHackCheckType",
+     "value": "1 // 1 = detectar somente contra player, 2 = detectar contra player e monstro"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "AntiFloodMinTimeCheck",
+     "value": "5\t// min time for check player connection"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "AntiFloodMaxCount",
+     "value": "10\t// max connections per MinTimecheck"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "AntiFloodBlockTime",
+     "value": "600\t// time in seconds for ip will stay block"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SkillHackCheckSwitch",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SkillHackCheckType",
+     "value": "2"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SkillHackCheckDebug",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SkillHackSpeedCheckSwitch",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SkillHackSpeedCheckDebug",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MaxItemOption",
+     "value": "7"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MaxIpConnection",
+     "value": "10"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PersonalCodeCheck",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SetItemAcceptHarmonySwitch",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "InfinitArrows",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "UserLoggoutTimer",
+     "value": "5"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SelfDefenseTimer",
+     "value": "60"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ComboSwitch",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PetsImortal",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "NewPetsImortal",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MonsterLifeRate",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MonsterHealthBarSwitch",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "NonPK",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PKLimitFree",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PKDownTime1",
+     "value": "3600"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PKDownTime2",
+     "value": "3600"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "TradeSwitch",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "TradeXSwitch",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PersonalShopSwitch",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PersonalShopCustom",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DuelSwitch",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DuelArenaAnnounceSwitch",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GuildCreateSwitch",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GuildDeleteSwitch",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GuildCreateMinLevel",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GuildInsertMaxUser1",
+     "value": "40"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GuildInsertMaxUser2",
+     "value": "80"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GuildAllianceMinUser",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GuildAllianceMaxCount",
+     "value": "5"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GuildOwnerDestroyLimit",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ElfBufferMaxLevel_FREE",
+     "value": "220"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ElfBufferMaxLevel_VIP1",
+     "value": "220"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ElfBufferMaxLevel_VIP2",
+     "value": "220"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ElfBufferMaxLevel_VIP3",
+     "value": "220"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ElfBufferMaxReset_FREE",
+     "value": "10000"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ElfBufferMaxReset_VIP1",
+     "value": "10000"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ElfBufferMaxReset_VIP2",
+     "value": "10000"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ElfBufferMaxReset_VIP3",
+     "value": "10000"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ElfBufferDamageConstA",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ElfBufferDamageConstB",
+     "value": "5"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ElfBufferDefenseConstA",
+     "value": "45"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ElfBufferDefenseConstB",
+     "value": "3"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "AddExperienceRate_FREE",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "AddExperienceRate_VIP1",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "AddExperienceRate_VIP2",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "AddExperienceRate_VIP3",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "AddMasterExperienceRate_FREE",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "AddMasterExperienceRate_VIP1",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "AddMasterExperienceRate_VIP2",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "AddMasterExperienceRate_VIP3",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MinMasterExperienceMonsterLevel_FREE",
+     "value": "95"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MinMasterExperienceMonsterLevel_VIP1",
+     "value": "95"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MinMasterExperienceMonsterLevel_VIP2",
+     "value": "95"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MinMasterExperienceMonsterLevel_VIP3",
+     "value": "95"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "AddEventExperienceRate_FREE",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "AddEventExperienceRate_VIP1",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "AddEventExperienceRate_VIP2",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "AddEventExperienceRate_VIP3",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "AddQuestExperienceRate_FREE",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "AddQuestExperienceRate_VIP1",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "AddQuestExperienceRate_VIP2",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "AddQuestExperienceRate_VIP3",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ItemDropTime",
+     "value": "30"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ItemDropRate_FREE",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ItemDropRate_VIP1",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ItemDropRate_VIP2",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ItemDropRate_VIP3",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MoneyDropTime",
+     "value": "30"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MoneyAmountDropRate_FREE",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MoneyAmountDropRate_VIP1",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MoneyAmountDropRate_VIP2",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MoneyAmountDropRate_VIP3",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MoneyValue_FREE",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MoneyValue_VIP1",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MoneyValue_VIP2",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MoneyValue_VIP3",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "WeaponDurabilityRate",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ArmorDurabilityRate",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "WingDurabilityRate",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GuardianDurabilityRate",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PendantDurabilityRate",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "RingDurabilityRate",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PetDurabilityRate",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "TradeItemBlock",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "TradeItemBlockExc",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "TradeItemBlockSet",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "TradeItemBlockHarmony",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "TradeItemBlockSell",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MaxLevel",
+     "value": "400"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MaxLevelUp",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MaxLevelUpEvent",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MaxLevelUpQuest",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MaxStatPoint_FREE",
+     "value": "65000"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MaxStatPoint_VIP1",
+     "value": "65000"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MaxStatPoint_VIP2",
+     "value": "65000"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MaxStatPoint_VIP3",
+     "value": "65000"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DWLevelUpPoint",
+     "value": "5"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DKLevelUpPoint",
+     "value": "5"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FELevelUpPoint",
+     "value": "5"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MGLevelUpPoint",
+     "value": "7"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DLLevelUpPoint",
+     "value": "7"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SULevelUpPoint",
+     "value": "5"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "RFLevelUpPoint",
+     "value": "7"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PlusStatPoint",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CharacterCreateSwitch",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MGCreateType",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DLCreateType",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SUCreateType",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "RFCreateType",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MGCreateLevel_FREE",
+     "value": "220"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MGCreateLevel_VIP1",
+     "value": "220"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MGCreateLevel_VIP2",
+     "value": "220"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MGCreateLevel_VIP3",
+     "value": "220"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DLCreateLevel_FREE",
+     "value": "250"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DLCreateLevel_VIP1",
+     "value": "250"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DLCreateLevel_VIP2",
+     "value": "250"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DLCreateLevel_VIP3",
+     "value": "250"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SUCreateLevel_FREE",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SUCreateLevel_VIP1",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SUCreateLevel_VIP2",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SUCreateLevel_VIP3",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "RFCreateLevel_FREE",
+     "value": "150"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "RFCreateLevel_VIP1",
+     "value": "150"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "RFCreateLevel_VIP2",
+     "value": "150"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "RFCreateLevel_VIP3",
+     "value": "150"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ShieldGaugeRate",
+     "value": "90"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ShieldGaugeConstA",
+     "value": "12"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ShieldGaugeConstB",
+     "value": "15"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ShieldGaugeAttackRate",
+     "value": "2"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ShieldGaugeAttackComboMiss",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MasterSkillTree",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MasterSkillTreePoint",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MasterSkillTreeMaxLevel",
+     "value": "200"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GensSystemSwitch",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GensSystemGuildLock",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GensSystemPartyLock",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GensSystemInsertMinLevel",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GensSystemContributionFloodTime",
+     "value": "30"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GensSystemVictimContributionDecrease",
+     "value": "3"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GensSystemKillerContributionIncrease",
+     "value": "5"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GensSystemVictimMinContributionDecrease",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GensSystemVictimMaxContributionDecrease",
+     "value": "15"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GensSystemKillerMinContributionIncrease",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GensSystemKillerMaxContributionIncrease",
+     "value": "15"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GensSystemStartRewardDay",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GensSystemFinalRewardDay",
+     "value": "7"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "HelperSwitch",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "HelperActiveLevel",
+     "value": "80"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "HelperActiveDelay",
+     "value": "5"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "HelperActiveMoney1",
+     "value": "20"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "HelperActiveMoney2",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "HelperActiveMoney3",
+     "value": "80"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "HelperActiveMoney4",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "HelperActiveMoney5",
+     "value": "120"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CashShopSwitch",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CashShopScriptVersion1",
+     "value": "512"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CashShopScriptVersion2",
+     "value": "2011"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CashShopScriptVersion3",
+     "value": "6"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CashShopBannerVersion1",
+     "value": "583"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CashShopBannerVersion2",
+     "value": "2010"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CashShopBannerVersion3",
+     "value": "5"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CashShopGoblinPointDelay",
+     "value": "10"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CashShopGoblinPointValue_FREE",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CashShopGoblinPointValue_VIP1",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CashShopGoblinPointValue_VIP2",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CashShopGoblinPointValue_VIP3",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PartyReconnectTime",
+     "value": "300"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PartyGeneralExperience1",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PartyGeneralExperience2",
+     "value": "80"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PartyGeneralExperience3",
+     "value": "60"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PartyGeneralExperience4",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PartyGeneralExperience5",
+     "value": "45"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PartySpecialExperience1",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PartySpecialExperience2",
+     "value": "80"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PartySpecialExperience3",
+     "value": "75"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PartySpecialExperience4",
+     "value": "65"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PartySpecialExperience5",
+     "value": "60"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PotionInfinite",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ApplePotionRate",
+     "value": "10"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SmallLifePotionRate",
+     "value": "20"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MidleLifePotionRate",
+     "value": "30"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "LargeLifePotionRate",
+     "value": "40"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SmallManaPotionRate",
+     "value": "20"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MidleManaPotionRate",
+     "value": "30"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "LargeManaPotionRate",
+     "value": "40"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SmallShieldPotionRate",
+     "value": "25"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MidleShieldPotionRate",
+     "value": "35"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "LargeShieldPotionRate",
+     "value": "45"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SmallCompoundPotionRate1",
+     "value": "10"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SmallCompoundPotionRate2",
+     "value": "5"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MidleCompoundPotionRate1",
+     "value": "25"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MidleCompoundPotionRate2",
+     "value": "10"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "LargeCompoundPotionRate1",
+     "value": "45"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "LargeCompoundPotionRate2",
+     "value": "20"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "EliteLifePotionRate",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "EliteManaPotionRate",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "EliteShieldPotionRate",
+     "value": "65"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "TransformationRing1",
+     "value": "2"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "TransformationRing2",
+     "value": "7"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "TransformationRing3",
+     "value": "14"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "TransformationRing4",
+     "value": "8"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "TransformationRing5",
+     "value": "9"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "TransformationRing6",
+     "value": "41"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SoulSuccessRate_FREE",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SoulSuccessRate_VIP1",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SoulSuccessRate_VIP2",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SoulSuccessRate_VIP3",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "LifeSuccessRate_FREE",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "LifeSuccessRate_VIP1",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "LifeSuccessRate_VIP2",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "LifeSuccessRate_VIP3",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "HarmonySuccessRate_FREE",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "HarmonySuccessRate_VIP1",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "HarmonySuccessRate_VIP2",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "HarmonySuccessRate_VIP3",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SmeltStoneSuccessRate1_FREE",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SmeltStoneSuccessRate1_VIP1",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SmeltStoneSuccessRate1_VIP2",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SmeltStoneSuccessRate1_VIP3",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SmeltStoneSuccessRate2_FREE",
+     "value": "70"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SmeltStoneSuccessRate2_VIP1",
+     "value": "70"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SmeltStoneSuccessRate2_VIP2",
+     "value": "70"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SmeltStoneSuccessRate2_VIP3",
+     "value": "70"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "AddLuckSuccessRate1_FREE",
+     "value": "25"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "AddLuckSuccessRate1_VIP1",
+     "value": "25"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "AddLuckSuccessRate1_VIP2",
+     "value": "25"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "AddLuckSuccessRate1_VIP3",
+     "value": "25"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "AddLuckSuccessRate2_FREE",
+     "value": "20"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "AddLuckSuccessRate2_VIP1",
+     "value": "20"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "AddLuckSuccessRate2_VIP2",
+     "value": "20"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "AddLuckSuccessRate2_VIP3",
+     "value": "20"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FruitAddPointMin",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FruitAddPointMax",
+     "value": "3"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FruitAddPointSuccessRate_FREE",
+     "value": "-1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FruitAddPointSuccessRate_VIP1",
+     "value": "-1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FruitAddPointSuccessRate_VIP2",
+     "value": "-1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FruitAddPointSuccessRate_VIP3",
+     "value": "-1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FruitSubPointMin",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FruitSubPointMax",
+     "value": "9"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FruitSubPointSuccessRate_FREE",
+     "value": "-1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FruitSubPointSuccessRate_VIP1",
+     "value": "-1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FruitSubPointSuccessRate_VIP2",
+     "value": "-1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FruitSubPointSuccessRate_VIP3",
+     "value": "-1"
+    }
+   ],
+   "file": "GameServerInfo - Common.dat",
+   "source": "SEASON 6/MuServerX603_OGOCX/GameServer/DATA/GameServerInfo - Common.dat"
+  },
+  "custom": {
+   "sections": {
+    "default": {},
+    "GameServerInfo": {
+     "AnnounceChaosMix": "0",
+     "AnnounceChaosMixText": "%s put the item %s +15",
+     "CustomArenaSwitch": "1",
+     "CustomArenaVictimScoreDecrease": "0",
+     "CustomArenaKillerScoreIncrease": "100",
+     "CustomArenaText1": "[%s] will close in %d minute(s)",
+     "CustomArenaText2": "[%s] closed",
+     "CustomArenaText3": "[%s] will start in %d minute(s)",
+     "CustomArenaText4": "[%s] started",
+     "CustomArenaText5": "[%s] finished",
+     "CustomArenaText6": "[%s] %s is the winner",
+     "CustomArenaText7": "[%s] You got in the %d position with %d points",
+     "CustomArenaText8": "You can not enter the arena",
+     "CustomArenaText9": "This arena is not currently open",
+     "CustomArenaText10": "Exceeded maximum number of players",
+     "CustomArenaText11": "You must be at least Level %d",
+     "CustomArenaText12": "You must be a maximum of Level %d",
+     "CustomArenaText13": "You must be at least Master Level %d",
+     "CustomArenaText14": "You must be at most Master Level %d",
+     "CustomArenaText15": "You must be at least %d Resets",
+     "CustomArenaText16": "You need to have a maximum of %d Resets",
+     "CustomArenaText17": "You must be at least %d Master Resets",
+     "CustomArenaText18": "You need to have a maximum of %d Master Resets",
+     "CustomArenaText19": "His class is not allowed in the arena",
+     "CustomEventDropSwitch": "0",
+     "CustomEventDropText1": "[%s] will start in %d minute(s)",
+     "CustomEventDropText2": "[%s] started",
+     "CustomEventDropText3": "[%s] finished",
+     "MuHelperOfflineSwitch": "0",
+     "MuHelperOfflineEnable_FREE": "0",
+     "MuHelperOfflineEnable_VIP1": "0",
+     "MuHelperOfflineEnable_VIP2": "0",
+     "MuHelperOfflineEnable_VIP3": "0",
+     "MuHelperOfflineTime_FREE": "1",
+     "MuHelperOfflineTime_VIP1": "1",
+     "MuHelperOfflineTime_VIP2": "1",
+     "MuHelperOfflineTime_VIP3": "1",
+     "MuHelperOfflineAutoPick_FREE": "0",
+     "MuHelperOfflineAutoPick_VIP1": "1",
+     "MuHelperOfflineAutoPick_VIP2": "1",
+     "MuHelperOfflineAutoPick_VIP3": "1",
+     "MuHelperOfflineRequireLevel_FREE": "6",
+     "MuHelperOfflineRequireLevel_VIP1": "6",
+     "MuHelperOfflineRequireLevel_VIP2": "6",
+     "MuHelperOfflineRequireLevel_VIP3": "6",
+     "MuHelperOfflineRequireReset_FREE": "0",
+     "MuHelperOfflineRequireReset_VIP1": "0",
+     "MuHelperOfflineRequireReset_VIP2": "0",
+     "MuHelperOfflineRequireReset_VIP3": "0",
+     "CustomStoreSwitch": "0",
+     "CustomStoreMapZone": "-1",
+     "CustomStoreEnable_FREE": "0",
+     "CustomStoreEnable_VIP1": "0",
+     "CustomStoreEnable_VIP2": "0",
+     "CustomStoreEnable_VIP3": "0",
+     "CustomStoreTime_FREE": "10",
+     "CustomStoreTime_VIP1": "10",
+     "CustomStoreTime_VIP2": "10",
+     "CustomStoreTime_VIP3": "10",
+     "CustomStoreRequireLevel_FREE": "0",
+     "CustomStoreRequireLevel_VIP1": "0",
+     "CustomStoreRequireLevel_VIP2": "0",
+     "CustomStoreRequireLevel_VIP3": "0",
+     "CustomStoreRequireReset_FREE": "0",
+     "CustomStoreRequireReset_VIP1": "0",
+     "CustomStoreRequireReset_VIP2": "0",
+     "CustomStoreRequireReset_VIP3": "0",
+     "CustomStoreCommandSyntax": "/store",
+     "CustomStoreCommandJoBSyntax": "bless",
+     "CustomStoreCommandJoSSyntax": "soul",
+     "CustomStoreCommandJoCSyntax": "chaos",
+     "CustomStoreCommandWCCSyntax": "wcc",
+     "CustomStoreCommandWCPSyntax": "wcp",
+     "CustomStoreCommandWCGSyntax": "wcg",
+     "CustomStoreJoBName": ".::BLESS STORE::.",
+     "CustomStoreJoSName": ".::SOUL STORE::.",
+     "CustomStoreJoCName": ".::CHAOS STORE::.",
+     "CustomStoreWCCName": ".::WCC STORE::.",
+     "CustomStoreWCPName": ".::WCP STORE::.",
+     "CustomStoreWCGName": ".::WCG STORE::.",
+     "CustomStoreOfflineSwitch": "0",
+     "CustomStoreOfflineGPGain": "0",
+     "CustomStoreOfflineMapZone": "-1",
+     "CustomStoreOfflineEnable_FREE": "0",
+     "CustomStoreOfflineEnable_VIP1": "0",
+     "CustomStoreOfflineEnable_VIP2": "0",
+     "CustomStoreOfflineEnable_VIP3": "0",
+     "CustomStoreOfflineRequireLevel_FREE": "0",
+     "CustomStoreOfflineRequireLevel_VIP1": "0",
+     "CustomStoreOfflineRequireLevel_VIP2": "0",
+     "CustomStoreOfflineRequireLevel_VIP3": "0",
+     "CustomStoreOfflineRequireReset_FREE": "0",
+     "CustomStoreOfflineRequireReset_VIP1": "0",
+     "CustomStoreOfflineRequireReset_VIP2": "0",
+     "CustomStoreOfflineRequireReset_VIP3": "0",
+     "CustomStoreOfflineCommandSyntax": "/offstore",
+     "CustomAttackSwitch": "0",
+     "CustomAttackEnable_FREE": "0",
+     "CustomAttackEnable_VIP1": "0",
+     "CustomAttackEnable_VIP2": "0",
+     "CustomAttackEnable_VIP3": "0",
+     "CustomAttackRequireLevel_FREE": "0",
+     "CustomAttackRequireLevel_VIP1": "0",
+     "CustomAttackRequireLevel_VIP2": "0",
+     "CustomAttackRequireLevel_VIP3": "0",
+     "CustomAttackRequireReset_FREE": "0",
+     "CustomAttackRequireReset_VIP1": "0",
+     "CustomAttackRequireReset_VIP2": "0",
+     "CustomAttackRequireReset_VIP3": "0",
+     "CustomAttackRunningTime_FREE": "60 //Minutes",
+     "CustomAttackRunningTime_VIP1": "60",
+     "CustomAttackRunningTime_VIP2": "60",
+     "CustomAttackRunningTime_VIP3": "60",
+     "CustomAttackCommandSyntax": "/attack",
+     "CustomAttackOfflineSwitch": "0",
+     "CustomAttackOfflineGPGain": "0",
+     "CustomAttackOfflineEnable_FREE": "0",
+     "CustomAttackOfflineEnable_VIP1": "0",
+     "CustomAttackOfflineEnable_VIP2": "0",
+     "CustomAttackOfflineEnable_VIP3": "0",
+     "CustomAttackOfflineRequireLevel_FREE": "0",
+     "CustomAttackOfflineRequireLevel_VIP1": "0",
+     "CustomAttackOfflineRequireLevel_VIP2": "0",
+     "CustomAttackOfflineRequireLevel_VIP3": "0",
+     "CustomAttackOfflineRequireReset_FREE": "0",
+     "CustomAttackOfflineRequireReset_VIP1": "0",
+     "CustomAttackOfflineRequireReset_VIP2": "0",
+     "CustomAttackOfflineRequireReset_VIP3": "0",
+     "CustomAttackOfflineRequireMoney_FREE": "0",
+     "CustomAttackOfflineRequireMoney_VIP1": "0",
+     "CustomAttackOfflineRequireMoney_VIP2": "0",
+     "CustomAttackOfflineRequireMoney_VIP3": "0",
+     "CustomAttackOfflineCommandSyntax": "/offattack"
+    }
+   },
+   "entries": [
+    {
+     "section": "GameServerInfo",
+     "key": "AnnounceChaosMix",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "AnnounceChaosMixText",
+     "value": "%s put the item %s +15"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomArenaSwitch",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomArenaVictimScoreDecrease",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomArenaKillerScoreIncrease",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomArenaText1",
+     "value": "[%s] will close in %d minute(s)"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomArenaText2",
+     "value": "[%s] closed"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomArenaText3",
+     "value": "[%s] will start in %d minute(s)"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomArenaText4",
+     "value": "[%s] started"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomArenaText5",
+     "value": "[%s] finished"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomArenaText6",
+     "value": "[%s] %s is the winner"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomArenaText7",
+     "value": "[%s] You got in the %d position with %d points"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomArenaText8",
+     "value": "You can not enter the arena"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomArenaText9",
+     "value": "This arena is not currently open"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomArenaText10",
+     "value": "Exceeded maximum number of players"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomArenaText11",
+     "value": "You must be at least Level %d"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomArenaText12",
+     "value": "You must be a maximum of Level %d"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomArenaText13",
+     "value": "You must be at least Master Level %d"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomArenaText14",
+     "value": "You must be at most Master Level %d"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomArenaText15",
+     "value": "You must be at least %d Resets"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomArenaText16",
+     "value": "You need to have a maximum of %d Resets"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomArenaText17",
+     "value": "You must be at least %d Master Resets"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomArenaText18",
+     "value": "You need to have a maximum of %d Master Resets"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomArenaText19",
+     "value": "His class is not allowed in the arena"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomEventDropSwitch",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomEventDropText1",
+     "value": "[%s] will start in %d minute(s)"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomEventDropText2",
+     "value": "[%s] started"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomEventDropText3",
+     "value": "[%s] finished"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MuHelperOfflineSwitch",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MuHelperOfflineEnable_FREE",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MuHelperOfflineEnable_VIP1",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MuHelperOfflineEnable_VIP2",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MuHelperOfflineEnable_VIP3",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MuHelperOfflineTime_FREE",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MuHelperOfflineTime_VIP1",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MuHelperOfflineTime_VIP2",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MuHelperOfflineTime_VIP3",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MuHelperOfflineAutoPick_FREE",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MuHelperOfflineAutoPick_VIP1",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MuHelperOfflineAutoPick_VIP2",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MuHelperOfflineAutoPick_VIP3",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MuHelperOfflineRequireLevel_FREE",
+     "value": "6"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MuHelperOfflineRequireLevel_VIP1",
+     "value": "6"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MuHelperOfflineRequireLevel_VIP2",
+     "value": "6"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MuHelperOfflineRequireLevel_VIP3",
+     "value": "6"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MuHelperOfflineRequireReset_FREE",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MuHelperOfflineRequireReset_VIP1",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MuHelperOfflineRequireReset_VIP2",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MuHelperOfflineRequireReset_VIP3",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomStoreSwitch",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomStoreMapZone",
+     "value": "-1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomStoreEnable_FREE",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomStoreEnable_VIP1",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomStoreEnable_VIP2",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomStoreEnable_VIP3",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomStoreTime_FREE",
+     "value": "10"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomStoreTime_VIP1",
+     "value": "10"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomStoreTime_VIP2",
+     "value": "10"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomStoreTime_VIP3",
+     "value": "10"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomStoreRequireLevel_FREE",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomStoreRequireLevel_VIP1",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomStoreRequireLevel_VIP2",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomStoreRequireLevel_VIP3",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomStoreRequireReset_FREE",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomStoreRequireReset_VIP1",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomStoreRequireReset_VIP2",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomStoreRequireReset_VIP3",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomStoreCommandSyntax",
+     "value": "/store"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomStoreCommandJoBSyntax",
+     "value": "bless"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomStoreCommandJoSSyntax",
+     "value": "soul"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomStoreCommandJoCSyntax",
+     "value": "chaos"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomStoreCommandWCCSyntax",
+     "value": "wcc"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomStoreCommandWCPSyntax",
+     "value": "wcp"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomStoreCommandWCGSyntax",
+     "value": "wcg"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomStoreJoBName",
+     "value": ".::BLESS STORE::."
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomStoreJoSName",
+     "value": ".::SOUL STORE::."
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomStoreJoCName",
+     "value": ".::CHAOS STORE::."
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomStoreWCCName",
+     "value": ".::WCC STORE::."
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomStoreWCPName",
+     "value": ".::WCP STORE::."
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomStoreWCGName",
+     "value": ".::WCG STORE::."
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomStoreOfflineSwitch",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomStoreOfflineGPGain",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomStoreOfflineMapZone",
+     "value": "-1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomStoreOfflineEnable_FREE",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomStoreOfflineEnable_VIP1",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomStoreOfflineEnable_VIP2",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomStoreOfflineEnable_VIP3",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomStoreOfflineRequireLevel_FREE",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomStoreOfflineRequireLevel_VIP1",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomStoreOfflineRequireLevel_VIP2",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomStoreOfflineRequireLevel_VIP3",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomStoreOfflineRequireReset_FREE",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomStoreOfflineRequireReset_VIP1",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomStoreOfflineRequireReset_VIP2",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomStoreOfflineRequireReset_VIP3",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomStoreOfflineCommandSyntax",
+     "value": "/offstore"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomAttackSwitch",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomAttackEnable_FREE",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomAttackEnable_VIP1",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomAttackEnable_VIP2",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomAttackEnable_VIP3",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomAttackRequireLevel_FREE",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomAttackRequireLevel_VIP1",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomAttackRequireLevel_VIP2",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomAttackRequireLevel_VIP3",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomAttackRequireReset_FREE",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomAttackRequireReset_VIP1",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomAttackRequireReset_VIP2",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomAttackRequireReset_VIP3",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomAttackRunningTime_FREE",
+     "value": "60 //Minutes"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomAttackRunningTime_VIP1",
+     "value": "60"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomAttackRunningTime_VIP2",
+     "value": "60"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomAttackRunningTime_VIP3",
+     "value": "60"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomAttackCommandSyntax",
+     "value": "/attack"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomAttackOfflineSwitch",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomAttackOfflineGPGain",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomAttackOfflineEnable_FREE",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomAttackOfflineEnable_VIP1",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomAttackOfflineEnable_VIP2",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomAttackOfflineEnable_VIP3",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomAttackOfflineRequireLevel_FREE",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomAttackOfflineRequireLevel_VIP1",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomAttackOfflineRequireLevel_VIP2",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomAttackOfflineRequireLevel_VIP3",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomAttackOfflineRequireReset_FREE",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomAttackOfflineRequireReset_VIP1",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomAttackOfflineRequireReset_VIP2",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomAttackOfflineRequireReset_VIP3",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomAttackOfflineRequireMoney_FREE",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomAttackOfflineRequireMoney_VIP1",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomAttackOfflineRequireMoney_VIP2",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomAttackOfflineRequireMoney_VIP3",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CustomAttackOfflineCommandSyntax",
+     "value": "/offattack"
+    }
+   ],
+   "file": "GameServerInfo - Custom.dat",
+   "source": "SEASON 6/MuServerX603_OGOCX/GameServer/DATA/GameServerInfo - Custom.dat"
+  },
+  "event": {
+   "sections": {
+    "default": {},
+    "GameServerInfo": {
+     "BloodCastleEvent": "1",
+     "BloodCastleMaxUser": "10",
+     "BonusManagerSwitch": "1",
+     "CastleDeepEvent": "0",
+     "CastleDeepEventTime": "30",
+     "CastleSiegeEvent": "0",
+     "CastleSiegeCycleStartYear": "0",
+     "CastleSiegeCycleStartMonth": "0",
+     "CastleSiegeCycleStartDay": "0",
+     "CastleSiegeSpecificState": "0",
+     "CastleSiegeStateStartYear": "0",
+     "CastleSiegeStateStartMonth": "0",
+     "CastleSiegeStateStartDay": "0",
+     "CastleSiegeStateStartHour": "0",
+     "CastleSiegeStateStartMinute": "0",
+     "CastleSiegeOffensiveWeaponDamage": "300",
+     "CastleSiegeDefensiveWeaponDamage": "200",
+     "CastleSiegeLowerAccumulatedTimeValue": "0",
+     "CastleSiegeDecayAccumulatedTimeValue": "0",
+     "ChaosCastleEvent": "1",
+     "ChaosCastleMinUser": "1",
+     "ChaosCastleBlowUserRate": "50",
+     "CrywolfEvent": "0",
+     "CrywolfBenefitSwitch": "1",
+     "CrywolfBenefitChaosRate": "10",
+     "CrywolfBenefitMonsterLife": "80",
+     "CrywolfPenaltySwitch": "0",
+     "CrywolfPenaltyJewelDrop": "70",
+     "CrywolfPenaltyExperience": "70",
+     "DevilSquareEvent": "1",
+     "DevilSquareMaxUser": "15",
+     "DoubleGoerEvent": "1",
+     "DoubleGoerDifficultRate": "100",
+     "IllusionTempleEvent": "1",
+     "IllusionTempleMinUser": "2",
+     "IllusionTempleRewardFenrirRate": "5",
+     "ImperialGuardianEvent": "1",
+     "ImperialGuardianDifficultRate": "100",
+     "InvasionManagerSwitch": "1",
+     "KanturuEvent": "1",
+     "MossMerchantEvent": "1",
+     "MossMerchantEventTime": "120",
+     "RaklionEvent": "1"
+    }
+   },
+   "entries": [
+    {
+     "section": "GameServerInfo",
+     "key": "BloodCastleEvent",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "BloodCastleMaxUser",
+     "value": "10"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "BonusManagerSwitch",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CastleDeepEvent",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CastleDeepEventTime",
+     "value": "30"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CastleSiegeEvent",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CastleSiegeCycleStartYear",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CastleSiegeCycleStartMonth",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CastleSiegeCycleStartDay",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CastleSiegeSpecificState",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CastleSiegeStateStartYear",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CastleSiegeStateStartMonth",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CastleSiegeStateStartDay",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CastleSiegeStateStartHour",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CastleSiegeStateStartMinute",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CastleSiegeOffensiveWeaponDamage",
+     "value": "300"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CastleSiegeDefensiveWeaponDamage",
+     "value": "200"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CastleSiegeLowerAccumulatedTimeValue",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CastleSiegeDecayAccumulatedTimeValue",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ChaosCastleEvent",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ChaosCastleMinUser",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ChaosCastleBlowUserRate",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CrywolfEvent",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CrywolfBenefitSwitch",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CrywolfBenefitChaosRate",
+     "value": "10"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CrywolfBenefitMonsterLife",
+     "value": "80"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CrywolfPenaltySwitch",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CrywolfPenaltyJewelDrop",
+     "value": "70"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "CrywolfPenaltyExperience",
+     "value": "70"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DevilSquareEvent",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DevilSquareMaxUser",
+     "value": "15"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DoubleGoerEvent",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DoubleGoerDifficultRate",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "IllusionTempleEvent",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "IllusionTempleMinUser",
+     "value": "2"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "IllusionTempleRewardFenrirRate",
+     "value": "5"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ImperialGuardianEvent",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ImperialGuardianDifficultRate",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "InvasionManagerSwitch",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "KanturuEvent",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MossMerchantEvent",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MossMerchantEventTime",
+     "value": "120"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "RaklionEvent",
+     "value": "1"
+    }
+   ],
+   "file": "GameServerInfo - Event.dat",
+   "source": "SEASON 6/MuServerX603_OGOCX/GameServer/DATA/GameServerInfo - Event.dat"
+  },
+  "skill": {
+   "sections": {
+    "default": {},
+    "GameServerInfo": {
+     "ManaShieldConstA": "10",
+     "ManaShieldConstB": "50",
+     "ManaShieldConstC": "200",
+     "ManaShieldRateDW": "100",
+     "ManaShieldRateDK": "100",
+     "ManaShieldRateFE": "100",
+     "ManaShieldRateMG": "100",
+     "ManaShieldRateDL": "100",
+     "ManaShieldRateSU": "100",
+     "ManaShieldRateRF": "100",
+     "ManaShieldTimeConstA": "60",
+     "ManaShieldTimeConstB": "40",
+     "ManaShieldMaxRate": "50",
+     "DefenseConstA": "50",
+     "DefenseTimeConstA": "4",
+     "HealConstA": "5",
+     "HealConstB": "5",
+     "GreaterDefenseConstA": "2",
+     "GreaterDefenseConstB": "8",
+     "GreaterDefenseRateDW": "100",
+     "GreaterDefenseRateDK": "100",
+     "GreaterDefenseRateFE": "100",
+     "GreaterDefenseRateMG": "100",
+     "GreaterDefenseRateDL": "100",
+     "GreaterDefenseRateSU": "100",
+     "GreaterDefenseRateRF": "100",
+     "GreaterDefenseTimeConstA": "60",
+     "GreaterDamageConstA": "3",
+     "GreaterDamageConstB": "7",
+     "GreaterDamageRateDW": "100",
+     "GreaterDamageRateDK": "100",
+     "GreaterDamageRateFE": "100",
+     "GreaterDamageRateMG": "100",
+     "GreaterDamageRateDL": "100",
+     "GreaterDamageRateSU": "100",
+     "GreaterDamageRateRF": "100",
+     "GreaterDamageTimeConstA": "60",
+     "SummonMonster1": "26",
+     "SummonMonster2": "32",
+     "SummonMonster3": "21",
+     "SummonMonster4": "20",
+     "SummonMonster5": "10",
+     "SummonMonster6": "150",
+     "SummonMonster7": "151",
+     "GreaterLifeConstA": "12",
+     "GreaterLifeConstB": "100",
+     "GreaterLifeConstC": "20",
+     "GreaterLifeRateDW": "100",
+     "GreaterLifeRateDK": "100",
+     "GreaterLifeRateFE": "100",
+     "GreaterLifeRateMG": "100",
+     "GreaterLifeRateDL": "100",
+     "GreaterLifeRateSU": "100",
+     "GreaterLifeRateRF": "100",
+     "GreaterLifeTimeConstA": "60",
+     "GreaterLifeTimeConstB": "10",
+     "GreaterLifeMaxRate": "100",
+     "FireSlashConstA": "10",
+     "FireSlashConstB": "50",
+     "FireSlashTimeConstA": "10",
+     "FireSlashMaxRate": "30",
+     "GreaterCriticalDamageConstA": "25",
+     "GreaterCriticalDamageConstB": "30",
+     "GreaterCriticalDamageTimeConstA": "60",
+     "GreaterCriticalDamageTimeConstB": "10",
+     "SternTimeConstA": "10",
+     "GreaterManaConstA": "50",
+     "GreaterManaTimeConstA": "60",
+     "InvisibilityTimeConstA": "60",
+     "BrandTimeConstA": "10",
+     "InfinityArrowTimeConstA": "1800",
+     "MagicDamageImmunityTimeConstA": "10",
+     "PhysiDamageImmunityTimeConstA": "10",
+     "DrainLifeConstA": "10",
+     "DrainLifeConstB": "23",
+     "ReflectDamageConstA": "30",
+     "ReflectDamageConstB": "42",
+     "ReflectDamageRateDW": "100",
+     "ReflectDamageRateDK": "100",
+     "ReflectDamageRateFE": "100",
+     "ReflectDamageRateMG": "100",
+     "ReflectDamageRateDL": "100",
+     "ReflectDamageRateSU": "100",
+     "ReflectDamageRateRF": "100",
+     "ReflectDamageTimeConstA": "30",
+     "ReflectDamageTimeConstB": "25",
+     "ReflectDamageMaxRate": "50",
+     "SwordPowerConstA": "30",
+     "SwordPowerConstB": "60",
+     "SwordPowerTimeConstA": "30",
+     "SwordPowerTimeConstB": "20",
+     "SwordPowerMaxRate": "100",
+     "SleepConstA": "15",
+     "SleepConstB": "37",
+     "SleepTimeConstA": "1",
+     "SleepTimeConstB": "250",
+     "SleepMaxTime": "5",
+     "LesserDefenseConstA": "32",
+     "LesserDefenseConstB": "50",
+     "LesserDefenseConstC": "12",
+     "LesserDefenseConstD": "110",
+     "LesserDefenseTimeConstA": "5",
+     "LesserDefenseTimeConstB": "300",
+     "LesserDefenseMaxRate": "40",
+     "LesserDamageConstA": "32",
+     "LesserDamageConstB": "50",
+     "LesserDamageConstC": "3",
+     "LesserDamageConstD": "93",
+     "LesserDamageTimeConstA": "5",
+     "LesserDamageTimeConstB": "300",
+     "LesserDamageMaxRate": "40",
+     "SahamuttConstA": "60",
+     "NeilConstA": "60",
+     "MagicCircleConstA": "20",
+     "MagicCircleTimeConstA": "1800",
+     "ShieldRecoverConstA": "2",
+     "ShieldRecoverConstB": "6",
+     "DragonSlayerConstA": "10",
+     "DragonSlayerConstB": "100",
+     "DragonSlayerConstC": "10",
+     "DragonSlayerConstD": "30",
+     "DragonSlayerMaxRate": "50",
+     "GreaterIgnoreDefenseRateConstA": "0",
+     "GreaterIgnoreDefenseRateConstB": "100",
+     "GreaterIgnoreDefenseRateTimeConstA": "60",
+     "GreaterIgnoreDefenseRateTimeConstB": "10",
+     "FitnessConstA": "16",
+     "FitnessConstB": "10",
+     "FitnessTimeConstA": "60",
+     "FitnessTimeConstB": "10",
+     "GreaterDefenseSuccessRateConstA": "2",
+     "GreaterDefenseSuccessRateConstB": "10",
+     "GreaterDefenseSuccessRateTimeConstA": "60",
+     "GreaterDefenseSuccessRateTimeConstB": "10"
+    }
+   },
+   "entries": [
+    {
+     "section": "GameServerInfo",
+     "key": "ManaShieldConstA",
+     "value": "10"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ManaShieldConstB",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ManaShieldConstC",
+     "value": "200"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ManaShieldRateDW",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ManaShieldRateDK",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ManaShieldRateFE",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ManaShieldRateMG",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ManaShieldRateDL",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ManaShieldRateSU",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ManaShieldRateRF",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ManaShieldTimeConstA",
+     "value": "60"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ManaShieldTimeConstB",
+     "value": "40"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ManaShieldMaxRate",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DefenseConstA",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DefenseTimeConstA",
+     "value": "4"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "HealConstA",
+     "value": "5"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "HealConstB",
+     "value": "5"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GreaterDefenseConstA",
+     "value": "2"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GreaterDefenseConstB",
+     "value": "8"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GreaterDefenseRateDW",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GreaterDefenseRateDK",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GreaterDefenseRateFE",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GreaterDefenseRateMG",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GreaterDefenseRateDL",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GreaterDefenseRateSU",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GreaterDefenseRateRF",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GreaterDefenseTimeConstA",
+     "value": "60"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GreaterDamageConstA",
+     "value": "3"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GreaterDamageConstB",
+     "value": "7"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GreaterDamageRateDW",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GreaterDamageRateDK",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GreaterDamageRateFE",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GreaterDamageRateMG",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GreaterDamageRateDL",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GreaterDamageRateSU",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GreaterDamageRateRF",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GreaterDamageTimeConstA",
+     "value": "60"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SummonMonster1",
+     "value": "26"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SummonMonster2",
+     "value": "32"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SummonMonster3",
+     "value": "21"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SummonMonster4",
+     "value": "20"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SummonMonster5",
+     "value": "10"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SummonMonster6",
+     "value": "150"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SummonMonster7",
+     "value": "151"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GreaterLifeConstA",
+     "value": "12"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GreaterLifeConstB",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GreaterLifeConstC",
+     "value": "20"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GreaterLifeRateDW",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GreaterLifeRateDK",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GreaterLifeRateFE",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GreaterLifeRateMG",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GreaterLifeRateDL",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GreaterLifeRateSU",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GreaterLifeRateRF",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GreaterLifeTimeConstA",
+     "value": "60"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GreaterLifeTimeConstB",
+     "value": "10"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GreaterLifeMaxRate",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FireSlashConstA",
+     "value": "10"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FireSlashConstB",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FireSlashTimeConstA",
+     "value": "10"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FireSlashMaxRate",
+     "value": "30"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GreaterCriticalDamageConstA",
+     "value": "25"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GreaterCriticalDamageConstB",
+     "value": "30"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GreaterCriticalDamageTimeConstA",
+     "value": "60"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GreaterCriticalDamageTimeConstB",
+     "value": "10"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SternTimeConstA",
+     "value": "10"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GreaterManaConstA",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GreaterManaTimeConstA",
+     "value": "60"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "InvisibilityTimeConstA",
+     "value": "60"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "BrandTimeConstA",
+     "value": "10"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "InfinityArrowTimeConstA",
+     "value": "1800"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MagicDamageImmunityTimeConstA",
+     "value": "10"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "PhysiDamageImmunityTimeConstA",
+     "value": "10"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DrainLifeConstA",
+     "value": "10"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DrainLifeConstB",
+     "value": "23"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ReflectDamageConstA",
+     "value": "30"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ReflectDamageConstB",
+     "value": "42"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ReflectDamageRateDW",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ReflectDamageRateDK",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ReflectDamageRateFE",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ReflectDamageRateMG",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ReflectDamageRateDL",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ReflectDamageRateSU",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ReflectDamageRateRF",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ReflectDamageTimeConstA",
+     "value": "30"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ReflectDamageTimeConstB",
+     "value": "25"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ReflectDamageMaxRate",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SwordPowerConstA",
+     "value": "30"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SwordPowerConstB",
+     "value": "60"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SwordPowerTimeConstA",
+     "value": "30"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SwordPowerTimeConstB",
+     "value": "20"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SwordPowerMaxRate",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SleepConstA",
+     "value": "15"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SleepConstB",
+     "value": "37"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SleepTimeConstA",
+     "value": "1"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SleepTimeConstB",
+     "value": "250"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SleepMaxTime",
+     "value": "5"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "LesserDefenseConstA",
+     "value": "32"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "LesserDefenseConstB",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "LesserDefenseConstC",
+     "value": "12"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "LesserDefenseConstD",
+     "value": "110"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "LesserDefenseTimeConstA",
+     "value": "5"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "LesserDefenseTimeConstB",
+     "value": "300"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "LesserDefenseMaxRate",
+     "value": "40"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "LesserDamageConstA",
+     "value": "32"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "LesserDamageConstB",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "LesserDamageConstC",
+     "value": "3"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "LesserDamageConstD",
+     "value": "93"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "LesserDamageTimeConstA",
+     "value": "5"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "LesserDamageTimeConstB",
+     "value": "300"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "LesserDamageMaxRate",
+     "value": "40"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "SahamuttConstA",
+     "value": "60"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "NeilConstA",
+     "value": "60"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MagicCircleConstA",
+     "value": "20"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "MagicCircleTimeConstA",
+     "value": "1800"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ShieldRecoverConstA",
+     "value": "2"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "ShieldRecoverConstB",
+     "value": "6"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DragonSlayerConstA",
+     "value": "10"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DragonSlayerConstB",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DragonSlayerConstC",
+     "value": "10"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DragonSlayerConstD",
+     "value": "30"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "DragonSlayerMaxRate",
+     "value": "50"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GreaterIgnoreDefenseRateConstA",
+     "value": "0"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GreaterIgnoreDefenseRateConstB",
+     "value": "100"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GreaterIgnoreDefenseRateTimeConstA",
+     "value": "60"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GreaterIgnoreDefenseRateTimeConstB",
+     "value": "10"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FitnessConstA",
+     "value": "16"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FitnessConstB",
+     "value": "10"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FitnessTimeConstA",
+     "value": "60"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "FitnessTimeConstB",
+     "value": "10"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GreaterDefenseSuccessRateConstA",
+     "value": "2"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GreaterDefenseSuccessRateConstB",
+     "value": "10"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GreaterDefenseSuccessRateTimeConstA",
+     "value": "60"
+    },
+    {
+     "section": "GameServerInfo",
+     "key": "GreaterDefenseSuccessRateTimeConstB",
+     "value": "10"
+    }
+   ],
+   "file": "GameServerInfo - Skill.dat",
+   "source": "SEASON 6/MuServerX603_OGOCX/GameServer/DATA/GameServerInfo - Skill.dat"
+  }
+ },
+ "client_messages": {
+  "source": "SEASON 6/ClienteX603_OGOCX/Data/Messages.txt",
+  "raw": "//Index       Message\r\n0             \"A câmera 3D foi ativada\"\r\n1             \"A câmera 3D foi desativada\"\r\n2             \"O ângulo da câmera 3D foi redefinido\"\r\n3             \"The 3D Camera was enabled\"\r\n4             \"The 3D Camera was disabled\"\r\n5             \"The 3D Camera's angle was reseted\"\r\n6             \"La cámara 3D fue activada\"\r\n7             \"La cámara 3D fue desactivada\"\r\n8             \"Ángulo del cámara 3D fue reseteado\"\r\nend"
+ },
+ "client_macro": {
+  "source": "SEASON 6/ClienteX603_OGOCX/Data/Macro.txt",
+  "raw": "/move\r\ncrywolf\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n"
+ }
+}

@@ -1,0 +1,489 @@
+{
+ "_comment": "Receitas do Chaos Mix / Item Mix editaveis. Taxas por VIP: server.json (game_server.chaosmix) -> <rateKey>_<VIP>; se -1 usa fallbackRate. Overrides em runtime.json -> chaos_mix.rates (por id da receita ou rateKey) e rate_multiplier.",
+ "version": 1,
+ "source": "SEASON 6/MuServerX603_OGOCX/GameServer/DATA/GameServerInfo - ChaosMix.dat + Data/Scripts/Systems/ChaosMachine.lua",
+ "serverRates": {
+  "Wing1MixRate": {
+   "FREE": -1,
+   "VIP1": -1,
+   "VIP2": -1,
+   "VIP3": -1
+  },
+  "DinorantMixRate": {
+   "FREE": 70,
+   "VIP1": 70,
+   "VIP2": 70,
+   "VIP3": 70
+  },
+  "DevilSquareMixRate1": {
+   "FREE": 80,
+   "VIP1": 80,
+   "VIP2": 80,
+   "VIP3": 80
+  },
+  "BloodCastleMixRate1": {
+   "FREE": 80,
+   "VIP1": 80,
+   "VIP2": 80,
+   "VIP3": 80
+  },
+  "IllusionTempleMixRate1": {
+   "FREE": 70,
+   "VIP1": 70,
+   "VIP2": 70,
+   "VIP3": 70
+  },
+  "Wing2MixRate": {
+   "FREE": -1,
+   "VIP1": -1,
+   "VIP2": -1,
+   "VIP3": -1
+  },
+  "ChaosItemMixRate": {
+   "FREE": -1,
+   "VIP1": -1,
+   "VIP2": -1,
+   "VIP3": -1
+  },
+  "HornOfFenrirMixRate": {
+   "FREE": 30,
+   "VIP1": 30,
+   "VIP2": 30,
+   "VIP3": 30
+  }
+ },
+ "recipes": [
+  {
+   "id": "wings1_elf",
+   "name": "Wings of Elf (Asas Nivel 1)",
+   "category": "Wings",
+   "rateKey": "Wing1MixRate",
+   "fallbackRate": 90,
+   "zen": 5000,
+   "ingredients": [
+    {
+     "itemId": 6159,
+     "quantity": 1,
+     "label": "Jewel of Chaos"
+    },
+    {
+     "itemId": 7190,
+     "quantity": 1,
+     "label": "Jewel of Creation"
+    },
+    {
+     "itemId": 7181,
+     "quantity": 1,
+     "label": "Jewel of Bless"
+    },
+    {
+     "itemId": 7182,
+     "quantity": 1,
+     "label": "Jewel of Soul"
+    }
+   ],
+   "rewards": [
+    {
+     "itemId": 6144,
+     "label": "Wings of Elf"
+    }
+   ]
+  },
+  {
+   "id": "wings1_heaven",
+   "name": "Wings of Heaven (Asas Nivel 1)",
+   "category": "Wings",
+   "rateKey": "Wing1MixRate",
+   "fallbackRate": 90,
+   "zen": 5000,
+   "ingredients": [
+    {
+     "itemId": 6159,
+     "quantity": 1,
+     "label": "Jewel of Chaos"
+    },
+    {
+     "itemId": 7190,
+     "quantity": 1,
+     "label": "Jewel of Creation"
+    },
+    {
+     "itemId": 7181,
+     "quantity": 1,
+     "label": "Jewel of Bless"
+    },
+    {
+     "itemId": 7182,
+     "quantity": 1,
+     "label": "Jewel of Soul"
+    }
+   ],
+   "rewards": [
+    {
+     "itemId": 6145,
+     "label": "Wings of Heaven"
+    }
+   ]
+  },
+  {
+   "id": "wings1_satan",
+   "name": "Wings of Satan (Asas Nivel 1)",
+   "category": "Wings",
+   "rateKey": "Wing1MixRate",
+   "fallbackRate": 90,
+   "zen": 5000,
+   "ingredients": [
+    {
+     "itemId": 6159,
+     "quantity": 1,
+     "label": "Jewel of Chaos"
+    },
+    {
+     "itemId": 7190,
+     "quantity": 1,
+     "label": "Jewel of Creation"
+    },
+    {
+     "itemId": 7181,
+     "quantity": 1,
+     "label": "Jewel of Bless"
+    },
+    {
+     "itemId": 7182,
+     "quantity": 1,
+     "label": "Jewel of Soul"
+    }
+   ],
+   "rewards": [
+    {
+     "itemId": 6146,
+     "label": "Wings of Satan"
+    }
+   ]
+  },
+  {
+   "id": "dinorant",
+   "name": "Horn of Dinorant",
+   "category": "Pets",
+   "rateKey": "DinorantMixRate",
+   "fallbackRate": 70,
+   "zen": 5000,
+   "ingredients": [
+    {
+     "itemId": 6159,
+     "quantity": 1,
+     "label": "Jewel of Chaos"
+    },
+    {
+     "itemId": 6658,
+     "quantity": 1,
+     "label": "Horn of Uniria"
+    },
+    {
+     "itemId": 7181,
+     "quantity": 3,
+     "label": "Jewel of Bless"
+    },
+    {
+     "itemId": 7182,
+     "quantity": 3,
+     "label": "Jewel of Soul"
+    }
+   ],
+   "rewards": [
+    {
+     "itemId": 6659,
+     "label": "Horn of Dinorant"
+    }
+   ]
+  },
+  {
+   "id": "devil_square_ticket",
+   "name": "Devil Square Ticket",
+   "category": "Tickets",
+   "rateKey": "DevilSquareMixRate1",
+   "fallbackRate": 80,
+   "zen": 5000,
+   "ingredients": [
+    {
+     "itemId": 6159,
+     "quantity": 1,
+     "label": "Jewel of Chaos"
+    },
+    {
+     "itemId": 7187,
+     "quantity": 1,
+     "label": "Devil's Invitation"
+    },
+    {
+     "itemId": 7181,
+     "quantity": 1,
+     "label": "Jewel of Bless"
+    },
+    {
+     "itemId": 7182,
+     "quantity": 1,
+     "label": "Jewel of Soul"
+    }
+   ],
+   "rewards": [
+    {
+     "itemId": 6702,
+     "label": "Devil Square Ticket"
+    }
+   ]
+  },
+  {
+   "id": "blood_castle_ticket",
+   "name": "Blood Castle Ticket",
+   "category": "Tickets",
+   "rateKey": "BloodCastleMixRate1",
+   "fallbackRate": 80,
+   "zen": 5000,
+   "ingredients": [
+    {
+     "itemId": 6159,
+     "quantity": 1,
+     "label": "Jewel of Chaos"
+    },
+    {
+     "itemId": 6672,
+     "quantity": 1,
+     "label": "Scroll of Archangel"
+    },
+    {
+     "itemId": 7181,
+     "quantity": 1,
+     "label": "Jewel of Bless"
+    },
+    {
+     "itemId": 7182,
+     "quantity": 1,
+     "label": "Jewel of Soul"
+    }
+   ],
+   "rewards": [
+    {
+     "itemId": 6703,
+     "label": "Blood Castle Ticket"
+    }
+   ]
+  },
+  {
+   "id": "illusion_ticket",
+   "name": "Illusion Temple Ticket",
+   "category": "Tickets",
+   "rateKey": "IllusionTempleMixRate1",
+   "fallbackRate": 70,
+   "zen": 5000,
+   "ingredients": [
+    {
+     "itemId": 6159,
+     "quantity": 1,
+     "label": "Jewel of Chaos"
+    },
+    {
+     "itemId": 6706,
+     "quantity": 1,
+     "label": "Illusion Sorcerer Covenant"
+    },
+    {
+     "itemId": 7181,
+     "quantity": 1,
+     "label": "Jewel of Bless"
+    },
+    {
+     "itemId": 7182,
+     "quantity": 1,
+     "label": "Jewel of Soul"
+    }
+   ],
+   "rewards": [
+    {
+     "itemId": 6717,
+     "label": "Illusion Temple Ticket"
+    }
+   ]
+  },
+  {
+   "id": "wings2_spirits",
+   "name": "Wings of Spirits (Asas Nivel 2)",
+   "category": "Wings",
+   "rateKey": "Wing2MixRate",
+   "fallbackRate": 60,
+   "zen": 10000,
+   "ingredients": [
+    {
+     "itemId": 6159,
+     "quantity": 1,
+     "label": "Jewel of Chaos"
+    },
+    {
+     "itemId": 7190,
+     "quantity": 1,
+     "label": "Jewel of Creation"
+    },
+    {
+     "itemId": 7184,
+     "quantity": 1,
+     "label": "Jewel of Life"
+    },
+    {
+     "itemId": 6144,
+     "quantity": 1,
+     "label": "Wings of Elf"
+    }
+   ],
+   "rewards": [
+    {
+     "itemId": 6147,
+     "label": "Wings of Spirits"
+    }
+   ]
+  },
+  {
+   "id": "wings2_soul",
+   "name": "Wings of Soul (Asas Nivel 2)",
+   "category": "Wings",
+   "rateKey": "Wing2MixRate",
+   "fallbackRate": 60,
+   "zen": 10000,
+   "ingredients": [
+    {
+     "itemId": 6159,
+     "quantity": 1,
+     "label": "Jewel of Chaos"
+    },
+    {
+     "itemId": 7190,
+     "quantity": 1,
+     "label": "Jewel of Creation"
+    },
+    {
+     "itemId": 7184,
+     "quantity": 1,
+     "label": "Jewel of Life"
+    },
+    {
+     "itemId": 6145,
+     "quantity": 1,
+     "label": "Wings of Heaven"
+    }
+   ],
+   "rewards": [
+    {
+     "itemId": 6148,
+     "label": "Wings of Soul"
+    }
+   ]
+  },
+  {
+   "id": "wings2_dragon",
+   "name": "Wings of Dragon (Asas Nivel 2)",
+   "category": "Wings",
+   "rateKey": "Wing2MixRate",
+   "fallbackRate": 60,
+   "zen": 10000,
+   "ingredients": [
+    {
+     "itemId": 6159,
+     "quantity": 1,
+     "label": "Jewel of Chaos"
+    },
+    {
+     "itemId": 7190,
+     "quantity": 1,
+     "label": "Jewel of Creation"
+    },
+    {
+     "itemId": 7184,
+     "quantity": 1,
+     "label": "Jewel of Life"
+    },
+    {
+     "itemId": 6146,
+     "quantity": 1,
+     "label": "Wings of Satan"
+    }
+   ],
+   "rewards": [
+    {
+     "itemId": 6149,
+     "label": "Wings of Dragon"
+    }
+   ]
+  },
+  {
+   "id": "chaos_box_luck",
+   "name": "Box of Luck",
+   "category": "Boxes",
+   "rateKey": "ChaosItemMixRate",
+   "fallbackRate": 70,
+   "zen": 1000,
+   "ingredients": [
+    {
+     "itemId": 6159,
+     "quantity": 1,
+     "label": "Jewel of Chaos"
+    },
+    {
+     "itemId": 7181,
+     "quantity": 1,
+     "label": "Jewel of Bless"
+    },
+    {
+     "itemId": 7182,
+     "quantity": 1,
+     "label": "Jewel of Soul"
+    },
+    {
+     "itemId": 6176,
+     "quantity": 1,
+     "label": "Box of Red Ribbon"
+    }
+   ],
+   "rewards": [
+    {
+     "itemId": 7179,
+     "label": "Box of Luck"
+    }
+   ]
+  },
+  {
+   "id": "fenrir_horn",
+   "name": "Horn of Fenrir",
+   "category": "Pets",
+   "rateKey": "HornOfFenrirMixRate",
+   "fallbackRate": 30,
+   "zen": 10000,
+   "ingredients": [
+    {
+     "itemId": 6159,
+     "quantity": 1,
+     "label": "Jewel of Chaos"
+    },
+    {
+     "itemId": 6688,
+     "quantity": 1,
+     "label": "Splinter of Armor"
+    },
+    {
+     "itemId": 6689,
+     "quantity": 1,
+     "label": "Bless of Guardian"
+    },
+    {
+     "itemId": 6690,
+     "quantity": 1,
+     "label": "Claw of Beast"
+    }
+   ],
+   "rewards": [
+    {
+     "itemId": 6693,
+     "label": "Horn of Fenrir"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,1641 @@
+{
+ "materials": [
+  {
+   "name": "Sky",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "metal": 0,
+   "rough": 1,
+   "em": 1,
+   "texture": "T_Eclipse.jpg",
+   "unlit": 1
+  },
+  {
+   "name": "Basalt",
+   "color": [
+    0.27058823529411763,
+    0.27058823529411763,
+    0.34509803921568627
+   ],
+   "metal": 0.43,
+   "rough": 0.32,
+   "em": 0,
+   "texture": "T_Granite.jpg",
+   "unlit": 0
+  },
+  {
+   "name": "Iron",
+   "color": [
+    0.16862745098039217,
+    0.16862745098039217,
+    0.23137254901960785
+   ],
+   "metal": 0.71,
+   "rough": 0.29,
+   "em": 0,
+   "texture": "T_Granite.jpg",
+   "unlit": 0
+  },
+  {
+   "name": "Silver",
+   "color": [
+    0.6078431372549019,
+    0.596078431372549,
+    0.6352941176470588
+   ],
+   "metal": 0.71,
+   "rough": 0.25,
+   "em": 0,
+   "texture": "T_Granite.jpg",
+   "unlit": 0
+  },
+  {
+   "name": "Gold",
+   "color": [
+    0.8901960784313725,
+    0.6431372549019608,
+    0.3333333333333333
+   ],
+   "metal": 0.81,
+   "rough": 0.244,
+   "em": 0,
+   "texture": "T_Granite.jpg",
+   "unlit": 0
+  },
+  {
+   "name": "OldGold",
+   "color": [
+    0.5725490196078431,
+    0.3764705882352941,
+    0.23529411764705882
+   ],
+   "metal": 0.72,
+   "rough": 0.34,
+   "em": 0,
+   "texture": "T_Granite.jpg",
+   "unlit": 0
+  },
+  {
+   "name": "Copper",
+   "color": [
+    0.396078431372549,
+    0.23137254901960785,
+    0.19607843137254902
+   ],
+   "metal": 0.72,
+   "rough": 0.36,
+   "em": 0,
+   "texture": "T_Granite.jpg",
+   "unlit": 0
+  },
+  {
+   "name": "Onyx",
+   "color": [
+    0.09019607843137255,
+    0.09019607843137255,
+    0.13333333333333333
+   ],
+   "metal": 0.25,
+   "rough": 0.25,
+   "em": 0,
+   "texture": "",
+   "unlit": 0
+  },
+  {
+   "name": "Rune",
+   "color": [
+    1.0,
+    0.7607843137254902,
+    0.44313725490196076
+   ],
+   "metal": 0.35,
+   "rough": 0.21,
+   "em": 3.6,
+   "texture": "",
+   "unlit": 0
+  },
+  {
+   "name": "Fire",
+   "color": [
+    1.0,
+    0.5803921568627451,
+    0.2549019607843137
+   ],
+   "metal": 0.28,
+   "rough": 0.34,
+   "em": 8.0,
+   "texture": "",
+   "unlit": 0
+  },
+  {
+   "name": "Sun",
+   "color": [
+    1.0,
+    0.9411764705882353,
+    0.7019607843137254
+   ],
+   "metal": 0,
+   "rough": 1,
+   "em": 12,
+   "texture": "",
+   "unlit": 0
+  },
+  {
+   "name": "Ice",
+   "color": [
+    0.4823529411764706,
+    0.8588235294117647,
+    1.0
+   ],
+   "metal": 0.1,
+   "rough": 0.3,
+   "em": 5.8,
+   "texture": "",
+   "unlit": 0
+  },
+  {
+   "name": "Glass",
+   "color": [
+    0.058823529411764705,
+    0.33725490196078434,
+    0.47058823529411764
+   ],
+   "metal": 0.54,
+   "rough": 0.22,
+   "em": 0.36,
+   "texture": "",
+   "unlit": 0
+  },
+  {
+   "name": "Remote",
+   "color": [
+    0.15294117647058825,
+    0.17647058823529413,
+    0.26666666666666666
+   ],
+   "metal": 0.16,
+   "rough": 0.76,
+   "em": 0,
+   "texture": "T_Granite.jpg",
+   "unlit": 0
+  },
+  {
+   "name": "Armor",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "metal": 0.51,
+   "rough": 0.32,
+   "em": 0.034,
+   "texture": "T_Dragon.png",
+   "unlit": 0
+  },
+  {
+   "name": "Wing",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "metal": 0.39,
+   "rough": 0.355,
+   "em": 0.055,
+   "texture": "T_Wing.jpg",
+   "unlit": 0
+  },
+  {
+   "name": "MU_stone_statue02",
+   "color": [
+    0.4627450980392157,
+    0.4823529411764706,
+    0.5490196078431373
+   ],
+   "metal": 0.22,
+   "rough": 0.51,
+   "em": 0,
+   "texture": "T_MU_stone_statue02.jpg",
+   "unlit": 0
+  },
+  {
+   "name": "MU_c_wall04",
+   "color": [
+    0.4470588235294118,
+    0.4666666666666667,
+    0.5333333333333333
+   ],
+   "metal": 0.22,
+   "rough": 0.51,
+   "em": 0,
+   "texture": "T_MU_c_wall04.jpg",
+   "unlit": 0
+  },
+  {
+   "name": "MU_c_wall05",
+   "color": [
+    0.4470588235294118,
+    0.4666666666666667,
+    0.5333333333333333
+   ],
+   "metal": 0.22,
+   "rough": 0.51,
+   "em": 0,
+   "texture": "T_MU_c_wall05.jpg",
+   "unlit": 0
+  },
+  {
+   "name": "MU_c_wall06",
+   "color": [
+    0.4470588235294118,
+    0.4666666666666667,
+    0.5333333333333333
+   ],
+   "metal": 0.22,
+   "rough": 0.51,
+   "em": 0,
+   "texture": "T_MU_c_wall06.jpg",
+   "unlit": 0
+  },
+  {
+   "name": "MU_tile_02",
+   "color": [
+    0.4470588235294118,
+    0.4666666666666667,
+    0.5333333333333333
+   ],
+   "metal": 0.22,
+   "rough": 0.51,
+   "em": 0,
+   "texture": "T_MU_tile_02.jpg",
+   "unlit": 0
+  },
+  {
+   "name": "MU_bridge_01",
+   "color": [
+    0.4470588235294118,
+    0.4666666666666667,
+    0.5333333333333333
+   ],
+   "metal": 0.22,
+   "rough": 0.51,
+   "em": 0,
+   "texture": "T_MU_bridge_01.jpg",
+   "unlit": 0
+  },
+  {
+   "name": "MU_ston01",
+   "color": [
+    0.39215686274509803,
+    0.39215686274509803,
+    0.47058823529411764
+   ],
+   "metal": 0.22,
+   "rough": 0.51,
+   "em": 0,
+   "texture": "T_MU_ston01.jpg",
+   "unlit": 0
+  },
+  {
+   "name": "MU_tombstone_big",
+   "color": [
+    0.9333333333333333,
+    0.9333333333333333,
+    0.9098039215686274
+   ],
+   "metal": 0.22,
+   "rough": 0.51,
+   "em": 0,
+   "texture": "T_MU_tombstone_big.jpg",
+   "unlit": 0
+  },
+  {
+   "name": "MU_angel_stone_statue",
+   "color": [
+    0.9333333333333333,
+    0.9333333333333333,
+    0.9098039215686274
+   ],
+   "metal": 0.22,
+   "rough": 0.51,
+   "em": 0,
+   "texture": "T_MU_angel_stone_statue.jpg",
+   "unlit": 0
+  },
+  {
+   "name": "MU_stone_statue01",
+   "color": [
+    0.7294117647058823,
+    0.6627450980392157,
+    0.615686274509804
+   ],
+   "metal": 0.22,
+   "rough": 0.51,
+   "em": 0,
+   "texture": "T_MU_stone_statue01.jpg",
+   "unlit": 0
+  },
+  {
+   "name": "MU_candle",
+   "color": [
+    0.7058823529411765,
+    0.7019607843137254,
+    0.7019607843137254
+   ],
+   "metal": 0.22,
+   "rough": 0.51,
+   "em": 0,
+   "texture": "T_MU_candle.jpg",
+   "unlit": 0
+  },
+  {
+   "name": "MU_candle2",
+   "color": [
+    0.7058823529411765,
+    0.7019607843137254,
+    0.7019607843137254
+   ],
+   "metal": 0.22,
+   "rough": 0.51,
+   "em": 0,
+   "texture": "T_MU_candle2.jpg",
+   "unlit": 0
+  },
+  {
+   "name": "Hearth",
+   "color": [
+    1.0,
+    0.40784313725490196,
+    0.03529411764705882
+   ],
+   "metal": 0,
+   "rough": 1,
+   "em": 3.0,
+   "texture": "T_Flame1.png",
+   "unlit": 1
+  },
+  {
+   "name": "Ember",
+   "color": [
+    1.0,
+    0.5882352941176471,
+    0.20392156862745098
+   ],
+   "metal": 0,
+   "rough": 1,
+   "em": 2.6,
+   "texture": "T_Flame2.png",
+   "unlit": 1
+  },
+  {
+   "name": "Moonsteel",
+   "color": [
+    0.9254901960784314,
+    0.9372549019607843,
+    1.0
+   ],
+   "metal": 0.79,
+   "rough": 0.207,
+   "em": 0.041,
+   "texture": "T_Granite.jpg",
+   "unlit": 0
+  },
+  {
+   "name": "Etched",
+   "color": [
+    0.8509803921568627,
+    0.6745098039215687,
+    0.403921568627451
+   ],
+   "metal": 0.83,
+   "rough": 0.27,
+   "em": 0.017,
+   "texture": "T_Granite.jpg",
+   "unlit": 0
+  },
+  {
+   "name": "Blood",
+   "color": [
+    0.45098039215686275,
+    0.09803921568627451,
+    0.09803921568627451
+   ],
+   "metal": 0.54,
+   "rough": 0.26,
+   "em": 0.042,
+   "texture": "T_Granite.jpg",
+   "unlit": 0
+  },
+  {
+   "name": "Heart",
+   "color": [
+    1.0,
+    0.28627450980392155,
+    0.10588235294117647
+   ],
+   "metal": 0.21,
+   "rough": 0.21,
+   "em": 4.05,
+   "texture": "",
+   "unlit": 0
+  },
+  {
+   "name": "Vortex",
+   "color": [
+    0.24313725490196078,
+    0.6588235294117647,
+    0.9372549019607843
+   ],
+   "metal": 0.15,
+   "rough": 0.22,
+   "em": 2.1,
+   "texture": "",
+   "unlit": 0
+  },
+  {
+   "name": "Nova",
+   "color": [
+    0.7843137254901961,
+    0.9686274509803922,
+    1.0
+   ],
+   "metal": 0,
+   "rough": 0.6,
+   "em": 7.7,
+   "texture": "",
+   "unlit": 0
+  },
+  {
+   "name": "Abyss",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "metal": 0,
+   "rough": 1,
+   "em": 1.0,
+   "texture": "T_Portal.jpg",
+   "unlit": 1
+  }
+ ],
+ "sections": [
+  {
+   "group": "Firmament",
+   "mat": "Sky",
+   "nv": 6,
+   "ni": 6,
+   "start": 0,
+   "frames": 0
+  },
+  {
+   "group": "Citadel",
+   "mat": "Remote",
+   "nv": 60984,
+   "ni": 60984,
+   "start": 216,
+   "frames": 0
+  },
+  {
+   "group": "Citadel",
+   "mat": "Iron",
+   "nv": 9912,
+   "ni": 9912,
+   "start": 2195640,
+   "frames": 0
+  },
+  {
+   "group": "Citadel",
+   "mat": "OldGold",
+   "nv": 11472,
+   "ni": 11472,
+   "start": 2552472,
+   "frames": 0
+  },
+  {
+   "group": "Citadel",
+   "mat": "Rune",
+   "nv": 11772,
+   "ni": 11772,
+   "start": 2965464,
+   "frames": 0
+  },
+  {
+   "group": "Citadel",
+   "mat": "Onyx",
+   "nv": 6084,
+   "ni": 6084,
+   "start": 3389256,
+   "frames": 0
+  },
+  {
+   "group": "Citadel",
+   "mat": "MU_stone_statue02",
+   "nv": 2760,
+   "ni": 2760,
+   "start": 3608280,
+   "frames": 0
+  },
+  {
+   "group": "Citadel",
+   "mat": "Basalt",
+   "nv": 10320,
+   "ni": 10320,
+   "start": 3707640,
+   "frames": 0
+  },
+  {
+   "group": "Citadel",
+   "mat": "Gold",
+   "nv": 840,
+   "ni": 840,
+   "start": 4079160,
+   "frames": 0
+  },
+  {
+   "group": "Citadel",
+   "mat": "MU_c_wall04",
+   "nv": 1344,
+   "ni": 1344,
+   "start": 4109400,
+   "frames": 0
+  },
+  {
+   "group": "Citadel",
+   "mat": "MU_c_wall05",
+   "nv": 768,
+   "ni": 768,
+   "start": 4157784,
+   "frames": 0
+  },
+  {
+   "group": "Citadel",
+   "mat": "MU_c_wall06",
+   "nv": 480,
+   "ni": 480,
+   "start": 4185432,
+   "frames": 0
+  },
+  {
+   "group": "Citadel",
+   "mat": "MU_tile_02",
+   "nv": 1968,
+   "ni": 1968,
+   "start": 4202712,
+   "frames": 0
+  },
+  {
+   "group": "Citadel",
+   "mat": "MU_bridge_01",
+   "nv": 3072,
+   "ni": 3072,
+   "start": 4273560,
+   "frames": 0
+  },
+  {
+   "group": "Citadel",
+   "mat": "MU_ston01",
+   "nv": 6240,
+   "ni": 6240,
+   "start": 4384152,
+   "frames": 0
+  },
+  {
+   "group": "GuardianL",
+   "mat": "Basalt",
+   "nv": 168,
+   "ni": 168,
+   "start": 4608792,
+   "frames": 0
+  },
+  {
+   "group": "GuardianL",
+   "mat": "OldGold",
+   "nv": 84,
+   "ni": 84,
+   "start": 4614840,
+   "frames": 0
+  },
+  {
+   "group": "GuardianL",
+   "mat": "Iron",
+   "nv": 384,
+   "ni": 384,
+   "start": 4617864,
+   "frames": 0
+  },
+  {
+   "group": "GuardianL",
+   "mat": "Gold",
+   "nv": 2238,
+   "ni": 2238,
+   "start": 4631688,
+   "frames": 0
+  },
+  {
+   "group": "GuardianL",
+   "mat": "MU_tombstone_big",
+   "nv": 60,
+   "ni": 60,
+   "start": 4712256,
+   "frames": 0
+  },
+  {
+   "group": "GuardianL",
+   "mat": "MU_angel_stone_statue",
+   "nv": 684,
+   "ni": 684,
+   "start": 4714416,
+   "frames": 0
+  },
+  {
+   "group": "GuardianL",
+   "mat": "Rune",
+   "nv": 3840,
+   "ni": 3840,
+   "start": 4739040,
+   "frames": 0
+  },
+  {
+   "group": "GuardianL",
+   "mat": "MU_stone_statue01",
+   "nv": 321,
+   "ni": 321,
+   "start": 4877280,
+   "frames": 0
+  },
+  {
+   "group": "TorchL",
+   "mat": "OldGold",
+   "nv": 7140,
+   "ni": 7140,
+   "start": 4888836,
+   "frames": 0
+  },
+  {
+   "group": "TorchL",
+   "mat": "MU_tombstone_big",
+   "nv": 198,
+   "ni": 198,
+   "start": 5145876,
+   "frames": 0
+  },
+  {
+   "group": "TorchL",
+   "mat": "Iron",
+   "nv": 180,
+   "ni": 180,
+   "start": 5153004,
+   "frames": 0
+  },
+  {
+   "group": "TorchL",
+   "mat": "Gold",
+   "nv": 732,
+   "ni": 732,
+   "start": 5159484,
+   "frames": 0
+  },
+  {
+   "group": "TorchL",
+   "mat": "Basalt",
+   "nv": 180,
+   "ni": 180,
+   "start": 5185836,
+   "frames": 0
+  },
+  {
+   "group": "TorchL",
+   "mat": "Fire",
+   "nv": 180,
+   "ni": 180,
+   "start": 5192316,
+   "frames": 0
+  },
+  {
+   "group": "TorchL",
+   "mat": "MU_candle",
+   "nv": 990,
+   "ni": 990,
+   "start": 5198796,
+   "frames": 0
+  },
+  {
+   "group": "TorchL",
+   "mat": "MU_candle2",
+   "nv": 54,
+   "ni": 54,
+   "start": 5234436,
+   "frames": 0
+  },
+  {
+   "group": "GuardianR",
+   "mat": "Basalt",
+   "nv": 168,
+   "ni": 168,
+   "start": 5236380,
+   "frames": 0
+  },
+  {
+   "group": "GuardianR",
+   "mat": "OldGold",
+   "nv": 84,
+   "ni": 84,
+   "start": 5242428,
+   "frames": 0
+  },
+  {
+   "group": "GuardianR",
+   "mat": "Iron",
+   "nv": 384,
+   "ni": 384,
+   "start": 5245452,
+   "frames": 0
+  },
+  {
+   "group": "GuardianR",
+   "mat": "Gold",
+   "nv": 2238,
+   "ni": 2238,
+   "start": 5259276,
+   "frames": 0
+  },
+  {
+   "group": "GuardianR",
+   "mat": "MU_tombstone_big",
+   "nv": 60,
+   "ni": 60,
+   "start": 5339844,
+   "frames": 0
+  },
+  {
+   "group": "GuardianR",
+   "mat": "MU_angel_stone_statue",
+   "nv": 684,
+   "ni": 684,
+   "start": 5342004,
+   "frames": 0
+  },
+  {
+   "group": "GuardianR",
+   "mat": "Rune",
+   "nv": 3840,
+   "ni": 3840,
+   "start": 5366628,
+   "frames": 0
+  },
+  {
+   "group": "GuardianR",
+   "mat": "MU_stone_statue01",
+   "nv": 321,
+   "ni": 321,
+   "start": 5504868,
+   "frames": 0
+  },
+  {
+   "group": "TorchR",
+   "mat": "OldGold",
+   "nv": 7140,
+   "ni": 7140,
+   "start": 5516424,
+   "frames": 0
+  },
+  {
+   "group": "TorchR",
+   "mat": "MU_tombstone_big",
+   "nv": 198,
+   "ni": 198,
+   "start": 5773464,
+   "frames": 0
+  },
+  {
+   "group": "TorchR",
+   "mat": "Iron",
+   "nv": 180,
+   "ni": 180,
+   "start": 5780592,
+   "frames": 0
+  },
+  {
+   "group": "TorchR",
+   "mat": "Gold",
+   "nv": 732,
+   "ni": 732,
+   "start": 5787072,
+   "frames": 0
+  },
+  {
+   "group": "TorchR",
+   "mat": "Basalt",
+   "nv": 180,
+   "ni": 180,
+   "start": 5813424,
+   "frames": 0
+  },
+  {
+   "group": "TorchR",
+   "mat": "Fire",
+   "nv": 180,
+   "ni": 180,
+   "start": 5819904,
+   "frames": 0
+  },
+  {
+   "group": "TorchR",
+   "mat": "MU_candle",
+   "nv": 990,
+   "ni": 990,
+   "start": 5826384,
+   "frames": 0
+  },
+  {
+   "group": "TorchR",
+   "mat": "MU_candle2",
+   "nv": 54,
+   "ni": 54,
+   "start": 5862024,
+   "frames": 0
+  },
+  {
+   "group": "Dais",
+   "mat": "Basalt",
+   "nv": 13200,
+   "ni": 13200,
+   "start": 5863968,
+   "frames": 0
+  },
+  {
+   "group": "Dais",
+   "mat": "OldGold",
+   "nv": 6312,
+   "ni": 6312,
+   "start": 6339168,
+   "frames": 0
+  },
+  {
+   "group": "Dais",
+   "mat": "Iron",
+   "nv": 7740,
+   "ni": 7740,
+   "start": 6566400,
+   "frames": 0
+  },
+  {
+   "group": "Dais",
+   "mat": "Rune",
+   "nv": 15252,
+   "ni": 15252,
+   "start": 6845040,
+   "frames": 0
+  },
+  {
+   "group": "Dais",
+   "mat": "Gold",
+   "nv": 28476,
+   "ni": 28476,
+   "start": 7394112,
+   "frames": 0
+  },
+  {
+   "group": "Meridian",
+   "mat": "Iron",
+   "nv": 3456,
+   "ni": 3456,
+   "start": 8419248,
+   "frames": 0
+  },
+  {
+   "group": "Meridian",
+   "mat": "Gold",
+   "nv": 9360,
+   "ni": 9360,
+   "start": 8543664,
+   "frames": 0
+  },
+  {
+   "group": "Meridian",
+   "mat": "Rune",
+   "nv": 4176,
+   "ni": 4176,
+   "start": 8880624,
+   "frames": 0
+  },
+  {
+   "group": "Orbit",
+   "mat": "Iron",
+   "nv": 3456,
+   "ni": 3456,
+   "start": 9030960,
+   "frames": 0
+  },
+  {
+   "group": "Orbit",
+   "mat": "Gold",
+   "nv": 19872,
+   "ni": 19872,
+   "start": 9155376,
+   "frames": 0
+  },
+  {
+   "group": "Orbit",
+   "mat": "OldGold",
+   "nv": 3456,
+   "ni": 3456,
+   "start": 9870768,
+   "frames": 0
+  },
+  {
+   "group": "Orbit",
+   "mat": "Rune",
+   "nv": 4896,
+   "ni": 4896,
+   "start": 9995184,
+   "frames": 0
+  },
+  {
+   "group": "Crown",
+   "mat": "Iron",
+   "nv": 3456,
+   "ni": 3456,
+   "start": 10171440,
+   "frames": 0
+  },
+  {
+   "group": "Crown",
+   "mat": "Gold",
+   "nv": 11712,
+   "ni": 11712,
+   "start": 10295856,
+   "frames": 0
+  },
+  {
+   "group": "Crown",
+   "mat": "OldGold",
+   "nv": 7296,
+   "ni": 7296,
+   "start": 10717488,
+   "frames": 0
+  },
+  {
+   "group": "Crown",
+   "mat": "Rune",
+   "nv": 576,
+   "ni": 576,
+   "start": 10980144,
+   "frames": 0
+  },
+  {
+   "group": "Crown",
+   "mat": "Ice",
+   "nv": 384,
+   "ni": 384,
+   "start": 11000880,
+   "frames": 0
+  },
+  {
+   "group": "Dial",
+   "mat": "Rune",
+   "nv": 1296,
+   "ni": 1296,
+   "start": 11014704,
+   "frames": 0
+  },
+  {
+   "group": "Dial",
+   "mat": "Gold",
+   "nv": 2592,
+   "ni": 2592,
+   "start": 11061360,
+   "frames": 0
+  },
+  {
+   "group": "Debris0",
+   "mat": "MU_ston01",
+   "nv": 3120,
+   "ni": 3120,
+   "start": 11154672,
+   "frames": 0
+  },
+  {
+   "group": "Debris0",
+   "mat": "Gold",
+   "nv": 168,
+   "ni": 168,
+   "start": 11266992,
+   "frames": 0
+  },
+  {
+   "group": "Debris1",
+   "mat": "MU_ston01",
+   "nv": 3120,
+   "ni": 3120,
+   "start": 11273040,
+   "frames": 0
+  },
+  {
+   "group": "Debris1",
+   "mat": "Gold",
+   "nv": 168,
+   "ni": 168,
+   "start": 11385360,
+   "frames": 0
+  },
+  {
+   "group": "Debris2",
+   "mat": "MU_ston01",
+   "nv": 3120,
+   "ni": 3120,
+   "start": 11391408,
+   "frames": 0
+  },
+  {
+   "group": "Debris2",
+   "mat": "Gold",
+   "nv": 168,
+   "ni": 168,
+   "start": 11503728,
+   "frames": 0
+  },
+  {
+   "group": "Flame0",
+   "mat": "Hearth",
+   "nv": 6,
+   "ni": 6,
+   "start": 11509776,
+   "frames": 0
+  },
+  {
+   "group": "Flame1",
+   "mat": "Ember",
+   "nv": 6,
+   "ni": 6,
+   "start": 11509992,
+   "frames": 0
+  },
+  {
+   "group": "Flame2",
+   "mat": "Ember",
+   "nv": 6,
+   "ni": 6,
+   "start": 11510208,
+   "frames": 0
+  },
+  {
+   "group": "Spark0",
+   "mat": "Fire",
+   "nv": 252,
+   "ni": 252,
+   "start": 11510424,
+   "frames": 0
+  },
+  {
+   "group": "Spark1",
+   "mat": "Fire",
+   "nv": 252,
+   "ni": 252,
+   "start": 11519496,
+   "frames": 0
+  },
+  {
+   "group": "Spark2",
+   "mat": "Fire",
+   "nv": 252,
+   "ni": 252,
+   "start": 11528568,
+   "frames": 0
+  },
+  {
+   "group": "Spark3",
+   "mat": "Fire",
+   "nv": 252,
+   "ni": 252,
+   "start": 11537640,
+   "frames": 0
+  },
+  {
+   "group": "Motes0",
+   "mat": "Ice",
+   "nv": 264,
+   "ni": 264,
+   "start": 11546712,
+   "frames": 0
+  },
+  {
+   "group": "Motes0",
+   "mat": "Fire",
+   "nv": 2208,
+   "ni": 2208,
+   "start": 11556216,
+   "frames": 0
+  },
+  {
+   "group": "Motes1",
+   "mat": "Ice",
+   "nv": 288,
+   "ni": 288,
+   "start": 11635704,
+   "frames": 0
+  },
+  {
+   "group": "Motes1",
+   "mat": "Fire",
+   "nv": 2160,
+   "ni": 2160,
+   "start": 11646072,
+   "frames": 0
+  },
+  {
+   "group": "Motes2",
+   "mat": "Ice",
+   "nv": 276,
+   "ni": 276,
+   "start": 11723832,
+   "frames": 0
+  },
+  {
+   "group": "Motes2",
+   "mat": "Fire",
+   "nv": 2196,
+   "ni": 2196,
+   "start": 11733768,
+   "frames": 0
+  },
+  {
+   "group": "Motes3",
+   "mat": "Fire",
+   "nv": 2172,
+   "ni": 2172,
+   "start": 11812824,
+   "frames": 0
+  },
+  {
+   "group": "Motes3",
+   "mat": "Ice",
+   "nv": 276,
+   "ni": 276,
+   "start": 11891016,
+   "frames": 0
+  },
+  {
+   "group": "Weapon0",
+   "mat": "Iron",
+   "nv": 228,
+   "ni": 228,
+   "start": 11900952,
+   "frames": 0
+  },
+  {
+   "group": "Weapon0",
+   "mat": "Etched",
+   "nv": 3408,
+   "ni": 3408,
+   "start": 11909160,
+   "frames": 0
+  },
+  {
+   "group": "Weapon0",
+   "mat": "Heart",
+   "nv": 552,
+   "ni": 552,
+   "start": 12031848,
+   "frames": 0
+  },
+  {
+   "group": "Weapon0",
+   "mat": "Moonsteel",
+   "nv": 456,
+   "ni": 456,
+   "start": 12051720,
+   "frames": 0
+  },
+  {
+   "group": "Weapon0",
+   "mat": "Blood",
+   "nv": 48,
+   "ni": 48,
+   "start": 12068136,
+   "frames": 0
+  },
+  {
+   "group": "Ward0",
+   "mat": "Etched",
+   "nv": 5724,
+   "ni": 5724,
+   "start": 12069864,
+   "frames": 0
+  },
+  {
+   "group": "Ward0",
+   "mat": "Iron",
+   "nv": 288,
+   "ni": 288,
+   "start": 12275928,
+   "frames": 0
+  },
+  {
+   "group": "Ward0",
+   "mat": "Moonsteel",
+   "nv": 1068,
+   "ni": 1068,
+   "start": 12286296,
+   "frames": 0
+  },
+  {
+   "group": "Ward0",
+   "mat": "Blood",
+   "nv": 84,
+   "ni": 84,
+   "start": 12324744,
+   "frames": 0
+  },
+  {
+   "group": "Ward0",
+   "mat": "Heart",
+   "nv": 24,
+   "ni": 24,
+   "start": 12327768,
+   "frames": 0
+  },
+  {
+   "group": "Weapon1",
+   "mat": "Iron",
+   "nv": 300,
+   "ni": 300,
+   "start": 12328632,
+   "frames": 0
+  },
+  {
+   "group": "Weapon1",
+   "mat": "Etched",
+   "nv": 3696,
+   "ni": 3696,
+   "start": 12339432,
+   "frames": 0
+  },
+  {
+   "group": "Weapon1",
+   "mat": "Heart",
+   "nv": 432,
+   "ni": 432,
+   "start": 12472488,
+   "frames": 0
+  },
+  {
+   "group": "Weapon1",
+   "mat": "Moonsteel",
+   "nv": 60,
+   "ni": 60,
+   "start": 12488040,
+   "frames": 0
+  },
+  {
+   "group": "Ward1",
+   "mat": "Etched",
+   "nv": 5184,
+   "ni": 5184,
+   "start": 12490200,
+   "frames": 0
+  },
+  {
+   "group": "Ward1",
+   "mat": "Iron",
+   "nv": 258,
+   "ni": 258,
+   "start": 12676824,
+   "frames": 0
+  },
+  {
+   "group": "Ward1",
+   "mat": "Moonsteel",
+   "nv": 1056,
+   "ni": 1056,
+   "start": 12686112,
+   "frames": 0
+  },
+  {
+   "group": "Ward1",
+   "mat": "Blood",
+   "nv": 72,
+   "ni": 72,
+   "start": 12724128,
+   "frames": 0
+  },
+  {
+   "group": "Ward1",
+   "mat": "Heart",
+   "nv": 24,
+   "ni": 24,
+   "start": 12726720,
+   "frames": 0
+  },
+  {
+   "group": "Weapon2",
+   "mat": "Iron",
+   "nv": 228,
+   "ni": 228,
+   "start": 12727584,
+   "frames": 0
+  },
+  {
+   "group": "Weapon2",
+   "mat": "Etched",
+   "nv": 3552,
+   "ni": 3552,
+   "start": 12735792,
+   "frames": 0
+  },
+  {
+   "group": "Weapon2",
+   "mat": "Heart",
+   "nv": 552,
+   "ni": 552,
+   "start": 12863664,
+   "frames": 0
+  },
+  {
+   "group": "Weapon2",
+   "mat": "Moonsteel",
+   "nv": 456,
+   "ni": 456,
+   "start": 12883536,
+   "frames": 0
+  },
+  {
+   "group": "Weapon2",
+   "mat": "Blood",
+   "nv": 48,
+   "ni": 48,
+   "start": 12899952,
+   "frames": 0
+  },
+  {
+   "group": "Ward2",
+   "mat": "Etched",
+   "nv": 5724,
+   "ni": 5724,
+   "start": 12901680,
+   "frames": 0
+  },
+  {
+   "group": "Ward2",
+   "mat": "Iron",
+   "nv": 288,
+   "ni": 288,
+   "start": 13107744,
+   "frames": 0
+  },
+  {
+   "group": "Ward2",
+   "mat": "Moonsteel",
+   "nv": 1068,
+   "ni": 1068,
+   "start": 13118112,
+   "frames": 0
+  },
+  {
+   "group": "Ward2",
+   "mat": "Blood",
+   "nv": 84,
+   "ni": 84,
+   "start": 13156560,
+   "frames": 0
+  },
+  {
+   "group": "Ward2",
+   "mat": "Heart",
+   "nv": 24,
+   "ni": 24,
+   "start": 13159584,
+   "frames": 0
+  },
+  {
+   "group": "Weapon3",
+   "mat": "Iron",
+   "nv": 504,
+   "ni": 504,
+   "start": 13160448,
+   "frames": 0
+  },
+  {
+   "group": "Weapon3",
+   "mat": "Etched",
+   "nv": 3312,
+   "ni": 3312,
+   "start": 13178592,
+   "frames": 0
+  },
+  {
+   "group": "Weapon3",
+   "mat": "Heart",
+   "nv": 48,
+   "ni": 48,
+   "start": 13297824,
+   "frames": 0
+  },
+  {
+   "group": "Weapon3",
+   "mat": "Moonsteel",
+   "nv": 360,
+   "ni": 360,
+   "start": 13299552,
+   "frames": 0
+  },
+  {
+   "group": "Ward3",
+   "mat": "Etched",
+   "nv": 5184,
+   "ni": 5184,
+   "start": 13312512,
+   "frames": 0
+  },
+  {
+   "group": "Ward3",
+   "mat": "Iron",
+   "nv": 258,
+   "ni": 258,
+   "start": 13499136,
+   "frames": 0
+  },
+  {
+   "group": "Ward3",
+   "mat": "Moonsteel",
+   "nv": 1056,
+   "ni": 1056,
+   "start": 13508424,
+   "frames": 0
+  },
+  {
+   "group": "Ward3",
+   "mat": "Blood",
+   "nv": 72,
+   "ni": 72,
+   "start": 13546440,
+   "frames": 0
+  },
+  {
+   "group": "Ward3",
+   "mat": "Heart",
+   "nv": 24,
+   "ni": 24,
+   "start": 13549032,
+   "frames": 0
+  },
+  {
+   "group": "Weapon4",
+   "mat": "Iron",
+   "nv": 252,
+   "ni": 252,
+   "start": 13549896,
+   "frames": 0
+  },
+  {
+   "group": "Weapon4",
+   "mat": "Etched",
+   "nv": 3600,
+   "ni": 3600,
+   "start": 13558968,
+   "frames": 0
+  },
+  {
+   "group": "Weapon4",
+   "mat": "Heart",
+   "nv": 648,
+   "ni": 648,
+   "start": 13688568,
+   "frames": 0
+  },
+  {
+   "group": "Weapon4",
+   "mat": "Moonsteel",
+   "nv": 480,
+   "ni": 480,
+   "start": 13711896,
+   "frames": 0
+  },
+  {
+   "group": "Weapon4",
+   "mat": "Blood",
+   "nv": 48,
+   "ni": 48,
+   "start": 13729176,
+   "frames": 0
+  },
+  {
+   "group": "Ward4",
+   "mat": "Etched",
+   "nv": 5184,
+   "ni": 5184,
+   "start": 13730904,
+   "frames": 0
+  },
+  {
+   "group": "Ward4",
+   "mat": "Iron",
+   "nv": 258,
+   "ni": 258,
+   "start": 13917528,
+   "frames": 0
+  },
+  {
+   "group": "Ward4",
+   "mat": "Moonsteel",
+   "nv": 1056,
+   "ni": 1056,
+   "start": 13926816,
+   "frames": 0
+  },
+  {
+   "group": "Ward4",
+   "mat": "Blood",
+   "nv": 72,
+   "ni": 72,
+   "start": 13964832,
+   "frames": 0
+  },
+  {
+   "group": "Ward4",
+   "mat": "Heart",
+   "nv": 24,
+   "ni": 24,
+   "start": 13967424,
+   "frames": 0
+  },
+  {
+   "group": "Gate",
+   "mat": "Abyss",
+   "nv": 384,
+   "ni": 384,
+   "start": 13968288,
+   "frames": 0
+  },
+  {
+   "group": "Spiral0",
+   "mat": "Nova",
+   "nv": 15168,
+   "ni": 15168,
+   "start": 13982112,
+   "frames": 0
+  },
+  {
+   "group": "Spiral0",
+   "mat": "Vortex",
+   "nv": 1116,
+   "ni": 1116,
+   "start": 14528160,
+   "frames": 0
+  },
+  {
+   "group": "Spiral1",
+   "mat": "Vortex",
+   "nv": 12252,
+   "ni": 12252,
+   "start": 14568336,
+   "frames": 0
+  },
+  {
+   "group": "Spiral1",
+   "mat": "Nova",
+   "nv": 4032,
+   "ni": 4032,
+   "start": 15009408,
+   "frames": 0
+  },
+  {
+   "group": "Shock",
+   "mat": "Nova",
+   "nv": 936,
+   "ni": 936,
+   "start": 15154560,
+   "frames": 0
+  },
+  {
+   "group": "Dragon0",
+   "mat": "Armor",
+   "nv": 24523,
+   "ni": 108516,
+   "start": 15188256,
+   "frames": 64
+  },
+  {
+   "group": "Dragon1",
+   "mat": "Wing",
+   "nv": 2441,
+   "ni": 8568,
+   "start": 17191792,
+   "frames": 29
+  }
+ ],
+ "sources": {
+  "StoneStatue01": 10,
+  "StoneMuWall01": 8,
+  "Stone03": 65,
+  "StoneStatue03": 2,
+  "StoneStatue02": 2,
+  "SteelStatue01": 2,
+  "Candle01": 6
+ },
+ "motionOffset": 17382288
+}

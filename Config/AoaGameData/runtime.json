@@ -1,0 +1,761 @@
+{
+	"_comment": "Opcoes de execucao editaveis do cliente/servidor Unreal. Alteracoes sao lidas ao recarregar as configuracoes (DevGameDataCommand reload / DevConnectServerCommand restart / DevGameServerCommand restart).",
+	"connect_server": {
+		"enabled": true,
+		"auto_game_servers_online": true,
+		"auto_join_server_online": true,
+		"listen_ip": "0.0.0.0",
+		"log_packets": false
+	},
+	"game_server": {
+		"enabled": true,
+		"auto_spawn_from_monster_set_base": false,
+		"auto_spawn_npcs": true,
+		"auto_spawn_monsters": true,
+		"auto_spawn_maps": [
+			0,
+			1,
+			2,
+			3,
+			8
+		],
+		"default_map": 0,
+		"spawn_density": 0.25,
+		"max_spawners": 8,
+		"spawn_npcs": true,
+		"dragon_armor_blend_time": 0.18,
+		"live_interval_seconds": 5,
+		"connect_server_host": "127.0.0.1",
+		"simulate_join_server": true,
+		"use_join_server": true,
+		"use_data_server": true,
+		"guild_alliance_min_user": 1,
+		"guild_alliance_max_count": 10,
+		"guild_war_kill_score": 1,
+		"guild_war_win_score": 0,
+		"gens_enabled": true,
+		"gens_insert_min_level": 0,
+		"gens_guild_lock": false,
+		"gens_party_lock": false,
+		"gens_killer_contribution_increase": 10,
+		"gens_victim_contribution_decrease": 5,
+		"gens_killer_min_contribution_increase": 0,
+		"gens_killer_max_contribution_increase": 100,
+		"gens_victim_min_contribution_decrease": 0,
+		"gens_victim_max_contribution_decrease": 100,
+		"gens_reward_start_day": 1,
+		"gens_reward_end_day": 31,
+		"gens_reward_deliver_items": true,
+		"gens_require_battle_map": false,
+		"gens_contribution_flood_time": 0,
+		"gens_viewport_range": 15,
+		"gens_battle_maps": [],
+		"npc_talk_enabled": true,
+		"npc_talk_deliver_items": true,
+		"npc_talk_leo_bag_id": 55,
+		"npc_talk_santa_bag_id": 69,
+		"npc_talk_leo_class": 371,
+		"npc_talk_santa_class": 465,
+		"npc_talk_duprian_class": 543,
+		"npc_talk_vanert_class": 544,
+		"npc_talk_reward_seed": -1,
+		"npc_talk_snowman_class": 467,
+		"npc_talk_snowman_gate": 22,
+		"cash_shop_enabled": true,
+		"cash_shop_script_version1": 0,
+		"cash_shop_script_version2": 0,
+		"cash_shop_script_version3": 0,
+		"cash_shop_banner_version1": 0,
+		"cash_shop_banner_version2": 0,
+		"cash_shop_banner_version3": 0,
+		"shop_enabled": true,
+		"shop_tax_percent": 0,
+		"spawn_gens_stewards": true,
+		"pk_enabled": true,
+		"pk_min_level": 5,
+		"pk_limit_free": false,
+		"pk_down_time1": 3600,
+		"pk_down_time2": 3600,
+		"pk_tick_seconds": 1,
+		"pk_non_pk_maps": [],
+		"pk_non_outlaw_maps": [],
+		"pk_safe_zones": [
+			{
+				"map": 0,
+				"startX": 96,
+				"startY": 89,
+				"endX": 172,
+				"endY": 166,
+				"type": 1
+			},
+			{
+				"map": 0,
+				"startX": 75,
+				"startY": 146,
+				"endX": 81,
+				"endY": 157,
+				"type": 1
+			},
+			{
+				"map": 2,
+				"startX": 169,
+				"startY": 0,
+				"endX": 255,
+				"endY": 78,
+				"type": 1
+			},
+			{
+				"map": 2,
+				"startX": 8,
+				"startY": 19,
+				"endX": 29,
+				"endY": 34,
+				"type": 1
+			},
+			{
+				"map": 2,
+				"startX": 154,
+				"startY": 241,
+				"endX": 169,
+				"endY": 252,
+				"type": 1
+			},
+			{
+				"map": 2,
+				"startX": 7,
+				"startY": 75,
+				"endX": 13,
+				"endY": 79,
+				"type": 1
+			},
+			{
+				"map": 3,
+				"startX": 158,
+				"startY": 80,
+				"endX": 207,
+				"endY": 132,
+				"type": 1
+			},
+			{
+				"map": 8,
+				"startX": 155,
+				"startY": 34,
+				"endX": 251,
+				"endY": 97,
+				"type": 1
+			},
+			{
+				"map": 8,
+				"startX": 167,
+				"startY": 34,
+				"endX": 171,
+				"endY": 38,
+				"type": 1
+			}
+		],
+		"duel_enabled": true,
+		"duel_fight_count": 5,
+		"duel_request_timeout_seconds": 30,
+		"duel_timeout_seconds": 60
+	},
+	"join_server": {
+		"enabled": true,
+		"host": "127.0.0.1",
+		"connect_udp_port": 55557,
+		"live_interval_seconds": 5,
+		"max_accounts": 25,
+		"case_sensitive": false
+	},
+	"data_server": {
+		"enabled": true,
+		"host": "127.0.0.1",
+		"max_characters": 5,
+		"disable_check_name": false,
+		"start_serial": 1000000,
+		"castle_upgrade_df_cost": 500,
+		"castle_upgrade_rg_cost": 300,
+		"castle_upgrade_hp_cost": 5
+	},
+	"events": {
+		"enabled": true,
+		"auto_schedule": false,
+		"schedule_interval_seconds": 60,
+		"event_duration_seconds": 120,
+		"rotation": [
+			"InvasionManager.dat",
+			"BloodCastle.dat",
+			"DevilSquare.dat",
+			"ChaosCastle.dat",
+			"Crywolf.dat",
+			"Kanturu.dat",
+			"DoubleGoer.dat",
+			"IllusionTemple.dat",
+			"ImperialGuardian.dat",
+			"Raklion.dat",
+			"CastleDeepEvent.dat"
+		],
+		"invasion_group": 3,
+		"invasion_density": 0.25,
+		"max_invasion_spawners": 4,
+		"invasion_on_event_start": true,
+		"announce": true,
+		"arena_enabled": true,
+		"arena_reward_on_complete": true,
+		"arena_default_duration_seconds": 300
+	},
+	"chaos_mix": {
+		"vip_tier": "FREE",
+		"rate_multiplier": 1,
+		"rates": {},
+		"failure_consumes_ingredients": true,
+		"failure_consumes_zen": true,
+		"box_size": 8
+	},
+	"quests": {
+		"level_scale": 1,
+		"consume_zen": true,
+		"consume_items": true,
+		"persist_save": true,
+		"persist_server": true,
+		"default_account": "teste",
+		"host": "127.0.0.1",
+		"port": 0
+	},
+	"castle_siege": {
+		"enabled": true,
+		"state": 1,
+		"state_left_seconds": 3600,
+		"cycle_days": 7,
+		"start_year": 0,
+		"start_month": 0,
+		"start_day": 0,
+		"start_hour": 0,
+		"start_minute": 0,
+		"end_year": 0,
+		"end_month": 0,
+		"end_day": 0,
+		"end_hour": 0,
+		"end_minute": 0,
+		"siege_start_year": 0,
+		"siege_start_month": 0,
+		"siege_start_day": 0,
+		"siege_start_hour": 0,
+		"siege_start_minute": 0,
+		"owner_guild": "",
+		"owner_guild_master": "",
+		"money": 0,
+		"tax_rate_chaos": 0,
+		"tax_rate_store": 0,
+		"hunt_zone_tax": 0,
+		"max_tax_rate_chaos": 3,
+		"max_tax_rate_store": 3,
+		"max_hunt_zone_tax": 300000,
+		"register_mark_item": 7189,
+		"register_mark_level": 3,
+		"register_mark_refund_zen": 3000,
+		"data_server_group": 0,
+		"npc_buy_cost_gate": 0,
+		"npc_buy_cost_statue": 0,
+		"npc_buy_cost_default": 0,
+		"npc_repair_gate_hp_rate": 0.5,
+		"npc_repair_gate_level_cost": 1000000,
+		"npc_repair_statue_hp_rate": 0.3,
+		"npc_repair_statue_level_cost": 1000000,
+		"max_npc_upgrade": 3,
+		"npcs": [
+			{
+				"number": 283,
+				"index": 1,
+				"df": 0,
+				"rg": 0,
+				"maxhp": 400000,
+				"hp": 400000,
+				"x": 94,
+				"y": 227,
+				"dir": 1
+			},
+			{
+				"number": 283,
+				"index": 2,
+				"df": 0,
+				"rg": 0,
+				"maxhp": 400000,
+				"hp": 400000,
+				"x": 94,
+				"y": 182,
+				"dir": 1
+			},
+			{
+				"number": 283,
+				"index": 3,
+				"df": 0,
+				"rg": 0,
+				"maxhp": 400000,
+				"hp": 400000,
+				"x": 82,
+				"y": 130,
+				"dir": 1
+			},
+			{
+				"number": 283,
+				"index": 4,
+				"df": 0,
+				"rg": 0,
+				"maxhp": 400000,
+				"hp": 400000,
+				"x": 107,
+				"y": 130,
+				"dir": 1
+			},
+			{
+				"number": 277,
+				"index": 1,
+				"df": 0,
+				"rg": 0,
+				"maxhp": 500000,
+				"hp": 500000,
+				"x": 93,
+				"y": 204,
+				"dir": 1
+			},
+			{
+				"number": 277,
+				"index": 2,
+				"df": 0,
+				"rg": 0,
+				"maxhp": 500000,
+				"hp": 500000,
+				"x": 81,
+				"y": 161,
+				"dir": 1
+			},
+			{
+				"number": 277,
+				"index": 3,
+				"df": 0,
+				"rg": 0,
+				"maxhp": 500000,
+				"hp": 500000,
+				"x": 107,
+				"y": 161,
+				"dir": 1
+			},
+			{
+				"number": 277,
+				"index": 4,
+				"df": 0,
+				"rg": 0,
+				"maxhp": 500000,
+				"hp": 500000,
+				"x": 67,
+				"y": 114,
+				"dir": 1
+			},
+			{
+				"number": 277,
+				"index": 5,
+				"df": 0,
+				"rg": 0,
+				"maxhp": 500000,
+				"hp": 500000,
+				"x": 93,
+				"y": 114,
+				"dir": 1
+			},
+			{
+				"number": 277,
+				"index": 6,
+				"df": 0,
+				"rg": 0,
+				"maxhp": 500000,
+				"hp": 500000,
+				"x": 119,
+				"y": 114,
+				"dir": 1
+			},
+			{
+				"number": 288,
+				"index": 1,
+				"df": 0,
+				"rg": 0,
+				"maxhp": 800000,
+				"hp": 800000,
+				"x": 75,
+				"y": 130,
+				"dir": 1
+			},
+			{
+				"number": 288,
+				"index": 2,
+				"df": 0,
+				"rg": 0,
+				"maxhp": 800000,
+				"hp": 800000,
+				"x": 88,
+				"y": 130,
+				"dir": 1
+			},
+			{
+				"number": 288,
+				"index": 3,
+				"df": 0,
+				"rg": 0,
+				"maxhp": 800000,
+				"hp": 800000,
+				"x": 99,
+				"y": 130,
+				"dir": 1
+			},
+			{
+				"number": 288,
+				"index": 4,
+				"df": 0,
+				"rg": 0,
+				"maxhp": 800000,
+				"hp": 800000,
+				"x": 114,
+				"y": 130,
+				"dir": 1
+			},
+			{
+				"number": 288,
+				"index": 5,
+				"df": 0,
+				"rg": 0,
+				"maxhp": 800000,
+				"hp": 800000,
+				"x": 94,
+				"y": 151,
+				"dir": 1
+			},
+			{
+				"number": 288,
+				"index": 6,
+				"df": 0,
+				"rg": 0,
+				"maxhp": 800000,
+				"hp": 800000,
+				"x": 88,
+				"y": 182,
+				"dir": 1
+			},
+			{
+				"number": 288,
+				"index": 7,
+				"df": 0,
+				"rg": 0,
+				"maxhp": 800000,
+				"hp": 800000,
+				"x": 100,
+				"y": 182,
+				"dir": 1
+			},
+			{
+				"number": 288,
+				"index": 8,
+				"df": 0,
+				"rg": 0,
+				"maxhp": 800000,
+				"hp": 800000,
+				"x": 94,
+				"y": 221,
+				"dir": 1
+			},
+			{
+				"number": 288,
+				"index": 9,
+				"df": 0,
+				"rg": 0,
+				"maxhp": 800000,
+				"hp": 800000,
+				"x": 94,
+				"y": 233,
+				"dir": 1
+			},
+			{
+				"number": 215,
+				"index": 1,
+				"df": 0,
+				"rg": 0,
+				"maxhp": 10000,
+				"hp": 10000,
+				"x": 94,
+				"y": 242,
+				"dir": 1
+			},
+			{
+				"number": 222,
+				"index": 1,
+				"df": 0,
+				"rg": 0,
+				"maxhp": 10000,
+				"hp": 10000,
+				"x": 80,
+				"y": 188,
+				"dir": 1
+			},
+			{
+				"number": 222,
+				"index": 2,
+				"df": 0,
+				"rg": 0,
+				"maxhp": 10000,
+				"hp": 10000,
+				"x": 105,
+				"y": 188,
+				"dir": 1
+			},
+			{
+				"number": 221,
+				"index": 1,
+				"df": 0,
+				"rg": 0,
+				"maxhp": 10000,
+				"hp": 10000,
+				"x": 63,
+				"y": 19,
+				"dir": 5
+			},
+			{
+				"number": 221,
+				"index": 2,
+				"df": 0,
+				"rg": 0,
+				"maxhp": 10000,
+				"hp": 10000,
+				"x": 119,
+				"y": 19,
+				"dir": 5
+			}
+		],
+		"npc_upgrade": {
+			"gem_item": 7199,
+			"gate_df": [
+				{
+					"value": 1,
+					"gems": 10,
+					"zen": 1000000
+				},
+				{
+					"value": 2,
+					"gems": 20,
+					"zen": 2000000
+				},
+				{
+					"value": 3,
+					"gems": 30,
+					"zen": 3000000
+				}
+			],
+			"statue_df": [
+				{
+					"value": 1,
+					"gems": 10,
+					"zen": 1000000
+				},
+				{
+					"value": 2,
+					"gems": 20,
+					"zen": 2000000
+				},
+				{
+					"value": 3,
+					"gems": 30,
+					"zen": 3000000
+				}
+			],
+			"statue_rg": [
+				{
+					"value": 1,
+					"gems": 10,
+					"zen": 1000000
+				},
+				{
+					"value": 2,
+					"gems": 20,
+					"zen": 2000000
+				},
+				{
+					"value": 3,
+					"gems": 30,
+					"zen": 3000000
+				}
+			],
+			"gate_hp": [
+				{
+					"value": 600000,
+					"gems": 10,
+					"zen": 1000000
+				},
+				{
+					"value": 700000,
+					"gems": 20,
+					"zen": 2000000
+				},
+				{
+					"value": 800000,
+					"gems": 30,
+					"zen": 3000000
+				}
+			],
+			"statue_hp": [
+				{
+					"value": 500000,
+					"gems": 10,
+					"zen": 1000000
+				},
+				{
+					"value": 600000,
+					"gems": 20,
+					"zen": 2000000
+				},
+				{
+					"value": 700000,
+					"gems": 30,
+					"zen": 3000000
+				}
+			]
+		}
+	},
+	"flight": {
+		"enabled": true,
+		"speed_levels": [
+			900,
+			1300,
+			1800,
+			2500,
+			3400
+		],
+		"max_altitude": 8000,
+		"dragon_wings": {
+			"offset_x": 0,
+			"offset_y": 0,
+			"offset_z": 137,
+			"pitch": 0,
+			"yaw": 0,
+			"roll": 0,
+			"scale": 1.9,
+			"anim_rate": 1
+		}
+	},
+	"spell_shop": {
+		"enabled": true,
+		"map": 0,
+		"mu_x": 133,
+		"mu_y": 135,
+		"dir": 2,
+		"npc_name": "Arquimago Solon",
+		"tome_price": 1,
+		"stock": 99,
+		"tomes": {
+			"DW": "aoa.tome.dw",
+			"DK": "aoa.tome.dk",
+			"FE": "aoa.tome.fe",
+			"MG": "aoa.tome.mg",
+			"DL": "aoa.tome.dl",
+			"SU": "aoa.tome.su",
+			"RF": "aoa.tome.rf"
+		}
+	},
+	"cash_shop": {
+		"starting_cash": 1000,
+		"coin_name": "Cash Points",
+		"expiration_enabled": true,
+		"duration_scale": 1,
+		"product_overrides": {}
+	},
+	"expanded_inventory": {
+		"enabled": true,
+		"max_expansions": 2,
+		"rows_per_expansion": 4,
+		"expand_items": [
+			"mu.7330"
+		],
+		"default_account": "teste"
+	},
+	"warehouse": {
+		"enabled": true,
+		"host": "127.0.0.1",
+		"port": 0,
+		"account": "",
+		"base_slots": 120,
+		"ext_slots": 120
+	},
+	"protocol_c3c4": {
+		"enabled": true,
+		"check_serial": true,
+		"client_enabled": true
+	},
+	"master_tree": {
+		"enabled": true,
+		"class": "DK",
+		"min_level": 0,
+		"starting_points": 30,
+		"points_per_level": 1,
+		"default_account": "teste",
+		"apply_attributes": true,
+		"effect_scale": 1,
+		"base_strength": 100,
+		"base_dexterity": 100,
+		"base_vitality": 100,
+		"base_energy": 100,
+		"base_leadership": 100,
+		"apply_combat_effects": true,
+		"cooldown_reduction": 0
+	},
+	"minimap": {
+		"enabled": true,
+		"auto_open": true,
+		"size": 190,
+		"range": 7000,
+		"show_enemies": true,
+		"show_npcs": true,
+		"show_portals": true,
+		"update_interval": 0.2,
+		"use_texture": true,
+		"show_grid": true,
+		"texture_opacity": 1
+	},
+	"item_enhance": {
+		"vip_tier": "FREE",
+		"rate_multiplier": 1,
+		"overrides": {},
+		"failure_consumes_item_plus": true,
+		"failure_keeps_item_380": true
+	},
+	"wing_hover": {
+		"_comment": "UE-CP-121: fora da area segura, com asas equipadas o personagem flutua (animacoes originais PlayerStopFly=act11 / PlayerFly=act34) e usa velocidade de corrida/asa; em area segura caminha normalmente.",
+		"enabled": true,
+		"safe_zone_grounded": true,
+		"fly_anim": "PlayerHero_Act034",
+		"stop_fly_anim": "PlayerHero_Act011",
+		"safe_zone_speed": 300.0,
+		"run_speed": 400.0,
+		"wing_fly_speed": 440.0,
+		"hover_z_cm": 0.0,
+		"hover_transition_speed": 8.0
+	},
+	"potions": {
+		"_comment": "UE-CP-121: percentuais de recuperacao das pocoes originais (GameServerInfo - Common.dat 'Potion Settings': ObjectManager.cpp CharacterUsePotion).",
+		"cooldown_seconds": 0.4,
+		"apple_hp_pct": 10,
+		"small_hp_pct": 20,
+		"hp_pct": 30,
+		"large_hp_pct": 40,
+		"small_mp_pct": 20,
+		"mp_pct": 30,
+		"large_mp_pct": 40,
+		"small_sd_pct": 25,
+		"sd_pct": 35,
+		"large_sd_pct": 45,
+		"small_compound_hp_pct": 10,
+		"small_compound_sd_pct": 5,
+		"compound_hp_pct": 25,
+		"compound_sd_pct": 10,
+		"large_compound_hp_pct": 45,
+		"large_compound_sd_pct": 20,
+		"elite_hp_pct": 100,
+		"elite_mp_pct": 100,
+		"elite_sd_pct": 65
+	}
+}

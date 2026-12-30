@@ -1,0 +1,70 @@
+# ============================================================
+# Age of Aether — .gitignore da publicação (código/documentação)
+# ============================================================
+
+# Unreal: artefatos gerados / binários / caches
+/Binaries/
+/Intermediate/
+/Saved/
+/DerivedDataCache/
+/Build/
+/Plugins/*/Binaries/
+/Plugins/*/Intermediate/
+/Plugins/*/Content/Generated/
+Plugins/*/Content/Python/__pycache__/
+*.VC.db
+*.VC.opendb
+*.sdf
+*.suo
+*.opensdf
+*.sln
+*.xcodeproj/
+*.xcworkspace/
+
+# IDE / SO / editores
+.vs/
+.vscode/
+.idea/
+*.user
+*.userprefs
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Builds empacotadas e logs
+Saved/Builds/
+*.log
+*.tmp
+*.temp
+*.bak
+*.orig
+*.rej
+
+# Python / ferramentas
+**/__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# Saves e contas (NUNCA versionar)
+Saved/AoaSaves/
+/Config/AoaGameData/crypto/
+/Config/AoaGameData/Scripts/
+
+# Segredos / credenciais / certificados locais
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
+*.cer
+*.crt
+*credential*
+*secret*
+*SecurityToken*
+
+# Mantem as definicoes de dados do jogo versionadas
+!Config/AoaGameData/*.json
+!Config/AoaGameData/README.md

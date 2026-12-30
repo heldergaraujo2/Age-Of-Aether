@@ -1,0 +1,66 @@
+{
+ "_comment": "Efeitos reais das skills originais (UE-CP-077, editavel). type: dot (dano periodico) | slow (lentidao em inimigos) | defense_down | buff_attack | buff_defense | heal_self. Casamento por match_skill_ids (id MU), match_effect_ids (coluna Effect do Skill.txt) ou match_name_contains (substring, case-insensitive).",
+ "rules": [
+  {
+   "id": "poison_dot",
+   "type": "dot",
+   "match_skill_ids": [1, 384],
+   "match_effect_ids": [55],
+   "match_name_contains": ["poison"],
+   "damage_percent": 30,
+   "flat_damage": 2,
+   "duration": 5.0,
+   "interval": 1.0,
+   "label": "Envenenado"
+  },
+  {
+   "id": "ice_slow",
+   "type": "slow",
+   "match_skill_ids": [7, 39, 51, 232, 389, 391, 393, 424],
+   "match_effect_ids": [56, 57, 86],
+   "match_name_contains": ["ice ", "ice storm", "frozen", "freeze"],
+   "amount": 30,
+   "duration": 4.0,
+   "label": "Lentidao"
+  },
+  {
+   "id": "heal_self",
+   "type": "heal_self",
+   "match_skill_ids": [26, 413],
+   "match_name_contains": ["heal"],
+   "percent_of_max": 25,
+   "flat_heal": 30,
+   "no_damage": true,
+   "duration": 0.0,
+   "label": "Cura"
+  },
+  {
+   "id": "defense_up",
+   "type": "buff_defense",
+   "match_skill_ids": [18, 27],
+   "match_name_contains": ["greater defense"],
+   "percent_of_defense": 25,
+   "no_damage": true,
+   "duration": 10.0,
+   "label": "Defesa aumentada"
+  },
+  {
+   "id": "attack_up",
+   "type": "buff_attack",
+   "match_skill_ids": [28],
+   "match_name_contains": ["greater damage", "attack increase"],
+   "percent_of_attack": 25,
+   "no_damage": true,
+   "duration": 10.0,
+   "label": "Ataque aumentado"
+  },
+  {
+   "id": "armor_break",
+   "type": "defense_down",
+   "match_name_contains": ["defense reduction", "armor reduction", "weaken"],
+   "amount": 20,
+   "duration": 6.0,
+   "label": "Defesa reduzida"
+  }
+ ]
+}

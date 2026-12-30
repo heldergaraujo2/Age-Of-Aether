@@ -1,0 +1,131 @@
+{
+ "source": "MuServerX603_OGOCX/Data/ShopManager.txt",
+ "count": 25,
+ "npcs": [
+  {
+   "shopId": 0,
+   "monsterClass": 251,
+   "comment": "Hanzo the Blacksmith"
+  },
+  {
+   "shopId": 1,
+   "monsterClass": 255,
+   "comment": "Liaman the Barmaid"
+  },
+  {
+   "shopId": 2,
+   "monsterClass": 254,
+   "comment": "Pasi the Wizard"
+  },
+  {
+   "shopId": 3,
+   "monsterClass": 250,
+   "comment": "Harold the Wandering Merchant"
+  },
+  {
+   "shopId": 4,
+   "monsterClass": 248,
+   "comment": "Martin the Wandering Merchant"
+  },
+  {
+   "shopId": 5,
+   "monsterClass": 253,
+   "comment": "Amy the Potion Girl"
+  },
+  {
+   "shopId": 6,
+   "monsterClass": 244,
+   "comment": "Lumen the Barmaid"
+  },
+  {
+   "shopId": 7,
+   "monsterClass": 245,
+   "comment": "Isabel the Wizard"
+  },
+  {
+   "shopId": 8,
+   "monsterClass": 246,
+   "comment": "Zienna the Weapon Merchant"
+  },
+  {
+   "shopId": 9,
+   "monsterClass": 243,
+   "comment": "Eo the Craftsman"
+  },
+  {
+   "shopId": 10,
+   "monsterClass": 242,
+   "comment": "Elf Lala"
+  },
+  {
+   "shopId": 11,
+   "monsterClass": 230,
+   "comment": "Alex the Wandering Merchant"
+  },
+  {
+   "shopId": 12,
+   "monsterClass": 231,
+   "comment": "Thompson Kenel"
+  },
+  {
+   "shopId": 13,
+   "monsterClass": 376,
+   "comment": "Drink Seller Hillary"
+  },
+  {
+   "shopId": 14,
+   "monsterClass": 377,
+   "comment": "Drink Seller Lindsay"
+  },
+  {
+   "shopId": 15,
+   "monsterClass": 379,
+   "comment": "Fireworks Girl"
+  },
+  {
+   "shopId": 16,
+   "monsterClass": 415,
+   "comment": "Sivia"
+  },
+  {
+   "shopId": 17,
+   "monsterClass": 416,
+   "comment": "Leah"
+  },
+  {
+   "shopId": 18,
+   "monsterClass": 417,
+   "comment": "Marseille"
+  },
+  {
+   "shopId": 19,
+   "monsterClass": 492,
+   "comment": "Moss Merchant"
+  },
+  {
+   "shopId": 20,
+   "monsterClass": 545,
+   "comment": "Christine"
+  },
+  {
+   "shopId": 21,
+   "monsterClass": 239,
+   "comment": "Stadium Guard"
+  },
+  {
+   "shopId": 22,
+   "monsterClass": 259,
+   "comment": "Priestess Reira"
+  },
+  {
+   "shopId": 23,
+   "monsterClass": 577,
+   "comment": "Leina"
+  },
+  {
+   "shopId": 24,
+   "monsterClass": 578,
+   "comment": "Bolo"
+  }
+ ]
+}
