@@ -1,0 +1,18 @@
+[
+  {
+    "index": 499,
+    "name": "Espada da Aurora",
+    "width": 1,
+    "height": 3,
+    "level": 20,
+    "reqLevel": 15,
+    "reqStrength": 40,
+    "attack": 24,
+    "damageMin": 20,
+    "damageMax": 28,
+    "durability": 40,
+    "slot": 0,
+    "haveSerial": 1,
+    "dropItem": 1
+  }
+]

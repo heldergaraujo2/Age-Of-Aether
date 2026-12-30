@@ -169,7 +169,7 @@ void AAoaLootManager::RecordOp(const FGuid& OpId, const FString& Signature, cons
 	}
 }
 
-FAoaLootResult AAoaLootManager::SpawnLootEntity(FName DefinitionId, int32 Quantity, const FGuid& OwnerId, const FVector& Location, double ExpireAtSeconds, bool bDiscarded, double NowSeconds)
+FAoaLootResult AAoaLootManager::SpawnLootEntity(FName DefinitionId, int32 Quantity, const FGuid& OwnerId, const FVector& Location, double ExpireAtSeconds, bool bDiscarded, double NowSeconds, const FAoaItemEnhancement* Options)
 {
 	FAoaLootResult Out;
 	UWorld* World = GetWorld();
@@ -177,9 +177,19 @@ FAoaLootResult AAoaLootManager::SpawnLootEntity(FName DefinitionId, int32 Quanti
 	if (!FAoaItemRegistry::Find(DefinitionId)) { return FAoaLootResult::MakeError(EAoaLootOp::InvalidRequest, TEXT("definicao invalida para loot")); }
 	if (Quantity < 1) { return FAoaLootResult::MakeError(EAoaLootOp::InvalidQuantity, TEXT("quantidade < 1")); }
 
-	const FTransform Xf(FRotator::ZeroRotator, Location);
+	FVector Ground = Location;
+	FHitResult Surface;
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(AoaItemFloor), false, this);
+	if (World->LineTraceSingleByObjectType(Surface, Location + FVector(0.f, 0.f, 30.f),
+		Location - FVector(0.f, 0.f, 350.f), FCollisionObjectQueryParams(ECC_WorldStatic), Params) &&
+		Surface.ImpactNormal.Z >= 0.55f)
+	{
+		Ground.Z = Surface.ImpactPoint.Z;
+	}
+	const FTransform Xf(FRotator::ZeroRotator, Ground);
 	AAoaLootEntity* Entity = World->SpawnActor<AAoaLootEntity>(AAoaLootEntity::StaticClass(), Xf);
 	if (!Entity) { return FAoaLootResult::MakeError(EAoaLootOp::InvalidRequest, TEXT("falha ao spawnar entidade de loot")); }
+	if (Options) { Entity->Enhancement = *Options; }
 	Entity->InitLoot(FGuid::NewGuid(), DefinitionId, Quantity, OwnerId, ExpireAtSeconds, bDiscarded, NowSeconds);
 	ActiveLoot.Add(Entity);
 	Out = FAoaLootResult::MakeOk();
@@ -289,7 +299,9 @@ FAoaLootResult AAoaLootManager::TryCollect(AAoaLootEntity* Entity, UAoaInventory
 		return FAoaLootResult::MakeError(EAoaLootOp::OutOfRange, FString::Printf(TEXT("distancia %.1f cm > alcance %.1f cm"), Dist, CollectRangeCm));
 	}
 	FString Why;
-	if (!Inventory->CanAddQuantity(Entity->DefinitionId, Entity->Quantity, Why))
+	const bool bIndividual = Entity->Enhancement.HasInstanceOptions();
+	if (!(bIndividual ? Inventory->CanAddInstance(Entity->DefinitionId, Why) :
+		Inventory->CanAddQuantity(Entity->DefinitionId, Entity->Quantity, Why)))
 	{
 		return FAoaLootResult::MakeError(EAoaLootOp::InventoryFull, FString::Printf(TEXT("inventario sem espaco: %s"), *Why));
 	}
@@ -297,7 +309,14 @@ FAoaLootResult AAoaLootManager::TryCollect(AAoaLootEntity* Entity, UAoaInventory
 	// commit: transfere ao inventario e SOMENTE depois marca/remove a entidade
 	const FAoaInventoryStateBackup Backup = Inventory->BackupState();
 	TArray<FGuid> AddedIds;
-	const FAoaInvResult AddRes = Inventory->TryAddQuantity(Entity->DefinitionId, Entity->Quantity, AddedIds);
+	FAoaInvResult AddRes;
+	if (bIndividual)
+	{
+		const FGuid Id = FGuid::NewGuid();
+		AddRes = Inventory->TryAddWithIdEx(Entity->DefinitionId, Entity->Quantity, Id, -1, -1, Entity->Enhancement);
+		if (AddRes.bSuccess) { AddedIds.Add(Id); }
+	}
+	else { AddRes = Inventory->TryAddQuantity(Entity->DefinitionId, Entity->Quantity, AddedIds); }
 	if (!AddRes.bSuccess)
 	{
 		Inventory->RestoreState(Backup);
@@ -359,6 +378,7 @@ FAoaLootResult AAoaLootManager::TryDiscard(UAoaInventoryComponent* Inventory, co
 		return FAoaLootResult::MakeError(EAoaLootOp::NotDiscardable, FString::Printf(TEXT("%s nao pode ser descartado"), *Def->DisplayName.ToString()));
 	}
 	const FName DefId = Found->DefinitionId;
+	const FAoaItemEnhancement Options = Found->Enhancement;
 	const int32 Qty = Quantity;
 
 	// commit: retira do inventario atomicamente e cria UMA entidade; falha no spawn restaura o inventario
@@ -369,7 +389,7 @@ FAoaLootResult AAoaLootManager::TryDiscard(UAoaInventoryComponent* Inventory, co
 		Inventory->RestoreState(Backup);
 		return FAoaLootResult::MakeError(EAoaLootOp::InvalidQuantity, RemRes.Detail);
 	}
-	const FAoaLootResult SpawnRes = SpawnLootEntity(DefId, Qty, OwnerId, DropLocation, NowSeconds + LootLifetimeSeconds, true, NowSeconds);
+	const FAoaLootResult SpawnRes = SpawnLootEntity(DefId, Qty, OwnerId, DropLocation, NowSeconds + LootLifetimeSeconds, true, NowSeconds, &Options);
 	if (!SpawnRes.bSuccess)
 	{
 		Inventory->RestoreState(Backup);
@@ -447,7 +467,7 @@ AAoaLootEntity* AAoaLootManager::FindForCollection(const FVector& From, const FG
 		const double DistSq = FVector::DistSquared(From, E->GetActorLocation());
 		if (DistSq > BestSq) { continue; }
 		FString Why;
-		if (Inventory.CanAddQuantity(E->DefinitionId, E->Quantity, Why))
+		if (E->Enhancement.HasInstanceOptions() ? Inventory.CanAddInstance(E->DefinitionId, Why) : Inventory.CanAddQuantity(E->DefinitionId, E->Quantity, Why))
 		{
 			Best = E;
 			BestSq = DistSq;

@@ -1427,6 +1427,57 @@ void AAoaCharacter::RefreshMasterAttributes()
 	}
 }
 
+int32 AAoaCharacter::GetLevelPointBudget() const
+{
+	const FString Code = GetCharacterClassCode();
+	int32 PerLevel = (Code == TEXT("MG") || Code == TEXT("DL") || Code == TEXT("RF")) ? 7 : 5;
+	if (GetWorld())
+	{
+		if (const auto* Config = GetWorld()->GetSubsystem<UAoaGameDataSubsystem>())
+		{
+			const FString Value = Config->GetServerConfigValue(TEXT("game_server.common"), TEXT("GameServerInfo"),
+				Code + TEXT("LevelUpPoint"), FString::FromInt(PerLevel));
+			if (Value.IsNumeric()) { PerLevel = FMath::Clamp(FCString::Atoi(*Value), 0, 100); }
+		}
+	}
+	return (FMath::Clamp(CharacterLevel, 1, 1000) - 1) * PerLevel;
+}
+
+int32 AAoaCharacter::GetAvailableLevelPoints() const
+{
+	if (!Attributes) { return 0; }
+	const auto& P = Attributes->GetAssignedPoints();
+	return FMath::Max(0, GetLevelPointBudget() - P.Strength - P.Dexterity - P.Vitality - P.Energy - P.Leadership);
+}
+
+bool AAoaCharacter::RestoreAssignedPoints(const FAoaPrimaryAttrs& P)
+{
+	if (!Attributes || P.Strength < 0 || P.Dexterity < 0 || P.Vitality < 0 || P.Energy < 0 || P.Leadership < 0 ||
+		(P.Leadership > 0 && GetCharacterClassCode() != TEXT("DL")) ||
+		static_cast<int64>(P.Strength) + P.Dexterity + P.Vitality + P.Energy + P.Leadership > GetLevelPointBudget())
+	{
+		return false;
+	}
+	Attributes->SetAssignedPoints(P);
+	return true;
+}
+
+bool AAoaCharacter::SpendLevelPoint(int32 Stat)
+{
+	if (!Attributes || GetAvailableLevelPoints() <= 0) { return false; }
+	auto P = Attributes->GetAssignedPoints();
+	switch (Stat)
+	{
+		case 0: ++P.Strength; break;
+		case 1: ++P.Dexterity; break;
+		case 2: ++P.Vitality; break;
+		case 3: ++P.Energy; break;
+		case 4: ++P.Leadership; break;
+		default: return false;
+	}
+	return RestoreAssignedPoints(P);
+}
+
 FAoaPrimaryAttrs AAoaCharacter::GetEffectivePrimaryStats() const
 {
 	return Attributes ? Attributes->GetEffectivePrimary() : FAoaPrimaryAttrs();
@@ -5487,6 +5538,10 @@ FString AAoaCharacter::DevU13Command(const FString& Command)
 void AAoaCharacter::RestoreCharacterLevel(int32 NewLevel)
 {
 	CharacterLevel = FMath::Clamp(NewLevel, 1, 1000);
+	if (Attributes && !RestoreAssignedPoints(Attributes->GetAssignedPoints()))
+	{
+		Attributes->SetAssignedPoints(FAoaPrimaryAttrs());
+	}
 	if (Equipment) { Equipment->SetOwnerLevel(CharacterLevel); }
 }
 
@@ -5941,7 +5996,9 @@ int32 AAoaCharacter::ClassIndexFromCode(const FString& Code)
 
 void AAoaCharacter::SetCharacterClassIndex(int32 Index)
 {
-	CharacterClassIndex = FMath::Clamp(Index, 0, 6);
+	const int32 NextClass = FMath::Clamp(Index, 0, 6);
+	if (NextClass != CharacterClassIndex && Attributes) { Attributes->SetAssignedPoints(FAoaPrimaryAttrs()); }
+	CharacterClassIndex = NextClass;
 }
 
 FString AAoaCharacter::GetCharacterClassCode() const
@@ -5953,7 +6010,7 @@ bool AAoaCharacter::SetCharacterClassCode(const FString& Code)
 {
 	const int32 Idx = ClassIndexFromCode(Code);
 	if (Idx < 0) { return false; }
-	CharacterClassIndex = Idx;
+	SetCharacterClassIndex(Idx);
 	return true;
 }
 

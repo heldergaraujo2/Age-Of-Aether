@@ -448,6 +448,7 @@ namespace AoaSelectCharRules
 			Player->RestoreCharacterLevel(Prog->GetLevel());
 		}
 		Player->SetCharacterClassIndex(Info.Class);
+		Player->RestoreAssignedPoints(FAoaPrimaryAttrs());
 		Player->RefreshMasterAttributes();
 		if (UAoaWalletComponent* Wallet = Player->GetWallet())
 		{

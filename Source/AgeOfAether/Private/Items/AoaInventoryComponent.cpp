@@ -36,6 +36,18 @@ namespace
 		if (!ItemsV.IsValid() || ItemsV->Type != EJson::Array) { return; }
 
 		// pilha maxima por id (item_rules.json -> files.item_stack.rows[Index, MaxStack])
+		// Manifesto produzido depois da importacao local. Ausencia da malha preserva o icone.
+		TSharedPtr<FJsonObject> Visuals;
+		FString VisualText;
+		if (FFileHelper::LoadFileToString(VisualText, *FPaths::Combine(Dir, TEXT("item_visuals.json"))))
+		{
+			const auto VisualReader = TJsonReaderFactory<TCHAR>::Create(VisualText);
+			if (!FJsonSerializer::Deserialize(VisualReader, Visuals))
+			{
+				UE_LOG(LogTemp, Warning, TEXT("AoaItems: item_visuals.json invalido"));
+				Visuals.Reset();
+			}
+		}
 		TMap<int32, int32> StackMap;
 		FString RulesText;
 		if (FFileHelper::LoadFileToString(RulesText, *FPaths::Combine(Dir, TEXT("item_rules.json"))))
@@ -159,6 +171,21 @@ namespace
 				break;
 			}
 			O.IconTexture = Icon;
+			auto ReadAsset = [](const TSharedPtr<FJsonObject>& Obj, const FString& Field, FString& Dest)
+			{
+				FString Path;
+				if (Obj.IsValid() && Obj->TryGetStringField(Field, Path) && Path.StartsWith(TEXT("/Game/")) &&
+					!Path.Contains(TEXT("..")) && Path.Contains(TEXT("."))) { Dest = Path; }
+			};
+			ReadAsset(Visuals, FString::FromInt(Id), O.WorldMeshAsset);
+			ReadAsset(R, TEXT("mesh"), O.WorldMeshAsset);
+			ReadAsset(R, TEXT("icon"), O.IconTexture);
+			ReadAsset(R, TEXT("appearanceMesh"), O.AppearanceAsset);
+			if (!O.IsEquippable()) { O.MaxStack = FMath::Clamp(AoaRegInt(R, TEXT("maxStack"), O.MaxStack), 1, 255); }
+			O.AttrMods.Attack = FMath::Clamp(AoaRegInt(R, TEXT("attack"), O.AttrMods.Attack), 0, 1000000);
+			O.AttrMods.Defense = FMath::Clamp(AoaRegInt(R, TEXT("defenseBonus"), O.AttrMods.Defense), 0, 1000000);
+			O.AttrMods.MaxHP = FMath::Clamp(AoaRegInt(R, TEXT("hpBonus"), O.AttrMods.MaxHP), 0, 1000000);
+			O.AttrMods.MaxMana = FMath::Clamp(AoaRegInt(R, TEXT("manaBonus"), O.AttrMods.MaxMana), 0, 1000000);
 			D.Add(O);
 			++AoaOriginalLoadedCount;
 		}
@@ -934,6 +961,10 @@ FAoaInvResult UAoaInventoryComponent::TryMerge(const FGuid& SourceId, const FGui
 	if (!Def) { return Dummy; }
 	if (!Def->IsStackable()) { return FAoaInvResult::MakeError(EAoaInvOp::StackIncompatible, TEXT("nao empilhavel")); }
 
+	if (Src->Enhancement.HasInstanceOptions() || Dst->Enhancement.HasInstanceOptions())
+	{
+		return FAoaInvResult::MakeError(EAoaInvOp::StackIncompatible, TEXT("nao misture pilhas com opcoes individuais"));
+	}
 	const int32 Sum = Src->Quantity + Dst->Quantity;
 	if (Sum > Def->MaxStack)
 	{
@@ -1076,7 +1107,7 @@ bool UAoaInventoryComponent::BuildAddPlan(const FAoaItemDefinition& Def, int32 Q
 		{
 			if (Remaining <= 0) { break; }
 			const FAoaItemInstance& Inst = Instances[Id];
-			if (Inst.DefinitionId != Def.DefinitionId) { continue; }
+			if (Inst.DefinitionId != Def.DefinitionId || Inst.Enhancement.HasInstanceOptions()) { continue; }
 			const int32 Space = Def.MaxStack - SimQty[Id];
 			if (Space <= 0) { continue; }
 			const int32 Move = FMath::Min(Space, Remaining);

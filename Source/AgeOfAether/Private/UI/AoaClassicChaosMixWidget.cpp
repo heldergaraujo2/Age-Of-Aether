@@ -173,9 +173,25 @@ void UAoaClassicChaosMixWidget::RebuildDynamic()
 	{
 		AoaClientUi::AddText(WidgetTree, DynamicCanvas, Sel.Name, FVector2D(PX + 12.f, PY + 8.f), FVector2D(PW - 24.f, 22.f), KCmGold, 12, true);
 		AoaClientUi::AddText(WidgetTree, DynamicCanvas, FString::Printf(TEXT("Taxa de sucesso: %.1f%%   |   Zen: %d"), MixSys->GetRecipeRate(Sel.Id), Sel.Zen), FVector2D(PX + 12.f, PY + 30.f), FVector2D(PW - 24.f, 18.f), KCmText, 9);
-		FString RewLabel = TEXT("");
-		if (Sel.Rewards.Num() > 0) { RewLabel = FString::Printf(TEXT("%s (mu.%d)"), *Sel.Rewards[0].Label, Sel.Rewards[0].ItemId); }
-		AoaClientUi::AddText(WidgetTree, DynamicCanvas, FString::Printf(TEXT("Resultado: %s"), *RewLabel), FVector2D(PX + 12.f, PY + 50.f), FVector2D(PW - 24.f, 18.f), KCmGold, 9, true);
+		int64 WeightSum = 0;
+		for (const auto& Reward : Sel.Rewards) { WeightSum += FMath::Max(0, Reward.Weight); }
+		TArray<FString> Results;
+		for (const auto& Reward : Sel.Rewards)
+		{
+			const FString Title = Reward.Label.IsEmpty() ? FString::Printf(TEXT("mu.%d"), Reward.ItemId) : Reward.Label;
+			const FString Plus = Reward.Level > 0 ? FString::Printf(TEXT(" +%d"), Reward.Level) : FString();
+			const double Percent = WeightSum > 0 ? 100.0 * Reward.Weight / WeightSum : 0.0;
+			Results.Add(FString::Printf(TEXT("%s%s x%d (%.2f%%)"), *Title, *Plus, Reward.Quantity, Percent));
+		}
+		const FString RewardLine = Results.Num() == 1 ? Results[0] :
+			FString::Printf(TEXT("%d resultados possiveis - passe o mouse"), Results.Num());
+		if (UTextBlock* RewardText = AoaClientUi::AddText(WidgetTree, DynamicCanvas, RewardLine,
+			FVector2D(PX + 12.f, PY + 50.f), FVector2D(PW - 24.f, 18.f), KCmGold, 9, true))
+		{
+			RewardText->SetVisibility(ESlateVisibility::Visible);
+			RewardText->SetToolTipText(FText::FromString(TEXT("Se a mistura der certo, recebe um destes resultados\\n") +
+				FString::Join(Results, TEXT("\\n"))));
+		}
 		AoaClientUi::AddText(WidgetTree, DynamicCanvas, TEXT("Ingredientes necessarios:"), FVector2D(PX + 12.f, PY + 76.f), FVector2D(PW - 24.f, 18.f), KCmGold, 9, true);
 		for (int32 k = 0; k < Sel.Ingredients.Num() && k < 6; ++k)
 		{

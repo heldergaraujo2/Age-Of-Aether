@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
 #include "Items/AoaItemTypes.h"
+#include "UI/AoaClassicItemLayer.h"
 #include "AoaClassicInventoryWidget.generated.h"
 
 class AAoaCharacter;
@@ -34,6 +35,7 @@ public:
 
 	virtual void NativeOnInitialized() override;
 	virtual void NativeDestruct() override;
+	virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override;
 	virtual FReply NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent) override;
 
 	void SetContext(AAoaCharacter* InOwner, UAoaInventoryComponent* InInventory, UAoaEquipmentComponent* InEquipment, UAoaWalletComponent* InWallet);
@@ -61,7 +63,7 @@ protected:
 		EAoaEquipmentSlot EquipSlot = EAoaEquipmentSlot::None;
 		FVector2D Pos = FVector2D::ZeroVector;
 		FVector2D Size = FVector2D::ZeroVector;
-		UImage* Icon = nullptr;
+		TWeakObjectPtr<UButton> HitButton;
 	};
 
 	UPROPERTY() TObjectPtr<AAoaCharacter> OwnerCharacter = nullptr;
@@ -70,6 +72,8 @@ protected:
 	UPROPERTY() TObjectPtr<UAoaWalletComponent> Wallet = nullptr;
 	UPROPERTY() TObjectPtr<UCanvasPanel> RootCanvas = nullptr;
 	UPROPERTY() TObjectPtr<UCanvasPanel> DynamicCanvas = nullptr;
+	FAoaClassicItemLayer ItemLayer;
+	UPROPERTY(Transient) TArray<TObjectPtr<UMaterialInstanceDynamic>> PreviewMaterials;
 	UPROPERTY() TArray<TObjectPtr<UTexture2D>> LoadedTextures;
 	UPROPERTY() TObjectPtr<UImage> EquipmentLayer = nullptr;
 	UPROPERTY() TArray<TObjectPtr<UImage>> GridBoxImages;

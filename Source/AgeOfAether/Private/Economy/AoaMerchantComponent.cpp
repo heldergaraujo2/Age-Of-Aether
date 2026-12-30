@@ -46,14 +46,19 @@ int32 UAoaMerchantComponent::GetSellPrice(FName DefinitionId) const
 
 void UAoaMerchantComponent::ConfigureEntry(FName DefinitionId, int32 Price, int32 StockCount, int32 SellPrice)
 {
+	ConfigureStockItem(DefinitionId, Price, StockCount, SellPrice, FAoaItemEnhancement());
+}
+
+void UAoaMerchantComponent::ConfigureStockItem(FName DefinitionId, int32 Price, int32 StockCount, int32 SellPrice, const FAoaItemEnhancement& Options)
+{
 	if (FAoaMerchantStockEntry* E = FindEntryMutable(DefinitionId))
 	{
-		E->Price = Price; E->Stock = StockCount; E->SellPrice = SellPrice;
+		E->Price = Price; E->Stock = StockCount; E->SellPrice = SellPrice; E->Enhancement = Options;
 	}
 	else
 	{
 		FAoaMerchantStockEntry NewEntry;
-		NewEntry.DefinitionId = DefinitionId; NewEntry.Price = Price; NewEntry.Stock = StockCount; NewEntry.SellPrice = SellPrice;
+		NewEntry.DefinitionId = DefinitionId; NewEntry.Price = Price; NewEntry.Stock = StockCount; NewEntry.SellPrice = SellPrice; NewEntry.Enhancement = Options;
 		Stock.Add(NewEntry);
 	}
 }
@@ -127,6 +132,7 @@ FAoaTradeResult UAoaMerchantComponent::TryBuy(UAoaWalletComponent* Wallet, UAoaI
 		return FAoaTradeResult::MakeError(EAoaTradeOp::InsufficientStock, FString::Printf(TEXT("estoque %d < quantidade %d"), Entry->Stock, Quantity));
 	}
 	// custo total em int64 com checagem explicita de overflow
+	const FAoaItemEnhancement Options = Entry->Enhancement;
 	const int64 UnitPrice = Entry->Price;
 	if (UnitPrice > 0 && Quantity > 0 && UnitPrice > TNumericLimits<int64>::Max() / Quantity)
 	{
@@ -164,7 +170,14 @@ FAoaTradeResult UAoaMerchantComponent::TryBuy(UAoaWalletComponent* Wallet, UAoaI
 	}
 	if (bOk)
 	{
-		const FAoaInvResult AddRes = Inventory->TryAddQuantity(DefinitionId, Quantity, AddedIds);
+		FAoaInvResult AddRes;
+		if (Options.HasInstanceOptions())
+		{
+			const FGuid Id = FGuid::NewGuid();
+			AddRes = Inventory->TryAddWithIdEx(DefinitionId, Quantity, Id, -1, -1, Options);
+			if (AddRes.bSuccess) { AddedIds.Add(Id); }
+		}
+		else { AddRes = Inventory->TryAddQuantity(DefinitionId, Quantity, AddedIds); }
 		if (!AddRes.bSuccess) { bOk = false; FailOp = EAoaTradeOp::InventoryFull; FailDetail = AddRes.Detail; }
 	}
 	if (!bOk)

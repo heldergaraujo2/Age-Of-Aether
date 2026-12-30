@@ -340,6 +340,10 @@ public:
 	/** Atributos primarios efetivos (base + bonus da Arvore Master): usados em requisitos de item/habilidade. */
 	UFUNCTION(BlueprintCallable, Category = "Attributes")
 	FAoaPrimaryAttrs GetEffectivePrimaryStats() const;
+	int32 GetLevelPointBudget() const;
+	int32 GetAvailableLevelPoints() const;
+	bool SpendLevelPoint(int32 Stat);
+	bool RestoreAssignedPoints(const FAoaPrimaryAttrs& Points);
 
 	UFUNCTION(BlueprintCallable, Category = "Attributes")
 	FString GetPrimaryStatsText() const;

@@ -1,5 +1,6 @@
 #include "Persistence/AoaSaveSubsystem.h"
 #include "Character/AoaCharacter.h"
+#include "Combat/AoaAttributeComponent.h"
 #include "Progression/AoaProgressionComponent.h"
 #include "Items/AoaInventoryComponent.h"
 #include "Items/AoaEquipmentComponent.h"
@@ -140,6 +141,7 @@ namespace
 	struct FLoadEquip { EAoaEquipmentSlot Slot = EAoaEquipmentSlot::None; FGuid Guid; FName Def; int32 Qty = 1; FAoaItemEnhancement Enh; };
 	struct FLoadData
 	{
+		FAoaPrimaryAttrs Points;
 		int32 Level = 1; int32 XPInLevel = 0; int64 TotalXP = 0; int64 Gold = 0;
 		FVector Location = FVector::ZeroVector; bool bHasLocation = false;
 		TArray<FLoadItem> Items; TArray<FLoadEquip> Equips;
@@ -156,6 +158,22 @@ namespace
 			if (!GetIntField(*ProgObj, TEXT("level"), Level) || !GetIntField(*ProgObj, TEXT("xpInLevel"), XPIn) || !GetIntField(*ProgObj, TEXT("totalXP"), TotalXP)) { Why = TEXT("progression invalida"); return false; }
 			if (Level < 1 || Level > 1000 || XPIn < 0 || XPIn > MAX_int32 || TotalXP < 0 || TotalXP > MaxSafeXP) { Why = TEXT("valores de progressao fora da faixa"); return false; }
 			Out.Level = static_cast<int32>(Level); Out.XPInLevel = static_cast<int32>(XPIn); Out.TotalXP = TotalXP;
+			const TArray<TSharedPtr<FJsonValue>>* Assigned = nullptr;
+			if ((*ProgObj)->HasField(TEXT("assignedPoints")))
+			{
+				if (!(*ProgObj)->TryGetArrayField(TEXT("assignedPoints"), Assigned) || !Assigned || Assigned->Num() != 5)
+				{ Why = TEXT("assignedPoints invalido"); return false; }
+				int32* Values[] = { &Out.Points.Strength, &Out.Points.Dexterity, &Out.Points.Vitality, &Out.Points.Energy, &Out.Points.Leadership };
+				for (int32 Index = 0; Index < 5; ++Index)
+				{
+					double Number = 0;
+					const auto& Value = (*Assigned)[Index];
+					if (!Value.IsValid() || !Value->TryGetNumber(Number) || !FMath::IsFinite(Number) ||
+						Number < 0 || Number > 100000 || Number != FMath::RoundToDouble(Number))
+					{ Why = TEXT("pontos invalidos"); return false; }
+					*Values[Index] = static_cast<int32>(Number);
+				}
+			}
 		}
 		else { Why = TEXT("progression ausente"); return false; }
 		if (Root->TryGetObjectField(TEXT("wallet"), WalletObj) && WalletObj && WalletObj->IsValid())
@@ -522,6 +540,16 @@ FAoaSaveResult UAoaSaveSubsystem::SaveCharacter(AAoaCharacter* Player, const FSt
 	ProgObj->SetNumberField(TEXT("level"), Prog ? Prog->GetLevel() : Player->GetCharacterLevel());
 	ProgObj->SetNumberField(TEXT("xpInLevel"), Prog ? Prog->GetCurrentXP() : 0);
 	ProgObj->SetNumberField(TEXT("totalXP"), Prog ? Prog->GetTotalXP() : 0);
+	if (const auto* Attr = Player->GetAttributes())
+	{
+		const auto& Points = Attr->GetAssignedPoints();
+		TArray<TSharedPtr<FJsonValue>> Spent;
+		for (int32 N : {Points.Strength, Points.Dexterity, Points.Vitality, Points.Energy, Points.Leadership})
+		{
+			Spent.Add(MakeShared<FJsonValueNumber>(N));
+		}
+		ProgObj->SetArrayField(TEXT("assignedPoints"), Spent);
+	}
 	Root->SetObjectField(TEXT("progression"), ProgObj);
 
 	TSharedPtr<FJsonObject> WalletObj = MakeShared<FJsonObject>();
@@ -759,6 +787,7 @@ FAoaSaveResult UAoaSaveSubsystem::LoadCharacter(AAoaCharacter* Player, const FSt
 	const int32 OldLevel = Prog->GetLevel(), OldXPIn = Prog->GetCurrentXP();
 	const int64 OldTotalXP = Prog->GetTotalXP();
 	const int32 OldCharLevel = Player->GetCharacterLevel();
+	const FAoaPrimaryAttrs OldPoints = Player->GetAttributes() ? Player->GetAttributes()->GetAssignedPoints() : FAoaPrimaryAttrs();
 	const FVector OldLoc = Player->GetActorLocation();
 	UAoaSocialComponent* Soc = Player->GetSocial();
 	UAoaEventSubsystem* Ev = GetWorld() ? GetWorld()->GetSubsystem<UAoaEventSubsystem>() : nullptr;
@@ -774,10 +803,12 @@ FAoaSaveResult UAoaSaveSubsystem::LoadCharacter(AAoaCharacter* Player, const FSt
 	Wallet->RestoreState(NewWallet);
 	Prog->RestoreProgress(Data.Level, Data.XPInLevel, Data.TotalXP);
 	Player->RestoreCharacterLevel(Prog->GetLevel());
+	if (!Player->RestoreAssignedPoints(Data.Points)) { bOk = false; ApplyWhy = TEXT("Pontos acima do limite do nivel ou da classe"); }
 	Equip->SetOwnerLevel(Prog->GetLevel());
 	// Equipamentos primeiro (usa inventario vazio como area temporaria; devolve espaco ao equipar).
 	for (const FLoadEquip& Eq : Data.Equips)
 	{
+		if (!bOk) { break; }
 		TArray<FGuid> Unused;
 		const FAoaInvResult AddR = Inv->TryAddWithIdEx(Eq.Def, 1, Eq.Guid, -1, -1, Eq.Enh);
 		if (!AddR.bSuccess) { bOk = false; ApplyWhy = FString::Printf(TEXT("Falha ao restaurar equipamento %s: %s"), *Eq.Def.ToString(), *AddR.Detail); break; }
@@ -815,6 +846,7 @@ FAoaSaveResult UAoaSaveSubsystem::LoadCharacter(AAoaCharacter* Player, const FSt
 		Equip->RestoreEquippedEntries(EquipBack, EquipRevBack);
 		Prog->RestoreProgress(OldLevel, OldXPIn, OldTotalXP);
 		Player->RestoreCharacterLevel(OldCharLevel);
+		Player->RestoreAssignedPoints(OldPoints);
 		Equip->SetOwnerLevel(OldLevel);
 		Player->SetActorLocation(OldLoc, false, nullptr, ETeleportType::TeleportPhysics);
 		if (Soc) { FString Dummy; Soc->RestoreState(SocBack, Dummy); }

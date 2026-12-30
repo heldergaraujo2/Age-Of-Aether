@@ -234,14 +234,21 @@ bool AAoaMerchantActor::ConfigureFromOriginalShop(int32 ShopId)
 		const FAoaItemDefinition* Def = FAoaItemRegistry::Find(DefId);
 		if (!Def) { continue; }
 		// preco derivado do nivel/atributos do item original (economia local configuravel)
-		const int32 Price = FMath::Max(10, 20 + It.Level * 15 + Def->AttrMods.Attack * 4 + Def->AttrMods.Defense * 4 + Def->AttrMods.MaxHP / 2);
-		const int32 SellPrice = FMath::Max(1, Price / 2);
-		Merchant->ConfigureEntry(DefId, Price, It.Level >= 6 ? 1 : 99, SellPrice);
+		const int32 Price = It.Price > 0 ? It.Price : FMath::Max(10, 20 + It.Level * 15 + Def->AttrMods.Attack * 4 + Def->AttrMods.Defense * 4 + Def->AttrMods.MaxHP / 2);
+		const int32 SellPrice = It.SellPrice >= 0 ? It.SellPrice : FMath::Max(1, Price / 2);
+		FAoaItemEnhancement Options;
+		Options.UpgradeLevel = FMath::Clamp(It.Level, 0, 15);
+		Options.Skill = It.Skill != 0;
+		Options.Luck = It.Luck != 0;
+		Options.AddOption = FMath::Clamp(It.Option, 0, 7);
+		Options.Excellent = FMath::Clamp(It.Excellent, 0, 63);
+		const int32 Available = It.Stock >= 0 ? It.Stock : (It.Level >= 6 ? 1 : 99);
+		Merchant->ConfigureStockItem(DefId, Price, Available, SellPrice, Options);
 		++Added;
 	}
 	// UE-CP-104: armadura modular Dragon (5 pecas) a venda por 1 zen no ferreiro de Lorencia (loja original 0 -
 	// Hanzo the Blacksmith) e nos mercadores de arma/artesao (lojas originais 8 Zienna e 9 Eo).
-	if (ShopId == 0 || ShopId == 8 || ShopId == 9)
+	if (Shop.bIncludeDragon && (ShopId == 0 || ShopId == 8 || ShopId == 9))
 	{
 		static const TCHAR* DragonSaleIds[6] = { TEXT("aoa.dragon.elmo"), TEXT("aoa.dragon.peitoral"), TEXT("aoa.dragon.calca"), TEXT("aoa.dragon.luvas"), TEXT("aoa.dragon.botas"), TEXT("aoa.dragon.asas") };
 		for (const TCHAR* DragonId : DragonSaleIds)

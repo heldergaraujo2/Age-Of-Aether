@@ -76,14 +76,22 @@ void UAoaAttributeComponent::SetBasePrimary(const FAoaPrimaryAttrs& InBase)
 	OnAttributesChanged.Broadcast();
 }
 
+void UAoaAttributeComponent::SetAssignedPoints(const FAoaPrimaryAttrs& InPoints)
+{
+	AssignedPoints = InPoints;
+	CurrentHP = FMath::Min(CurrentHP, GetMaxHP());
+	CurrentMana = FMath::Min(CurrentMana, GetMaxMana());
+	OnAttributesChanged.Broadcast();
+}
+
 FAoaPrimaryAttrs UAoaAttributeComponent::GetEffectivePrimary() const
 {
 	FAoaPrimaryAttrs P;
-	P.Strength = FMath::Max(0, BasePrimary.Strength + MasterPrimary.Strength);
-	P.Dexterity = FMath::Max(0, BasePrimary.Dexterity + MasterPrimary.Dexterity);
-	P.Vitality = FMath::Max(0, BasePrimary.Vitality + MasterPrimary.Vitality);
-	P.Energy = FMath::Max(0, BasePrimary.Energy + MasterPrimary.Energy);
-	P.Leadership = FMath::Max(0, BasePrimary.Leadership + MasterPrimary.Leadership);
+	P.Strength = FMath::Max(0, BasePrimary.Strength + MasterPrimary.Strength + AssignedPoints.Strength);
+	P.Dexterity = FMath::Max(0, BasePrimary.Dexterity + MasterPrimary.Dexterity + AssignedPoints.Dexterity);
+	P.Vitality = FMath::Max(0, BasePrimary.Vitality + MasterPrimary.Vitality + AssignedPoints.Vitality);
+	P.Energy = FMath::Max(0, BasePrimary.Energy + MasterPrimary.Energy + AssignedPoints.Energy);
+	P.Leadership = FMath::Max(0, BasePrimary.Leadership + MasterPrimary.Leadership + AssignedPoints.Leadership);
 	return P;
 }
 

@@ -27,6 +27,7 @@ namespace
 		case 2: return TEXT("Fairy Elf");
 		case 3: return TEXT("Magic Gladiator");
 		case 4: return TEXT("Dark Lord");
+		case 6: return TEXT("Rage Fighter");
 		default: return TEXT("Summoner");
 		}
 	}
@@ -214,9 +215,9 @@ void UAoaSelectCharWidget::RebuildCreatePanel()
 	for (int32 I = 0; I < AoaClientUi::ClassCount(); ++I)
 	{
 		const int32 Col = I % 2; const int32 Row = I / 2;
-		const FVector2D BP(330.f + Col * 330.f, 292.f + Row * 54.f);
+		const FVector2D BP(330.f + Col * 330.f, 292.f + Row * 42.f);
 		const bool bSel = I == SelectedClass;
-		UAoaClientButton* Btn = AoaClientUi::AddButton(WidgetTree, ModalLayer, AoaClientUi::ClassDisplayName(I), BP, FVector2D(310.f, 42.f), [this, I]()
+		UAoaClientButton* Btn = AoaClientUi::AddButton(WidgetTree, ModalLayer, AoaClientUi::ClassDisplayName(I), BP, FVector2D(310.f, 38.f), [this, I]()
 		{
 			if (bCreateBusy) { return; }
 			CreateNameCache = GetCreateName();

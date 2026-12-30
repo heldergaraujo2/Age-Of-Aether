@@ -50,8 +50,16 @@ void UAoaClassicMerchantWidget::NativeOnInitialized()
 	BuildTree();
 }
 
+void UAoaClassicMerchantWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
+{
+	Super::NativeTick(MyGeometry, InDeltaTime);
+	ItemLayer.Tick();
+}
+
 void UAoaClassicMerchantWidget::NativeDestruct()
 {
+	ItemLayer.Clear();
+	PreviewMaterials.Reset();
 	if (Merchant) { Merchant->OnMerchantChanged.RemoveAll(this); }
 	if (Inventory) { Inventory->OnInventoryChanged.RemoveAll(this); }
 	Super::NativeDestruct();
@@ -162,6 +170,8 @@ void UAoaClassicMerchantWidget::SetFeedback(const FString& Msg, bool bError)
 void UAoaClassicMerchantWidget::RebuildDynamic()
 {
 	if (!DynamicCanvas) { return; }
+	ItemLayer.Clear();
+	PreviewMaterials.Reset();
 	DynamicCanvas->ClearChildren();
 	StockOrder.Reset();
 	if (!Merchant) { return; }
@@ -176,19 +186,11 @@ void UAoaClassicMerchantWidget::RebuildDynamic()
 		const FVector2D P0(GridOrigin.X + Gx * CellPx, GridOrigin.Y + Gy * CellPx);
 		const bool bSel = (E.DefinitionId == SelectedDefId);
 		if (bSel) { AoaClientUi::AddRect(WidgetTree, DynamicCanvas, P0, FVector2D(CellPx, CellPx), FLinearColor(0.95f, 0.78f, 0.30f, 0.40f)); }
-		if (Def && !Def->IconTexture.IsEmpty())
-		{
-			if (UTexture2D* Icon = LoadObject<UTexture2D>(nullptr, *Def->IconTexture))
-			{
-				LoadedTextures.AddUnique(Icon);
-				UImage* Img = WidgetTree->ConstructWidget<UImage>(UImage::StaticClass());
-				Img->SetBrushFromTexture(Icon, false);
-				Img->SetVisibility(ESlateVisibility::HitTestInvisible);
-				if (UCanvasPanelSlot* CS = DynamicCanvas->AddChildToCanvas(Img)) { CS->SetPosition(P0 + FVector2D(1.f, 1.f)); CS->SetSize(FVector2D(CellPx - 2.f, CellPx - 2.f)); }
-			}
-		}
+		const int32 PreviewIndex = Def ? ItemLayer.Add(WidgetTree, DynamicCanvas, P0 + FVector2D(1.f, 1.f),
+			FVector2D(CellPx - 2.f, CellPx - 2.f), *Def, E.Enhancement, PreviewMaterials) : INDEX_NONE;
 		AoaClientUi::AddText(WidgetTree, DynamicCanvas, FString::FromInt(E.Stock), P0 + FVector2D(CellPx - 18.f, CellPx - 13.f), FVector2D(16.f, 12.f), FLinearColor::White, 7, true, ETextJustify::Right);
 		UAoaClientButton* Btn = AoaClientUi::AddButton(WidgetTree, DynamicCanvas, TEXT(""), P0, FVector2D(CellPx, CellPx), [this, Id = E.DefinitionId]() { SelectedDefId = Id; SetFeedback(TEXT(""), false); RefreshFromModel(); }, TEXT("row"), 1);
+		ItemLayer.Attach(PreviewIndex, Btn, FString::Printf(TEXT("\n%d Zen"), E.Price));
 		if (Btn) { Btn->SetVisibility(ESlateVisibility::Visible); }
 	}
 	if (InfoText)

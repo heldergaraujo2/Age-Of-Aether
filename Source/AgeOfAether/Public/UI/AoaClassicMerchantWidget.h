@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
 #include "Items/AoaItemTypes.h"
+#include "UI/AoaClassicItemLayer.h"
 #include "AoaClassicMerchantWidget.generated.h"
 
 class AAoaCharacter;
@@ -34,6 +35,7 @@ public:
 
 	virtual void NativeOnInitialized() override;
 	virtual void NativeDestruct() override;
+	virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override;
 	virtual FReply NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent) override;
 
 	void SetContext(AAoaCharacter* InOwner, AAoaMerchantActor* InActor, UAoaMerchantComponent* InMerchant, UAoaWalletComponent* InWallet, UAoaInventoryComponent* InInventory, UAoaEquipmentComponent* InEquipment);
@@ -61,6 +63,8 @@ protected:
 	UPROPERTY() TObjectPtr<UAoaEquipmentComponent> Equipment = nullptr;
 	UPROPERTY() TObjectPtr<UCanvasPanel> RootCanvas = nullptr;
 	UPROPERTY() TObjectPtr<UCanvasPanel> DynamicCanvas = nullptr;
+	FAoaClassicItemLayer ItemLayer;
+	UPROPERTY(Transient) TArray<TObjectPtr<UMaterialInstanceDynamic>> PreviewMaterials;
 	UPROPERTY() TArray<TObjectPtr<UTexture2D>> LoadedTextures;
 	UPROPERTY() TObjectPtr<UTextBlock> TitleText = nullptr;
 	UPROPERTY() TObjectPtr<UTextBlock> InfoText = nullptr;

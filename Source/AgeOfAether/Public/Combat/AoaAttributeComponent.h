@@ -49,6 +49,8 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Attributes")
 	FAoaPrimaryAttrs GetEffectivePrimary() const;
+	const FAoaPrimaryAttrs& GetAssignedPoints() const { return AssignedPoints; }
+	void SetAssignedPoints(const FAoaPrimaryAttrs& InPoints);
 
 	UFUNCTION(BlueprintCallable, Category = "Attributes")
 	int32 GetEffectiveStrength() const { return GetEffectivePrimary().Strength; }
@@ -79,6 +81,11 @@ public:
 		E.MaxMana = FMath::Max(0, E.MaxMana + MasterMods.MaxMana);
 		E.Attack = FMath::Max(0, E.Attack + MasterMods.Attack);
 		E.Defense = FMath::Max(0, E.Defense + MasterMods.Defense);
+		// Conversao local de pontos adicionais. Nao conta a base ou a arvore Master duas vezes.
+		E.Attack += AssignedPoints.Strength;
+		E.Defense += AssignedPoints.Dexterity;
+		E.MaxHP += 2 * AssignedPoints.Vitality;
+		E.MaxMana += 2 * AssignedPoints.Energy;
 		E.Attack = FMath::Max(0, E.Attack + TempAttackBonus);
 		E.Defense = FMath::Max(0, E.Defense + TempDefenseBonus);
 		return E;
@@ -177,6 +184,7 @@ protected:
 	FAoaAttrMods MasterMods;
 	FAoaPrimaryAttrs BasePrimary;
 	FAoaPrimaryAttrs MasterPrimary;
+	FAoaPrimaryAttrs AssignedPoints;
 	int32 CurrentHP = 100;
 	int32 CurrentMana = 60;
 	bool bAlive = true;

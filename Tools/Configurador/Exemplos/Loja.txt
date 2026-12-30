@@ -1,0 +1,11 @@
+{
+  "itemId": 499,
+  "level": 2,
+  "skill": 1,
+  "luck": 1,
+  "option": 1,
+  "excellent": 0,
+  "price": 24000,
+  "sellPrice": 6500,
+  "stock": 10
+}

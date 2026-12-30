@@ -1,4 +1,5 @@
 #include "World/AoaChaosMixSubsystem.h"
+#include "AoaMixTransaction.h"
 #include "Data/AoaGameDataSubsystem.h"
 #include "Character/AoaCharacter.h"
 #include "Items/AoaInventoryComponent.h"
@@ -118,6 +119,9 @@ void UAoaChaosMixSubsystem::ReloadConfig()
 						FAoaChaosReward Rew;
 						Rew.ItemId = ChInt(RO, TEXT("itemId"));
 						Rew.Label = ChStr(RO, TEXT("label"));
+						Rew.Quantity = ChInt(RO, TEXT("quantity"), 1);
+						Rew.Weight = ChInt(RO, TEXT("weight"), 1);
+						Rew.Level = ChInt(RO, TEXT("level"), 0);
 						Rec.Rewards.Add(MoveTemp(Rew));
 					}
 				}
@@ -227,9 +231,22 @@ bool UAoaChaosMixSubsystem::CanMix(const FString& RecipeId, UAoaInventoryCompone
 	if (Idx == INDEX_NONE) { OutReason = FString::Printf(TEXT("receita '%s' nao encontrada"), *RecipeId); return false; }
 	if (!Inventory) { OutReason = TEXT("inventario ausente"); return false; }
 	const FAoaChaosRecipe& Rec = Recipes[Idx];
+	if (Rec.Ingredients.IsEmpty()) { OutReason = TEXT("receita sem ingredientes"); return false; }
+	if (Rec.Rewards.IsEmpty() || Rec.Rewards.Num() > 256) { OutReason = TEXT("lista de resultados invalida"); return false; }
+	for (const auto& Reward : Rec.Rewards)
+	{
+		if (Reward.Weight < 1 || Reward.Weight > 1000000 || Reward.Quantity < 1 || Reward.Quantity > 255 ||
+			Reward.Level < 0 || Reward.Level > 15 || !FAoaItemRegistry::Find(FAoaItemRegistry::OriginalDefinitionId(Reward.ItemId)))
+		{
+			OutReason = TEXT("resultado invalido ou item ausente"); return false;
+		}
+	}
 	FString Missing;
+	TSet<int32> Seen;
 	for (const FAoaChaosIngredient& Ing : Rec.Ingredients)
 	{
+		if (Seen.Contains(Ing.ItemId)) { OutReason = TEXT("ingrediente repetido, agrupe a quantidade"); return false; }
+		Seen.Add(Ing.ItemId);
 		const int32 Have = CountItem(Inventory, Ing.ItemId);
 		if (Have < Ing.Quantity)
 		{
@@ -266,12 +283,17 @@ FString UAoaChaosMixSubsystem::Mix(const FString& RecipeId, AAoaCharacter* Playe
 	FRandomStream Rng(UseSeed);
 	const float Roll = Rng.FRandRange(0.f, 100.f);
 	const bool bSuccess = (Rate >= 100.f - KINDA_SMALL_NUMBER) || (Rate > 0.f && Roll < Rate);
-	++MixAttempts;
+	auto Fail = [this](const TCHAR* Detail)
+	{
+		LastResult = FString::Printf(TEXT("result=error detail=%s consumedItems=0 zenSpent=0"), Detail);
+		return LastResult;
+	};
+	UAoaInventoryComponent* Draft = AoaMixTransaction::Draft(*Inventory);
 	FString ConsumedItems;
 	bool bConsumedAnything = false;
 	if (bSuccess || bFailureConsumesIngredients)
 	{
-		const FAoaInventorySnapshot Snap = Inventory->QuerySnapshot();
+		const FAoaInventorySnapshot Snap = Draft->QuerySnapshot();
 		for (const FAoaChaosIngredient& Ing : Rec.Ingredients)
 		{
 			const FName DefId = FAoaItemRegistry::OriginalDefinitionId(Ing.ItemId);
@@ -281,42 +303,54 @@ FString UAoaChaosMixSubsystem::Mix(const FString& RecipeId, AAoaCharacter* Playe
 				if (Need <= 0) { break; }
 				if (Inst.DefinitionId != DefId) { continue; }
 				const int32 Take = FMath::Min(Need, FMath::Max(1, Inst.Quantity));
-				if (Inventory->TryRemove(Inst.InstanceId, Take).bSuccess)
+				if (Draft->TryRemove(Inst.InstanceId, Take).bSuccess)
 				{
 					Need -= Take;
 					bConsumedAnything = true;
 				}
 			}
+			if (Need != 0) { return Fail(TEXT("falha_ingrediente")); }
 			if (!ConsumedItems.IsEmpty()) { ConsumedItems += TEXT(","); }
 			ConsumedItems += FString::Printf(TEXT("%s x%d"), *Ing.Label, Ing.Quantity - Need);
 		}
 	}
-	int64 ZenSpent = 0;
-	if (Rec.Zen > 0 && (bSuccess || bFailureConsumesZen))
-	{
-		if (Wallet && Wallet->TryDebit(Rec.Zen)) { ZenSpent = Rec.Zen; }
-	}
+	const int64 ZenSpent = (bSuccess || bFailureConsumesZen) ? Rec.Zen : 0;
 	FString RewardInfo = TEXT("reward=none");
-	bool bRewardAdded = false;
 	if (bSuccess)
 	{
-		++MixSuccesses;
-		const FAoaChaosReward& Rew = Rec.Rewards[Rng.RandRange(0, Rec.Rewards.Num() - 1)];
-		const FName DefId = FAoaItemRegistry::OriginalDefinitionId(Rew.ItemId);
-		if (const FAoaItemDefinition* Def = FAoaItemRegistry::Find(DefId))
+		int32 TotalWeight = 0;
+		for (const auto& Option : Rec.Rewards) { TotalWeight += Option.Weight; }
+		int32 Pick = Rng.RandRange(1, TotalWeight);
+		const FAoaChaosReward* Chosen = nullptr;
+		for (const auto& Option : Rec.Rewards)
 		{
-			bRewardAdded = Inventory->TryAdd(DefId, 1, -1, -1).bSuccess;
-			RewardInfo = FString::Printf(TEXT("reward=%s (%s) added=%d"), *DefId.ToString(), *Def->DisplayName.ToString(), bRewardAdded ? 1 : 0);
+			Pick -= Option.Weight;
+			if (Pick <= 0) { Chosen = &Option; break; }
+		}
+		if (!Chosen) { return Fail(TEXT("resultado_invalido")); }
+		const FName DefId = FAoaItemRegistry::OriginalDefinitionId(Chosen->ItemId);
+		const FAoaItemDefinition* Def = FAoaItemRegistry::Find(DefId);
+		if (!Def) { return Fail(TEXT("item_ausente")); }
+		if (Def->IsStackable() && Chosen->Level == 0)
+		{
+			TArray<FGuid> Added;
+			if (!Draft->TryAddQuantity(DefId, Chosen->Quantity, Added).bSuccess) { return Fail(TEXT("mochila_cheia")); }
 		}
 		else
 		{
-			RewardInfo = FString::Printf(TEXT("reward=mu.%d not_registered"), Rew.ItemId);
+			FAoaItemEnhancement Enh;
+			Enh.UpgradeLevel = Chosen->Level;
+			for (int32 I = 0; I < Chosen->Quantity; ++I)
+			{
+				if (!Draft->TryAddWithIdEx(DefId, 1, FGuid::NewGuid(), -1, -1, Enh).bSuccess) { return Fail(TEXT("mochila_cheia")); }
+			}
 		}
+		RewardInfo = FString::Printf(TEXT("reward=%s (%s) added=1 quantity=%d level=%d"),
+			*DefId.ToString(), *Def->DisplayName.ToString(), Chosen->Quantity, Chosen->Level);
 	}
-	else
-	{
-		++MixFailures;
-	}
+	if (!AoaMixTransaction::Commit(*Inventory, *Draft, Wallet, ZenSpent)) { return Fail(TEXT("debito_recusado")); }
+	++MixAttempts;
+	if (bSuccess) { ++MixSuccesses; } else { ++MixFailures; }
 	LastResult = FString::Printf(TEXT("recipe=%s (%s) rate=%.1f%% roll=%.2f seed=%d result=%s consumedItems=%d [%s] zenSpent=%lld wallet=%lld %s"),
 		*Rec.Id, *Rec.Name, Rate, Roll, UseSeed, bSuccess ? TEXT("success") : TEXT("failed"), bConsumedAnything ? 1 : 0, *ConsumedItems, ZenSpent,
 		Wallet ? Wallet->GetBalance() : int64(0), *RewardInfo);

@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "Items/AoaItemTypes.h"
 #include "AoaLootManager.generated.h"
 
 class AAoaEnemyActor;
@@ -169,7 +170,7 @@ protected:
 	UPROPERTY()
 	TArray<TObjectPtr<AAoaLootEntity>> CollectedLoot;
 
-	FAoaLootResult SpawnLootEntity(FName DefinitionId, int32 Quantity, const FGuid& OwnerId, const FVector& Location, double ExpireAtSeconds, bool bDiscarded, double NowSeconds);
+	FAoaLootResult SpawnLootEntity(FName DefinitionId, int32 Quantity, const FGuid& OwnerId, const FVector& Location, double ExpireAtSeconds, bool bDiscarded, double NowSeconds, const FAoaItemEnhancement* Options = nullptr);
 
 	struct FProcessedLootOp
 	{

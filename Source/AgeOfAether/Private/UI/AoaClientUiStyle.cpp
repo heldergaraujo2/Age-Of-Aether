@@ -253,6 +253,7 @@ namespace AoaClientUi
 		case 2: return TEXT("Fairy Elf");
 		case 3: return TEXT("Magic Gladiator");
 		case 4: return TEXT("Dark Lord");
+		case 6: return TEXT("Rage Fighter");
 		default: return TEXT("Summoner");
 		}
 	}
@@ -266,6 +267,7 @@ namespace AoaClientUi
 		case 2: return TEXT("Arqueira agil, precisa e abencoada pela natureza.");
 		case 3: return TEXT("Combatente hibrido que usa espada e magia.");
 		case 4: return TEXT("Lider de guilda com forca e comandos de grupo.");
+		case 6: return TEXT("Lutador de curta distancia, especialista em ataques fisicos.");
 		default: return TEXT("Invocadora que domina espiritos e maldicoes.");
 		}
 	}
@@ -283,5 +285,5 @@ namespace AoaClientUi
 		}
 	}
 
-	int32 ClassCount() { return 6; }
+	int32 ClassCount() { return 7; }
 }

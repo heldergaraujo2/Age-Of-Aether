@@ -17,6 +17,7 @@
 #include "Loot/AoaLootManager.h"
 #include "World/AoaMonsterSpawner.h"
 #include "World/AoaMonsterDefinition.h"
+#include "World/AoaMixTransaction.h"
 #include "Progression/AoaProgressionComponent.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
@@ -660,6 +661,83 @@ bool FAoaLoot13Spawn::RunTest(const FString&)
 	if (!Second) { F.End(); return false; }
 	TestTrue(TEXT("novo inimigo herda tag usada no warp"), Second->ActorHasTag(TEXT("AoaOrigSpawn")));
 	TestTrue(TEXT("novo nascimento muda a seed do loot"), Second->LootSeed != First->LootSeed);
+	F.End();
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAoaLoot14Options, "AgeOfAether.Loot.LOOT14_EnhancedDrop",
+	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::ProductFilter)
+bool FAoaLoot14Options::RunTest(const FString&)
+{
+	FLootFixture F;
+	if (!F.Player || !F.Manager || !F.GetInv()) { F.End(); return false; }
+	FGuid Sword;
+	FAoaItemEnhancement Mods;
+	Mods.UpgradeLevel = 13;
+	Mods.Luck = 1;
+	Mods.Excellent = 3;
+	Mods.EnsureSockets();
+	Mods.SocketOptions[2] = 12;
+	const FVector Here = F.Player->GetActorLocation();
+	TestTrue(TEXT("adiciona espada +13"), F.GetInv()->TryAddEx(TEXT("aoa.espada.aco"), Mods, -1, -1, &Sword).bSuccess);
+	const auto Drop = F.Manager->TryDiscard(F.GetInv(), Sword, 1, Here, F.OwnerId, 2.0);
+	TestTrue(TEXT("descarta"), Drop.bSuccess);
+	AAoaLootEntity* Entity = nullptr;
+	for (AAoaLootEntity* Candidate : F.Manager->GetActiveLoot())
+	{
+		if (Candidate && Candidate->LootId == Drop.LootId) { Entity = Candidate; break; }
+	}
+	if (!Entity) { F.End(); return false; }
+	const auto Pick = F.Manager->TryCollect(Entity, F.GetInv(), Here, F.OwnerId, 3.0);
+	TestTrue(TEXT("coleta"), Pick.bSuccess);
+	const auto* Item = Pick.InstanceIds.Num() == 1 ? F.GetInv()->FindById(Pick.InstanceIds[0]) : nullptr;
+	TestTrue(TEXT("preserva opcoes e socket"), Item && Item->Enhancement.UpgradeLevel == 13 &&
+		Item->Enhancement.Luck == 1 && Item->Enhancement.Excellent == 3 && Item->Enhancement.GetSocket(2) == 12);
+	F.End();
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAoaMixAtomic, "AgeOfAether.Economy.MixDraft",
+	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::ProductFilter)
+bool FAoaMixAtomic::RunTest(const FString&)
+{
+	FLootFixture F;
+	if (!F.Player || !F.GetInv() || !F.Player->GetWallet()) { F.End(); return false; }
+	auto* Inv = F.GetInv();
+	auto* Wallet = F.Player->GetWallet();
+	TestTrue(TEXT("carteira"), Wallet->TryCredit(20));
+	const int64 Start = Wallet->GetBalance();
+	FGuid Piece;
+	TestTrue(TEXT("ingrediente"), Inv->TryAdd(TEXT("aoa.frag.ardosia"), 1, 0, 0, Piece).bSuccess);
+	auto* Draft = AoaMixTransaction::Draft(*Inv);
+	TestTrue(TEXT("consome no rascunho"), Draft->TryRemove(Piece, 1).bSuccess);
+	TestFalse(TEXT("recusa sem saldo"), AoaMixTransaction::Commit(*Inv, *Draft, Wallet, Start + 1));
+	TestTrue(TEXT("inventario e saldo intactos"), Inv->FindById(Piece) && Wallet->GetBalance() == Start);
+	TestTrue(TEXT("confirma"), AoaMixTransaction::Commit(*Inv, *Draft, Wallet, 20));
+	TestTrue(TEXT("debita uma vez"), !Inv->FindById(Piece) && Wallet->GetBalance() == Start - 20);
+	F.End();
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAoaAssignedStats, "AgeOfAether.Progression.AssignedStats",
+	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::ProductFilter)
+bool FAoaAssignedStats::RunTest(const FString&)
+{
+	FLootFixture F;
+	if (!F.Player || !F.Player->GetAttributes()) { F.End(); return false; }
+	F.Player->SetCharacterClassIndex(1);
+	F.Player->RestoreCharacterLevel(1);
+	TestFalse(TEXT("sem saldo"), F.Player->SpendLevelPoint(0));
+	F.Player->RestoreCharacterLevel(2);
+	const int32 Budget = F.Player->GetLevelPointBudget();
+	const int32 Base = F.Player->GetEffectivePrimaryStats().Strength;
+	TestFalse(TEXT("comando exclusivo de DL"), F.Player->SpendLevelPoint(4));
+	for (int32 Index = 0; Index < Budget; ++Index) { TestTrue(TEXT("gasta um ponto"), F.Player->SpendLevelPoint(0)); }
+	TestFalse(TEXT("nao excede saldo"), F.Player->SpendLevelPoint(1));
+	TestEqual(TEXT("forca efetiva"), F.Player->GetEffectivePrimaryStats().Strength, Base + Budget);
+	F.Player->SetCharacterClassIndex(6);
+	TestEqual(TEXT("RF"), F.Player->GetCharacterClassCode(), FString(TEXT("RF")));
+	TestEqual(TEXT("limpa ao mudar de classe"), F.Player->GetAvailableLevelPoints(), F.Player->GetLevelPointBudget());
 	F.End();
 	return true;
 }

@@ -1,4 +1,8 @@
 #include "Foundation/AoaHud.h"
+#include "Engine/Canvas.h"
+#include "EngineUtils.h"
+#include "Loot/AoaLootEntity.h"
+#include "InputCoreTypes.h"
 #include "Character/AoaCharacter.h"
 #include "Combat/AoaAttributeComponent.h"
 #include "Combat/AoaCombatComponent.h"
@@ -342,4 +346,38 @@ void AAoaHud::Tick(float DeltaSeconds)
 
 	LastSummary = FString::Printf(TEXT("%s | %s | %s | %s | %s | %s | %s | %s"), *Vitals, *Stats, *WalletLine, *ProgressLine, *TargetLine, *CombatStateLine, *PosLine, *SkillsLine);
 	++HudUpdateCount;
+}
+
+void AAoaHud::DrawHUD()
+{
+	Super::DrawHUD();
+	APlayerController* PC = GetOwningPlayerController();
+	if (!Canvas || !PC || !PC->GetPawn() || !GetWorld() || !PC->IsInputKeyDown(EKeys::LeftAlt)) { return; }
+	const FVector From = PC->GetPawn()->GetActorLocation();
+	TArray<FBox2D> Labels;
+	for (TActorIterator<AAoaLootEntity> It(GetWorld()); It && Labels.Num() < 32; ++It)
+	{
+		const FVector Pos = It->GetActorLocation();
+		if (It->bCollected || It->IsHidden() || It->ExpireAtSeconds <= GetWorld()->GetTimeSeconds() ||
+			FVector::DistSquared(From, Pos) > 1600.0 * 1600.0) { continue; }
+		FVector2D At;
+		if (!PC->ProjectWorldLocationToScreen(Pos + FVector(0., 0., 60.), At, true)) { continue; }
+		const FString Label = It->GetLootSummary();
+		float W = 0.f, H = 0.f;
+		GetTextSize(Label, W, H, nullptr, 1.f);
+		W += 14.f; H = FMath::Max(20.f, H + 6.f);
+		const float X = static_cast<float>(At.X) - W * 0.5f;
+		float Y = static_cast<float>(At.Y) - H;
+		if (X < 0.f || X + W > Canvas->SizeX || Y > Canvas->SizeY) { continue; }
+		for (int32 Row = 0; Row < 6 && Y > 0.f; ++Row, Y -= H + 2.f)
+		{
+			const FBox2D Rect(FVector2D(X, Y), FVector2D(X + W, Y + H));
+			if (Labels.ContainsByPredicate([&Rect](const FBox2D& B) { return B.Intersect(Rect); })) { continue; }
+			Labels.Add(Rect);
+			DrawRect(FLinearColor(0.006f, 0.008f, 0.012f, 0.86f), X, Y, W, H);
+			DrawText(Label, It->Enhancement.HasExcellent() ? FLinearColor(0.35f, 1.f, 0.65f) :
+				FLinearColor(1.f, 0.83f, 0.48f), X + 7.f, Y + 3.f);
+			break;
+		}
+	}
 }

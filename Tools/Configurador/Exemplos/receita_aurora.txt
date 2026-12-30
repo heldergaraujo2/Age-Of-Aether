@@ -1,0 +1,16 @@
+{
+  "id": "aurora",
+  "name": "Forja da Aurora",
+  "category": "Armas",
+  "rateKey": "",
+  "fallbackRate": 60,
+  "zen": 10000,
+  "ingredients": [
+    { "itemId": 6159, "quantity": 1, "label": "Jewel of Chaos" },
+    { "itemId": 7181, "quantity": 2, "label": "Jewel of Bless" }
+  ],
+  "rewards": [
+    { "itemId": 499, "label": "Espada da Aurora", "quantity": 1, "level": 3, "weight": 80 },
+    { "itemId": 499, "label": "Espada da Aurora", "quantity": 1, "level": 5, "weight": 20 }
+  ]
+}

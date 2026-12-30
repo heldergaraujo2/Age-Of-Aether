@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "Items/AoaItemTypes.h"
 #include "AoaLootEntity.generated.h"
 
 class UStaticMeshComponent;
@@ -28,6 +29,9 @@ public:
 
 	UPROPERTY(BlueprintReadOnly, Category = "Loot")
 	FName DefinitionId;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Loot")
+	FAoaItemEnhancement Enhancement;
 
 	UPROPERTY(BlueprintReadOnly, Category = "Loot")
 	int32 Quantity = 1;

@@ -4979,6 +4979,9 @@ void UAoaGameServerSubsystem::HandleShopBuy(FClientSession& Session, const uint8
 	const int32 DefValue = bDef ? Def.DamageMin : 0; // secao 14: items.json guarda ItemInfo.Value em damageMin
 	int64 Buy = 0, Sell = 0;
 	ComputeShopPrice(It.ItemId, It.Level, It.Level, It.Skill, It.Luck, It.Option, It.Excellent, 0, false, DefLevel, DefSlot, DefDur, DefValue, Buy, Sell);
+	const FIntPoint StockKey(Session.TargetShopId, Idx);
+	if (!bDef || (It.Stock >= 0 && ShopUnitsSold.FindRef(StockKey) >= It.Stock)) { Fail(TEXT("item_indisponivel")); return; }
+	if (It.Price > 0) { Buy = It.Price; }
 	const int64 Tax = (Buy * ShopTaxPercent) / 100;
 	const int64 Total = Buy + Tax;
 	if (Total <= 0) { Fail(TEXT("preco_invalido")); return; }
@@ -5001,6 +5004,7 @@ void UAoaGameServerSubsystem::HandleShopBuy(FClientSession& Session, const uint8
 	Enh.SocketBonus = 255;
 	AoaItemRow::Encode(CharRec->Inventory.GetData() + FreeSlot * 16, It.ItemId, 1, Enh);
 	CharRec->Zen -= Total;
+	if (It.Stock >= 0) { ++ShopUnitsSold.FindOrAdd(StockKey); }
 	++CounterShopBuys;
 	SaveAccounts();
 	SendServerZenToClient(Session, CharRec->Zen);
@@ -5046,9 +5050,25 @@ void UAoaGameServerSubsystem::HandleShopSell(FClientSession& Session, const uint
 	int64 Buy = 0, Sell = 0;
 	ComputeShopPrice(ItemId, Enh.UpgradeLevel, Enh.UpgradeLevel, Enh.Skill, Enh.Luck, Enh.AddOption, Enh.Excellent, Sockets, Enh.Is380(),
 		bDef ? Def.Level : 0, bDef ? Def.Slot : 0, bDef ? Def.Durability : 0, bDef ? Def.DamageMin : 0, Buy, Sell);
+	FAoaGameShopRecord ActiveShop;
+	if (!bDef) { Fail(TEXT("item_desconhecido")); return; }
+	if (GD->FindShop(Session.TargetShopId, ActiveShop))
+	{
+		for (const auto& Entry : ActiveShop.Items)
+		{
+			if (Entry.ItemId == ItemId && Entry.SellPrice >= 0 && Entry.Level == Enh.UpgradeLevel &&
+				Entry.Luck == Enh.Luck && Entry.Skill == Enh.Skill && Entry.Option == Enh.AddOption &&
+				Entry.Excellent == Enh.Excellent)
+			{
+				Sell = Entry.SellPrice;
+				break;
+			}
+		}
+	}
 	if (Sell <= 0) { Fail(TEXT("item_sem_valor_de_venda")); return; }
-	AoaItemRow::Clear(Rec);
 	const int64 MaxZen = 2000000000LL;
+	if (CharRec->Zen > MaxZen - Sell) { Fail(TEXT("limite_zen")); return; }
+	AoaItemRow::Clear(Rec);
 	CharRec->Zen = FMath::Min<int64>(MaxZen, CharRec->Zen + Sell);
 	++CounterShopSells;
 	SaveAccounts();

@@ -235,6 +235,13 @@ struct FAoaItemEnhancement
 	}
 	uint8 GetSocket(int32 Index) const { return (Index >= 0 && Index < SocketOptions.Num()) ? SocketOptions[Index] : static_cast<uint8>(0xFF); }
 	bool Is380() const { return (ItemOptionEx & 0x80) != 0; }
+	bool HasInstanceOptions() const
+	{
+		if (UpgradeLevel || Luck || AddOption || Skill || Excellent || SetOption ||
+			HarmonyOption || ItemOptionEx || SocketBonus != 255) { return true; }
+		for (uint8 Option : SocketOptions) { if (Option != 0xFF) { return true; } }
+		return false;
+	}
 	bool HasSkill() const { return Skill != 0; }
 	int32 ExcellentBits() const { return Excellent & 0x3F; }
 	bool HasExcellent() const { return (Excellent & 0x3F) != 0; }

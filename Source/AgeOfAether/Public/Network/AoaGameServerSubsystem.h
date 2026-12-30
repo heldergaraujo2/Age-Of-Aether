@@ -709,6 +709,7 @@ void SendServerZenToClient(FClientSession& Session, int64 Zen);
 	int32 NpcTalkSnowmanClass = 467;
 	int32 NpcTalkSnowmanGate = 22;
 	TMap<int32, int32> ShopIdByNpcClass;
+	TMap<FIntPoint, int32> ShopUnitsSold;
 	int32 LastNpcTalkShopId = -1;
 	int32 CounterNpcTalkSnowman = 0;
 	int32 CounterNpcTalkShops = 0;

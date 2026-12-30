@@ -1,6 +1,8 @@
 #include "Combat/AoaCombatComponent.h"
 #include "Combat/AoaAttributeComponent.h"
 #include "Combat/AoaCombatVisibility.h"
+#include "Combat/AoaEnemyActor.h"
+#include "Data/AoaGameDataSubsystem.h"
 #include "Combat/AoaSkillEffectSubsystem.h"
 #include "Character/AoaCharacter.h"
 #include "World/AoaMasterSkillSubsystem.h"
@@ -283,12 +285,27 @@ FAoaCombatResult UAoaCombatComponent::ExecuteAttack(FName SkillId, AActor* Targe
 	UWorld* OwnerWorld = Owner->GetWorld();
 	UAoaSkillEffectSubsystem* EffectSys = OwnerWorld ? OwnerWorld->GetSubsystem<UAoaSkillEffectSubsystem>() : nullptr;
 	const FAoaSkillEffectRule* EffectRule = EffectSys ? EffectSys->MatchRule(*Skill) : nullptr;
-	const bool bNoDamage = EffectRule && EffectRule->bNoDamage;
+	float ClassRate = 1.f;
+	if (const AAoaCharacter* Attacker = Cast<AAoaCharacter>(Owner))
+	{
+		const bool bPlayerTarget = Target->IsA<AAoaCharacter>();
+		if ((bPlayerTarget || Target->IsA<AAoaEnemyActor>()) && GetWorld())
+		{
+			if (const auto* Config = GetWorld()->GetSubsystem<UAoaGameDataSubsystem>())
+			{
+				const FString RateKey = AAoaCharacter::ClassCodeFromIndex(Attacker->GetCharacterClassIndex()) +
+					(bPlayerTarget ? TEXT("DamageRatePvP") : TEXT("DamageRatePvM"));
+				const FString Value = Config->GetServerConfigValue(TEXT("game_server.character"), TEXT("GameServerInfo"), RateKey, TEXT("100"));
+				if (Value.IsNumeric()) { ClassRate = FMath::Clamp(FCString::Atof(*Value), 0.f, 1000.f) / 100.f; }
+			}
+		}
+	}
+	const bool bNoDamage = ClassRate <= 0.f || (EffectRule && EffectRule->bNoDamage);
 
 	const int32 AttackPower = AttackerAttrs->GetEffectiveAttack();
 	const float SkillPct = MCE.GetSkillDamagePct(Skill->MuSkillId);
 	const float MasterMult = Skill->DamageMultiplier * (1.0f + FMath::Max(0.f, SkillPct) / 100.0f);
-	int32 Raw = bNoDamage ? 0 : AoaCombatFormulas::ComputeRawDamage(AttackPower, MasterMult);
+	int32 Raw = bNoDamage ? 0 : AoaCombatFormulas::ComputeRawDamage(AttackPower, MasterMult * ClassRate);
 	bool bCrit = false, bDouble = false, bExcellent = false, bIgnore = false;
 	// rolagem deterministica por ataque (revisao + skill + atacante + alvo): testes reproduziveis
 	const uint32 AttackSeed = static_cast<uint32>(HashCombine(HashCombine(GetTypeHash(SkillId), GetTypeHash(Owner->GetName())), HashCombine(GetTypeHash(Target->GetName()), static_cast<uint32>(Revision) * 7919u + 17u)));

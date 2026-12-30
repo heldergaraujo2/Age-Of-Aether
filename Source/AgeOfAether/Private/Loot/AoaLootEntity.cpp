@@ -4,6 +4,10 @@
 #include "Components/SphereComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/SkeletalMesh.h"
+#include "Engine/Texture2D.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Components/BillboardComponent.h"
 #include "Engine/World.h"
 
 AAoaLootEntity::AAoaLootEntity()
@@ -21,7 +25,8 @@ AAoaLootEntity::AAoaLootEntity()
 	Glow = CreateDefaultSubobject<UPointLightComponent>(TEXT("Glow"));
 	Glow->SetupAttachment(Root);
 	Glow->SetRelativeLocation(FVector(0.f, 0.f, 60.f));
-	Glow->SetIntensity(180.f);
+	Glow->SetCastShadows(false);
+	Glow->SetIntensity(80.f);
 	Glow->SetAttenuationRadius(180.f);
 	Glow->SetLightColor(FLinearColor(0.45f, 0.85f, 1.f));
 
@@ -48,47 +53,66 @@ void AAoaLootEntity::InitLoot(const FGuid& InLootId, FName InDefinitionId, int32
 	bDiscarded = bInDiscarded;
 	SpawnTimeSeconds = InSpawnTimeSeconds;
 
-	UStaticMesh* Mesh = nullptr;
-	if (const FAoaItemDefinition* Def = FAoaItemRegistry::Find(DefinitionId))
+	const FAoaItemDefinition* Def = FAoaItemRegistry::Find(DefinitionId);
+	if (!Def) { return; }
+	const FString& Path = Def->WorldMeshAsset.IsEmpty() ? Def->AppearanceAsset : Def->WorldMeshAsset;
+	UObject* Asset = Path.IsEmpty() ? nullptr : StaticLoadObject(UObject::StaticClass(), nullptr, *Path);
+	auto Fit = [](USceneComponent* Component, const FBoxSphereBounds& Bounds)
 	{
-		if (!Def->WorldMeshAsset.IsEmpty())
+		const float Diameter = FMath::Max(1.f, static_cast<float>(Bounds.BoxExtent.GetMax() * 2.0));
+		const float Scale = FMath::Clamp(52.f / Diameter, 0.01f, 50.f);
+		const FRotator Facing(0.f, 25.f, 0.f);
+		const FVector Offset = Facing.RotateVector(Bounds.Origin * Scale);
+		Component->SetRelativeScale3D(FVector(Scale));
+		Component->SetRelativeRotation(Facing);
+		Component->SetRelativeLocation(FVector(0., 0., 2. + Bounds.BoxExtent.Z * Scale) - Offset);
+	};
+	bUsingRealItemMesh = false;
+	if (UStaticMesh* Mesh = Cast<UStaticMesh>(Asset))
+	{
+		Visual->SetStaticMesh(Mesh);
+		Fit(Visual, Mesh->GetBounds());
+		bUsingRealItemMesh = true;
+	}
+	else if (USkeletalMesh* Skinned = Cast<USkeletalMesh>(Asset))
+	{
+		auto* Render = NewObject<USkeletalMeshComponent>(this);
+		Render->SetupAttachment(Root);
+		Render->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Render->SetCanEverAffectNavigation(false);
+		Render->SetSkeletalMesh(Skinned);
+		Render->SetComponentTickEnabled(false);
+		Fit(Render, Skinned->GetBounds());
+		Render->RegisterComponent();
+		bUsingRealItemMesh = true;
+	}
+	else if (!Def->IconTexture.IsEmpty())
+	{
+		if (UTexture2D* Icon = LoadObject<UTexture2D>(nullptr, *Def->IconTexture))
 		{
-			Mesh = LoadObject<UStaticMesh>(nullptr, *Def->WorldMeshAsset);
+			// Um cartaz com o icone real continua selecionavel mesmo sem o pacote de malhas.
+			auto* Card = NewObject<UBillboardComponent>(this);
+			Card->SetupAttachment(Root);
+			Card->SetSprite(Icon);
+			Card->SetRelativeLocation(FVector(0.f, 0.f, 24.f));
+			Card->SetRelativeScale3D(FVector(36.f / FMath::Max(1, Icon->GetSizeX())));
+			Card->SetHiddenInGame(false);
+			Card->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			Card->RegisterComponent();
 		}
 	}
-	if (Visual)
+	if (Enhancement.HasExcellent() || Enhancement.UpgradeLevel >= 7)
 	{
-		if (Mesh)
-		{
-			// Consolidacao FASE 5: loot 3D real do acervo; escala normalizada (~55 cm de altura) e
-			// base apoiada no chao (z=2) a partir dos bounds reais da malha.
-			Visual->SetStaticMesh(Mesh);
-			const FBoxSphereBounds B = Mesh->GetBounds();
-			const float Height = FMath::Max(1.f, static_cast<float>(B.BoxExtent.Z * 2.0));
-			const float Scale = FMath::Clamp(55.f / Height, 0.35f, 1.6f);
-			const float BottomZ = static_cast<float>(B.Origin.Z - B.BoxExtent.Z) * Scale;
-			Visual->SetRelativeScale3D(FVector(Scale));
-			Visual->SetRelativeLocation(FVector(0.f, 0.f, -BottomZ + 2.f));
-			Visual->SetRelativeRotation(FRotator(0.f, 25.f, 0.f));
-			bUsingRealItemMesh = true;
-		}
-		else
-		{
-			// substituto temporario documentado (item sem malha elegivel no lote)
-			if (UStaticMesh* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")))
-			{
-				Visual->SetStaticMesh(Cube);
-			}
-			Visual->SetRelativeScale3D(FVector(0.22f, 0.22f, 0.22f));
-			Visual->SetRelativeLocation(FVector(0.f, 0.f, 11.f));
-			bUsingRealItemMesh = false;
-		}
+		Glow->SetLightColor(Enhancement.HasExcellent() ? FLinearColor(0.15f, 1.f, 0.55f) : FLinearColor(1.f, 0.63f, 0.19f));
+		Glow->SetIntensity(150.f);
 	}
 }
 
 FString AAoaLootEntity::GetLootSummary() const
 {
 	const FAoaItemDefinition* Def = FAoaItemRegistry::Find(DefinitionId);
-	const FString Name = Def ? Def->DisplayName.ToString() : DefinitionId.ToString();
+	FString Name = Def ? Def->DisplayName.ToString() : DefinitionId.ToString();
+	if (Enhancement.UpgradeLevel > 0) { Name += FString::Printf(TEXT(" +%d"), Enhancement.UpgradeLevel); }
+	if (Enhancement.HasExcellent()) { Name += TEXT(" Excellent"); }
 	return FString::Printf(TEXT("%s x%d%s"), *Name, Quantity, bDiscarded ? TEXT(" (descartado)") : TEXT(""));
 }

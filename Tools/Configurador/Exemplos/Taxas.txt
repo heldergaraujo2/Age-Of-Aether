@@ -1,0 +1,21 @@
+{
+  "chaos_mix": {
+    "rates": {
+      "aurora": 60,
+      "wings1_elf": 80
+    }
+  },
+  "item_enhance": {
+    "overrides": {
+      "SoulSuccessRate": 65,
+      "AddLuckSuccessRate1": 10,
+      "AddLuckSuccessRate2": 5,
+      "PlusItemLevelMixRate1": 75,
+      "PlusItemLevelMixRate2": 65,
+      "PlusItemLevelMixRate3": 55,
+      "PlusItemLevelMixRate4": 45,
+      "PlusItemLevelMixRate5": 35,
+      "PlusItemLevelMixRate6": 25
+    }
+  }
+}

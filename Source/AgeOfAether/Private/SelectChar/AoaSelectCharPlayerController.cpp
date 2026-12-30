@@ -108,7 +108,7 @@ void AAoaSelectCharPlayerController::BeginPlay()
 			if (FParse::Value(Cmd, TEXT("AoaSelectAutoCreate="), V))
 			{
 				FString NamePart = V, ClassPart;
-				if (V.Split(TEXT(","), &NamePart, &ClassPart)) { AutoCreateName = NamePart.TrimStartAndEnd(); AutoCreateClass = FMath::Clamp(FCString::Atoi(*ClassPart), 0, 5); }
+				if (V.Split(TEXT(","), &NamePart, &ClassPart)) { AutoCreateName = NamePart.TrimStartAndEnd(); AutoCreateClass = FMath::Clamp(FCString::Atoi(*ClassPart), 0, 6); }
 				else { AutoCreateName = V.TrimStartAndEnd(); AutoCreateClass = 0; }
 			}
 			UE_LOG(LogTemp, Log, TEXT("AOA_SELECTCHAR_AUTO enabled seat=%d confirm=%d create=%s class=%d"), AutoSeat, bAutoConfirm ? 1 : 0, *AutoCreateName, AutoCreateClass);
@@ -634,7 +634,7 @@ void AAoaSelectCharPlayerController::SubmitCreate(const FString& RawName, int32 
 		if (Widget) { Widget->SetCreateError(TEXT("Nome invalido: use 2 a 14 letras/numeros (sem espacos).")); }
 		return;
 	}
-	if (LobbyClass < 0 || LobbyClass >= 6)
+	if (LobbyClass < 0 || LobbyClass >= 7)
 	{
 		if (Widget) { Widget->SetCreateError(TEXT("Classe invalida.")); }
 		return;
@@ -1023,13 +1023,14 @@ FString AAoaSelectCharPlayerController::LobbyClassName(int32 LobbyClass)
 	case 2: return TEXT("Fairy Elf");
 	case 3: return TEXT("Magic Gladiator");
 	case 4: return TEXT("Dark Lord");
+	case 6: return TEXT("Rage Fighter");
 	default: return TEXT("Summoner");
 	}
 }
 
 int32 AAoaSelectCharPlayerController::LobbyToServerClass(int32 LobbyClass)
 {
-	// Lobby: 0 DK, 1 DW, 2 FE, 3 MG, 4 DL, 5 SU -> Server: 0 DW, 1 DK, 2 FE, 3 MG, 4 DL, 5 SU, 6 RF
+	// Lobby: 0 DK, 1 DW, 2 FE, 3 MG, 4 DL, 5 SU, 6 RF -> Server: 0 DW, 1 DK, 2 FE, 3 MG, 4 DL, 5 SU, 6 RF
 	switch (LobbyClass)
 	{
 	case 0: return 1;

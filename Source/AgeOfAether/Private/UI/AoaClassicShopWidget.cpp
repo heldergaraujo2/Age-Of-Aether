@@ -36,8 +36,16 @@ UTexture2D* UAoaClassicShopWidget::LoadLegacy(const FString& Name)
 
 void UAoaClassicShopWidget::NativeOnInitialized() { Super::NativeOnInitialized(); BuildTree(); }
 
+void UAoaClassicShopWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
+{
+	Super::NativeTick(MyGeometry, InDeltaTime);
+	ItemLayer.Tick();
+}
+
 void UAoaClassicShopWidget::NativeDestruct()
 {
+	ItemLayer.Clear();
+	PreviewMaterials.Reset();
 	if (Inventory) { Inventory->OnInventoryChanged.RemoveAll(this); }
 	if (Wallet) { Wallet->OnWalletChanged.RemoveAll(this); }
 	Super::NativeDestruct();
@@ -114,6 +122,8 @@ void UAoaClassicShopWidget::SetFeedback(const FString& Msg, bool bError)
 void UAoaClassicShopWidget::RebuildDynamic()
 {
 	if (!DynamicCanvas) { return; }
+	ItemLayer.Clear();
+	PreviewMaterials.Reset();
 	DynamicCanvas->ClearChildren();
 	const float X = KShX, Y = KShY, W = KShW;
 	const TArray<FAoaItemDefinition>& All = FAoaItemRegistry::GetDefaults();
@@ -142,17 +152,8 @@ void UAoaClassicShopWidget::RebuildDynamic()
 		// slot do icone
 		AoaClientUi::AddRect(WidgetTree, DynamicCanvas, P0 + FVector2D(8.f, 8.f), FVector2D(40.f, 40.f), FLinearColor(0.055f, 0.055f, 0.07f, 0.96f));
 		if (UTexture2D* Box = LoadLegacy(TEXT("newui_item_box"))) { AoaClientUi::AddImage(WidgetTree, DynamicCanvas, Box, P0 + FVector2D(8.f, 8.f), FVector2D(40.f, 40.f), FLinearColor(0.30f, 0.30f, 0.34f, 0.85f)); }
-		if (!D.IconTexture.IsEmpty())
-		{
-			if (UTexture2D* Icon = LoadObject<UTexture2D>(nullptr, *D.IconTexture))
-			{
-				LoadedTextures.AddUnique(Icon);
-				UImage* Img = WidgetTree->ConstructWidget<UImage>(UImage::StaticClass());
-				Img->SetBrushFromTexture(Icon, false);
-				Img->SetVisibility(ESlateVisibility::HitTestInvisible);
-				if (UCanvasPanelSlot* CS = DynamicCanvas->AddChildToCanvas(Img)) { CS->SetPosition(P0 + FVector2D(9.f, 9.f)); CS->SetSize(FVector2D(38.f, 38.f)); }
-			}
-		}
+		const int32 PreviewIndex = ItemLayer.Add(WidgetTree, DynamicCanvas, P0 + FVector2D(9.f, 9.f),
+			FVector2D(38.f, 38.f), D, FAoaItemEnhancement(), PreviewMaterials);
 		const FString Name = D.DisplayName.ToString();
 		AoaClientUi::AddText(WidgetTree, DynamicCanvas, Name.Left(20), P0 + FVector2D(54.f, 8.f), FVector2D(CardW - 60.f, 20.f), KShGold, 10, true);
 		AoaClientUi::AddText(WidgetTree, DynamicCanvas, FString::Printf(TEXT("Nv %d  |  %s"), FMath::Max(0, D.RequiredLevel), D.IsEquippable() ? TEXT("Equipavel") : TEXT("Consumivel")), P0 + FVector2D(54.f, 28.f), FVector2D(CardW - 60.f, 16.f), KShLabel, 8);
@@ -163,6 +164,7 @@ void UAoaClassicShopWidget::RebuildDynamic()
 			if (const FAoaItemDefinition* Def = FAoaItemRegistry::Find(Id)) { Info = FString::Printf(TEXT("%s - %s | Preco: %d Zen"), *Def->DisplayName.ToString(), Def->IsEquippable() ? TEXT("Equipavel") : TEXT("Consumivel"), PriceFor(*Def)); }
 			RebuildDynamic();
 		}, TEXT("row"), 1);
+		ItemLayer.Attach(PreviewIndex, InfoBtn, FString::Printf(TEXT("\n%d Zen"), PriceFor(D)));
 		if (InfoBtn) { InfoBtn->SetVisibility(ESlateVisibility::Visible); }
 	}
 	if (List.Num() == 0)

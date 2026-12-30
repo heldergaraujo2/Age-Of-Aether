@@ -50,6 +50,9 @@ struct FAoaMerchantStockEntry
 	/** Preco que o comerciante paga na venda (venda ao comerciante); <= 0 = nao compra. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Merchant")
 	int32 SellPrice = 0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Merchant")
+	FAoaItemEnhancement Enhancement;
 };
 
 USTRUCT(BlueprintType)
@@ -135,6 +138,7 @@ public:
 	/** Configuracao de fixture (laboratorio): adiciona/atualiza entrada de estoque. */
 	UFUNCTION(BlueprintCallable, Category = "Merchant")
 	void ConfigureEntry(FName DefinitionId, int32 Price, int32 StockCount, int32 SellPrice);
+	void ConfigureStockItem(FName Id, int32 Price, int32 StockCount, int32 SellPrice, const FAoaItemEnhancement& Options);
 
 	FOnAoaMerchantChanged OnMerchantChanged;
 

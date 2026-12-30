@@ -54,8 +54,16 @@ void UAoaClassicInventoryWidget::NativeOnInitialized()
 	BuildTree();
 }
 
+void UAoaClassicInventoryWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
+{
+	Super::NativeTick(MyGeometry, InDeltaTime);
+	ItemLayer.Tick();
+}
+
 void UAoaClassicInventoryWidget::NativeDestruct()
 {
+	ItemLayer.Clear();
+	PreviewMaterials.Reset();
 	if (Inventory) { Inventory->OnInventoryChanged.RemoveAll(this); }
 	if (Equipment) { Equipment->OnEquipmentChanged.RemoveAll(this); }
 	Super::NativeDestruct();
@@ -140,7 +148,7 @@ void UAoaClassicInventoryWidget::BuildTree()
 		AoaClientUi::AddImage(WidgetTree, RootCanvas, SlotTex, FVector2D(D.X, D.Y), FVector2D(D.W, D.H), FLinearColor::White);
 		UAoaClientButton* Btn = AoaClientUi::AddButton(WidgetTree, RootCanvas, TEXT(""), FVector2D(D.X, D.Y), FVector2D(D.W, D.H), [this, SlotIdx]() { HandleSlotClicked(SlotIdx); }, TEXT("row"), 1);
 		if (Btn) { Btn->SetVisibility(ESlateVisibility::Visible); }
-		FSlotVisual SV; SV.EquipSlot = D.Slot; SV.Pos = FVector2D(D.X, D.Y); SV.Size = FVector2D(D.W, D.H); SV.Icon = nullptr;
+		FSlotVisual SV; SV.EquipSlot = D.Slot; SV.Pos = FVector2D(D.X, D.Y); SV.Size = FVector2D(D.W, D.H); SV.HitButton = Btn;
 		EquipSlots.Add(SV);
 	}
 
@@ -224,8 +232,9 @@ const UAoaClassicInventoryWidget::FSlotVisual* UAoaClassicInventoryWidget::FindS
 void UAoaClassicInventoryWidget::RebuildItemLayer()
 {
 	if (!DynamicCanvas) { return; }
+	ItemLayer.Clear();
+	PreviewMaterials.Reset();
 	DynamicCanvas->ClearChildren();
-	for (FSlotVisual& S : EquipSlots) { S.Icon = nullptr; }
 	if (!Inventory) { return; }
 
 	// Equipados: icone real do item no slot correspondente
@@ -240,20 +249,10 @@ void UAoaClassicInventoryWidget::RebuildItemLayer()
 			FSlotVisual* SV = nullptr;
 			for (FSlotVisual& S : EquipSlots) { if (S.EquipSlot == ES) { SV = &S; break; } }
 			if (!SV || !Def) { continue; }
-			UTexture2D* Icon = Def->IconTexture.IsEmpty() ? nullptr : LoadObject<UTexture2D>(nullptr, *Def->IconTexture);
-			if (Icon)
-			{
-				LoadedTextures.AddUnique(Icon);
-				UImage* Img = WidgetTree->ConstructWidget<UImage>(UImage::StaticClass());
-				Img->SetBrushFromTexture(Icon, false);
-				Img->SetColorAndOpacity(FLinearColor::White);
-				Img->SetVisibility(ESlateVisibility::HitTestInvisible);
-				if (UCanvasPanelSlot* CS = DynamicCanvas->AddChildToCanvas(Img))
-				{
-					const float Pad = FMath::Max(3.f, FMath::Min(SV->Size.X, SV->Size.Y) * 0.08f);
-					CS->SetPosition(SV->Pos + FVector2D(Pad, Pad)); CS->SetSize(SV->Size - FVector2D(Pad * 2.f, Pad * 2.f));
-				}
-			}
+			const FVector2D Margin(3.f, 3.f);
+			const int32 PreviewIndex = ItemLayer.Add(WidgetTree, DynamicCanvas, SV->Pos + Margin,
+				SV->Size - Margin * 2.0, *Def, E.Enhancement, PreviewMaterials);
+			ItemLayer.Attach(PreviewIndex, SV->HitButton.Get());
 		}
 	}
 
@@ -271,20 +270,9 @@ void UAoaClassicInventoryWidget::RebuildItemLayer()
 		{
 			AoaClientUi::AddRect(WidgetTree, DynamicCanvas, P0, Sz, FLinearColor(0.95f, 0.78f, 0.30f, 0.35f));
 		}
-		UTexture2D* Icon = Def->IconTexture.IsEmpty() ? nullptr : LoadObject<UTexture2D>(nullptr, *Def->IconTexture);
-		if (Icon)
-		{
-			LoadedTextures.AddUnique(Icon);
-			UImage* Img = WidgetTree->ConstructWidget<UImage>(UImage::StaticClass());
-			Img->SetBrushFromTexture(Icon, false);
-			Img->SetColorAndOpacity(FLinearColor::White);
-			Img->SetVisibility(ESlateVisibility::HitTestInvisible);
-			if (UCanvasPanelSlot* CS = DynamicCanvas->AddChildToCanvas(Img))
-			{
-				CS->SetPosition(P0 + FVector2D(1.f, 1.f)); CS->SetSize(Sz - FVector2D(2.f, 2.f));
-			}
-		}
-		else
+		const int32 PreviewIndex = ItemLayer.Add(WidgetTree, DynamicCanvas, P0 + FVector2D(1.f, 1.f),
+			Sz - FVector2D(2.f, 2.f), *Def, Inst.Enhancement, PreviewMaterials);
+		if (PreviewIndex == INDEX_NONE)
 		{
 			AoaClientUi::AddText(WidgetTree, DynamicCanvas, Def->DisplayName.ToString().Left(2), P0, Sz, KInvGold, 10, true, ETextJustify::Center);
 		}
@@ -306,6 +294,7 @@ void UAoaClassicInventoryWidget::RebuildItemLayer()
 			AoaClientUi::AddText(WidgetTree, DynamicCanvas, TEXT("S"), P0 + FVector2D(Sz.X - 12.f, 11.f), FVector2D(12.f, 12.f), FLinearColor(0.95f, 0.55f, 0.95f), 8, true, ETextJustify::Right);
 		}
 		UAoaClientButton* Btn = AoaClientUi::AddButton(WidgetTree, DynamicCanvas, TEXT(""), P0, Sz, [this, Id = Inst.InstanceId]() { SelectItem(Id); }, TEXT("row"), 1);
+		ItemLayer.Attach(PreviewIndex, Btn);
 		if (Btn) { Btn->SetVisibility(ESlateVisibility::Visible); }
 	}
 
