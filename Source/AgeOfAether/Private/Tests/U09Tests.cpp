@@ -266,7 +266,7 @@ bool FAoaU0902Progression::RunTest(const FString&)
 	TestEqual(TEXT("XP restante 0"), P->GetCurrentXP(), 0);
 	TestEqual(TEXT("proximo 250"), P->GetXPToNext(), 250);
 	TestEqual(TEXT("3 eventos de level up"), LevelUps, 3);
-	TestEqual(TEXT("total XP 450"), P->GetTotalXP(), 450);
+	TestEqual(TEXT("total XP 450"), P->GetTotalXP(), static_cast<int64>(450));
 	TestEqual(TEXT("HP nivel 4 = 136"), Char->GetAttributes()->GetMaxHP(), 136);
 	TestEqual(TEXT("ATQ nivel 4 = 16"), Char->GetAttributes()->GetEffectiveAttack(), 16);
 	TestEqual(TEXT("DEF nivel 4 = 8"), Char->GetAttributes()->GetEffectiveDefense(), 8);
@@ -291,7 +291,7 @@ bool FAoaU0902Progression::RunTest(const FString&)
 
 	P->ResetProgression();
 	TestEqual(TEXT("reset volta ao nivel 1"), P->GetLevel(), 1);
-	TestEqual(TEXT("reset zera XP total"), P->GetTotalXP(), 0);
+	TestEqual(TEXT("reset zera XP total"), P->GetTotalXP(), static_cast<int64>(0));
 	EndU09World(World);
 	return true;
 }
@@ -311,7 +311,7 @@ bool FAoaU0903RewardsOnce::RunTest(const FString&)
 	TestNotNull(TEXT("char"), Char); TestNotNull(TEXT("manager"), Manager); TestNotNull(TEXT("enemy"), Enemy);
 	if (!Char || !Manager || !Enemy || !Def) { EndU09World(World); return false; }
 	if (Manager) { Manager->bAutoCleanup = false; }
-	// Tick unico para o LootManager assinar OnEnemyDied do inimigo recem-spawnado.
+	// Exercita tambem uma morte apos o primeiro tick. LOOT11 cobre o proprio frame de spawn.
 	TickU09World(World, 0.02f, 1);
 
 	int32 DeathEvents = 0;
@@ -325,7 +325,7 @@ bool FAoaU0903RewardsOnce::RunTest(const FString&)
 	TestTrue(TEXT("clipe de morte Act06"), Enemy->GetCurrentClipName().Contains(TEXT("Act06")));
 	TestEqual(TEXT("1 evento de morte"), DeathEvents, 1);
 	TestEqual(TEXT("DeathHandledCount 1"), Enemy->DeathHandledCount, 1);
-	TestEqual(TEXT("XP concedido ao jogador"), Char->GetProgression()->GetTotalXP(), EnemyXP);
+	TestEqual(TEXT("XP concedido ao jogador"), Char->GetProgression()->GetTotalXP(), static_cast<int64>(EnemyXP));
 	TestTrue(TEXT("flag de recompensa"), Enemy->bRewardsGranted);
 	TestTrue(TEXT("flag de loot"), Enemy->bLootGenerated);
 	TestTrue(TEXT("loot gerado pelo menos 1"), Manager && Manager->GetActiveLootCount() >= 1);
@@ -347,7 +347,7 @@ bool FAoaU0903RewardsOnce::RunTest(const FString&)
 	Enemy->GrantRewardsOnce();
 	Enemy->OnEnemyDied.Broadcast(Enemy);
 	const TArray<AAoaLootEntity*> Again = Manager ? Manager->GenerateLootForEnemy(Enemy, Char->GetPlayerId(), 55.0) : TArray<AAoaLootEntity*>();
-	TestEqual(TEXT("XP continua 20"), Char->GetProgression()->GetTotalXP(), EnemyXP);
+	TestEqual(TEXT("XP continua 20"), Char->GetProgression()->GetTotalXP(), static_cast<int64>(EnemyXP));
 	TestEqual(TEXT("DeathHandledCount continua 1"), Enemy->DeathHandledCount, 1);
 	TestEqual(TEXT("loot nao duplicou"), Manager ? Manager->GetActiveLootCount() : -1, LootAfterFirst);
 	TestEqual(TEXT("GenerateLoot repetido retorna vazio"), Again.Num(), 0);
@@ -358,7 +358,7 @@ bool FAoaU0903RewardsOnce::RunTest(const FString&)
 	{
 		TickU09World(World, 0.02f, 1);
 		Enemy2->GetAttributes()->ApplyIncomingDamage(100000);
-		TestEqual(TEXT("segundo inimigo concede XP"), Char->GetProgression()->GetTotalXP(), EnemyXP * 2);
+		TestEqual(TEXT("segundo inimigo concede XP"), Char->GetProgression()->GetTotalXP(), static_cast<int64>(EnemyXP * 2));
 		TestTrue(TEXT("loot do segundo inimigo gerado"), Manager && Manager->GetActiveLootCount() > LootAfterFirst);
 	}
 	EndU09World(World);
@@ -610,7 +610,7 @@ bool FAoaU0907DeathRespawn::RunTest(const FString&)
 	TestEqual(TEXT("MP cheio"), Char->GetAttributes()->GetCurrentMana(), Char->GetAttributes()->GetMaxMana());
 	TestTrue(TEXT("vivo"), Char->GetAttributes()->IsAlive());
 	TestEqual(TEXT("DeathCount 1 apos respawn"), Char->GetDeathCount(), 1);
-	TestEqual(TEXT("XP preservado"), Char->GetProgression()->GetTotalXP(), 40);
+	TestEqual(TEXT("XP preservado"), Char->GetProgression()->GetTotalXP(), static_cast<int64>(40));
 	TestEqual(TEXT("inventario preservado"), Char->GetInventory()->GetOccupiedCellCount(), InvCellsBefore);
 	TestTrue(TEXT("revisao do inventario sem perda"), Char->GetInventory()->QuerySnapshot().Revision >= InvRevBefore);
 	TestTrue(TEXT("equipamento preservado"), Char->GetEquipment()->HasEquipped(EAoaEquipmentSlot::Weapon));
@@ -771,7 +771,7 @@ bool FAoaU0910InventoryFull::RunTest(const FString&)
 		TestEqual(TEXT("revisao do inventario intacta"), After.Revision, RevBefore);
 		TestEqual(TEXT("inventario continua 64/64"), Char->GetInventory()->GetOccupiedCellCount(), 64);
 		// XP da morte nao depende da coleta
-		TestEqual(TEXT("XP concedido mesmo com inventario cheio"), Char->GetProgression()->GetTotalXP(), Enemy->GetEffectiveXP());
+		TestEqual(TEXT("XP concedido mesmo com inventario cheio"), Char->GetProgression()->GetTotalXP(), static_cast<int64>(Enemy->GetEffectiveXP()));
 	}
 	EndU09World(World);
 	return true;

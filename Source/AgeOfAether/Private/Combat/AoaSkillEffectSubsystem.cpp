@@ -230,6 +230,7 @@ FString UAoaSkillEffectSubsystem::ApplySkillEffect(AActor* Attacker, AActor* Tar
 		FActiveEffect E;
 		E.Target = Target;
 		E.Type = TEXT("dot");
+		E.Source = Attacker;
 		E.RuleId = Rule->Id;
 		E.Label = Rule->Label;
 		E.Remaining = Rule->Duration;
@@ -245,7 +246,7 @@ FString UAoaSkillEffectSubsystem::ApplySkillEffect(AActor* Attacker, AActor* Tar
 		if (!Target || Rule->Duration <= 0.0) { return FString(); }
 		AAoaEnemyActor* Enemy = Cast<AAoaEnemyActor>(Target);
 		if (!Enemy) { return FString(); }
-		Enemy->SetSlowPercent(static_cast<float>(Rule->Amount));
+		Enemy->SetSlowPercent(FMath::Max(Enemy->GetSlowPercent(), static_cast<float>(Rule->Amount)));
 		FActiveEffect E;
 		E.Target = Target;
 		E.Type = TEXT("slow");
@@ -328,7 +329,7 @@ void UAoaSkillEffectSubsystem::Tick(float DeltaTime)
 			int32 Guard = 0;
 			while (Now + 1e-6 >= A.NextTick && A.Remaining > 0.0 && Attr->IsAlive() && Guard++ < 32)
 			{
-				const int32 Applied = Attr->ApplyIncomingDamage(A.TickRaw, FAoaCombatParams());
+				const int32 Applied = Attr->ApplyIncomingDamage(A.TickRaw, FAoaCombatParams(), A.Source);
 				TotalDotDamage += Applied;
 				++TotalDotTicks;
 				++A.Ticks;
@@ -345,7 +346,18 @@ void UAoaSkillEffectSubsystem::Tick(float DeltaTime)
 			else if (A.Type == TEXT("temp_defense")) { Attr->AddTempDefense(-A.Delta); }
 			else if (A.Type == TEXT("slow"))
 			{
-				if (AAoaEnemyActor* Enemy = Cast<AAoaEnemyActor>(T)) { Enemy->SetSlowPercent(0.f); }
+				if (AAoaEnemyActor* Enemy = Cast<AAoaEnemyActor>(T))
+				{
+					int32 Strongest = 0;
+					for (const FActiveEffect& Other : Active)
+					{
+						if (Other.Remaining > 0.0 && Other.Target.Get() == T && Other.Type == TEXT("slow"))
+						{
+							Strongest = FMath::Max(Strongest, Other.Delta);
+						}
+					}
+					Enemy->SetSlowPercent(static_cast<float>(Strongest));
+				}
 			}
 			Active.RemoveAt(i);
 		}

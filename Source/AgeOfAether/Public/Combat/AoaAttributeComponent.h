@@ -129,7 +129,12 @@ public:
 	 * Aplica dano bruto com mitigacao pela defesa efetiva e clamp em [0, MaxHP].
 	 * Retorno = dano efetivamente aplicado (HP perdido). Em morte: OnDeath emitido UMA vez.
 	 */
-	int32 ApplyIncomingDamage(int32 RawDamage, const FAoaCombatParams& Params = FAoaCombatParams());
+	int32 ApplyIncomingDamage(int32 RawDamage, const FAoaCombatParams& Params = FAoaCombatParams(),
+		TWeakObjectPtr<AActor> Source = {});
+
+	/** Preserva o autor do golpe mesmo quando a morte e notificada dentro da aplicacao do dano. */
+	int32 ApplyFinalDamageFrom(int32 FinalDamage, TWeakObjectPtr<AActor> Source);
+	TWeakObjectPtr<AActor> GetKillingSource() const { return KillingSource; }
 
 	/** Aplica dano ja mitigado (ex.: ataque com Ignore Defense da Arvore Master) com o mesmo tratamento de vida/morte. */
 	UFUNCTION(BlueprintCallable, Category = "Attributes")
@@ -176,6 +181,7 @@ protected:
 	int32 CurrentMana = 60;
 	bool bAlive = true;
 	int32 LastOverkill = 0;
+	TWeakObjectPtr<AActor> KillingSource;
 	int32 TempAttackBonus = 0;
 	int32 TempDefenseBonus = 0;
 };

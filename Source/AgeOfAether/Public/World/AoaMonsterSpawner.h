@@ -88,8 +88,7 @@ protected:
 	UPROPERTY()
 	TArray<TObjectPtr<AAoaEnemyActor>> AliveEnemies;
 
-	UPROPERTY()
-	TArray<TObjectPtr<AAoaEnemyActor>> DeadEnemies;
+	uint32 SpawnSequence = 0;
 
 	FRandomStream Rng;
 	int32 PendingRespawns = 0;

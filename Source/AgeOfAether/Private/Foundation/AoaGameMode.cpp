@@ -19,6 +19,7 @@
 #include "Events/AoaEventInstanceLibrary.h"
 #include "Kismet/GameplayStatics.h"
 #include "World/AoaMonsterSpawner.h"
+#include "Loot/AoaLootManager.h"
 #include "World/AoaMonsterDefinition.h"
 #include "UI/AoaClientLobbyWidget.h"
 #include "Persistence/AoaSaveSubsystem.h"
@@ -39,6 +40,16 @@ AAoaGameMode::AAoaGameMode()
 void AAoaGameMode::BeginPlay()
 {
 	Super::BeginPlay();
+	if (UWorld* World = GetWorld())
+	{
+		if (World->GetMapName().Contains(TEXT("WorldOpen")) || World->GetMapName().Contains(TEXT("L_AoA_Event_")))
+		{
+			if (!AAoaLootManager::EnsureForWorld(World))
+			{
+				UE_LOG(LogTemp, Error, TEXT("AoaLoot: falha ao preparar gerenciador no mapa %s"), *World->GetMapName());
+			}
+		}
+	}
 	// P-UE-35: no executavel empacotado, -AoaPerfPoint=nome,x,y,z leva o pawn a um ponto de medicao.
 	PerfPointSpec.Empty();
 	FParse::Value(FCommandLine::Get(), TEXT("AoaPerfPoint="), PerfPointSpec);

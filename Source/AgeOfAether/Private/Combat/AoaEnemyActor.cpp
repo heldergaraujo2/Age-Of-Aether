@@ -1,4 +1,5 @@
 #include "Combat/AoaEnemyActor.h"
+#include "Combat/AoaCombatVisibility.h"
 #include "Combat/AoaAttributeComponent.h"
 #include "Combat/AoaCombatComponent.h"
 #include "Character/AoaCharacter.h"
@@ -396,12 +397,13 @@ void AAoaEnemyActor::HandleDeath(UAoaAttributeComponent* Victim)
 	if (AAoaMonsterAIController* MC = Cast<AAoaMonsterAIController>(GetController())) { MC->StopAIMove(); }
 	PlayDeathFeedback();
 	SpawnDeathVfx();
+	RewardPlayer = ResolveRewardPlayer();
 	GrantRewardsOnce();
 	OnEnemyDied.Broadcast(this);
 	if (UWorld* World = GetWorld())
 	{
-		AAoaCharacter* Player = FindPlayer();
-		if (Player)
+		AAoaCharacter* Player = GetRewardPlayer();
+		if (Player && !Player->IsPlayerDead() && Player->GetAttributes() && Player->GetAttributes()->IsAlive())
 		{
 			if (UAoaEventSubsystem* Events = World->GetSubsystem<UAoaEventSubsystem>())
 			{
@@ -419,12 +421,37 @@ void AAoaEnemyActor::HandleDeath(UAoaAttributeComponent* Victim)
 	}
 }
 
+AAoaCharacter* AAoaEnemyActor::GetRewardPlayer() const
+{
+	return RewardPlayer.Get();
+}
+
+AAoaCharacter* AAoaEnemyActor::ResolveRewardPlayer() const
+{
+	if (!Attributes || !GetWorld()) { return nullptr; }
+	const TWeakObjectPtr<AActor> Source = Attributes->GetKillingSource();
+	if (Source.IsValid() || Source.IsStale())
+	{
+		// Um efeito de um jogador que saiu nunca transfere o abate a outro jogador.
+		return Cast<AAoaCharacter>(Source.Get());
+	}
+
+	// Dano sem autor dos laboratorios legados. Nunca escolher por distancia entre varios jogadores.
+	AAoaCharacter* OnlyPlayer = nullptr;
+	for (TActorIterator<AAoaCharacter> It(GetWorld()); It; ++It)
+	{
+		if (OnlyPlayer) { return nullptr; }
+		OnlyPlayer = *It;
+	}
+	return OnlyPlayer;
+}
+
 void AAoaEnemyActor::GrantRewardsOnce()
 {
-	if (bRewardsGranted) { return; }
+	if (!bDeathHandled || bRewardsGranted) { return; }
 	bRewardsGranted = true;
 	if (EffectiveXP <= 0) { return; }
-	AAoaCharacter* Player = FindPlayer();
+	AAoaCharacter* Player = GetRewardPlayer();
 	if (Player && !Player->IsPlayerDead() && Player->GetAttributes() && Player->GetAttributes()->IsAlive())
 	{
 		Player->GrantXP(EffectiveXP);
@@ -475,14 +502,8 @@ bool AAoaEnemyActor::HasLineOfSightTo(AActor* Other) const
 	const float HalfHeight = Capsule ? Capsule->GetScaledCapsuleHalfHeight() : 80.f;
 	const FVector Start = GetActorLocation() + FVector(0.f, 0.f, HalfHeight + 20.f);
 	const FVector End = Other->GetActorLocation() + FVector(0.f, 0.f, 50.f);
-	FCollisionQueryParams Params(SCENE_QUERY_STAT(AoaMonsterLOS), false, this);
-	Params.AddIgnoredActor(Other);
 	FHitResult Hit;
-	if (GetWorld()->LineTraceSingleByChannel(Hit, Start, End, ECC_Visibility, Params))
-	{
-		return false;
-	}
-	return true;
+	return !AoaCombatVisibility::IsBlocked(*GetWorld(), Start, End, this, Other, Hit);
 }
 
 void AAoaEnemyActor::FaceLocation(const FVector& Loc, float DeltaSeconds)
@@ -585,7 +606,8 @@ void AAoaEnemyActor::MoveTowards(const FVector& Dest, float AcceptanceRadius)
 	if (Dist > SteerAcceptance)
 	{
 		const FVector Dir = Delta / Dist;
-		const float Step = FMath::Min(MoveSpeedCm * World->GetDeltaSeconds(), Dist - SteerAcceptance);
+		const float Speed = MoveSpeedCm * (1.f - CurrentSlowPercent / 100.f);
+		const float Step = FMath::Min(Speed * World->GetDeltaSeconds(), Dist - SteerAcceptance);
 		FHitResult Hit;
 		AddActorWorldOffset(Dir * Step, true, &Hit);
 		FHitResult GHit;

@@ -1248,4 +1248,5 @@ protected:
 	double GetNowSeconds() const;
 	AAoaMerchantActor* FindNearestMerchant(float MaxDistance = 600.f) const;
 	class AAoaEnemyActor* FindNearestLivingEnemy() const;
+	AAoaEnemyActor* ResolveCombatTarget(FName SkillId) const;
 };

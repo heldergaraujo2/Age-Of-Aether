@@ -182,7 +182,9 @@ private:
 	void HandlePetItemInfo(FTcpClient& Client, const uint8* P, int32 Size);
 	void HandleNameCheck(FTcpClient& Client, const uint8* P, int32 Size);
 	void HandleNameChange(FTcpClient& Client, const uint8* P, int32 Size);
-	void HandleCharInfoSave(const uint8* P, int32 Size);
+	friend class FAoaCharacterMirrorTest;
+	static void ApplyCharacterFields(FDataAccount& Acc, FDataCharacter& C, const uint8* P, bool bHadChar, bool bMirror);
+	void HandleCharInfoSave(const uint8* P, int32 Size, bool bMirror);
 	void HandleInventorySave(const uint8* P, int32 Size);
 	void HandleOptionSave(const uint8* P, int32 Size);
 	void HandleWarehouseGet(FTcpClient& Client, const uint8* P, int32 Size);

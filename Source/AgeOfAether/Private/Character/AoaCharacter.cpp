@@ -892,7 +892,7 @@ FString AAoaCharacter::ProcessClickAtScreenPosition(float ScreenX, float ScreenY
 				const double Dist = FVector::Dist(GetActorLocation(), Enemy->GetActorLocation());
 				const FAoaSkillDef* Basic = Combat ? Combat->FindSkill(FAoaSkillRegistry::BasicAttackId) : nullptr;
 				const float BasicRange = Basic ? Basic->RangeCm : 250.f;
-				if (Dist <= static_cast<double>(BasicRange) + 40.0 && Combat)
+				if (Dist <= static_cast<double>(BasicRange) + 0.01 && Combat)
 				{
 					const FAoaCombatResult R = Combat->ExecuteAttack(FAoaSkillRegistry::BasicAttackId, Enemy, GetNowSeconds());
 					if (R.bSuccess) { LastCombatTime = GetNowSeconds(); }
@@ -1512,6 +1512,7 @@ void AAoaCharacter::HandlePlayerDeath(UAoaAttributeComponent* Victim)
 {
 	if (bPlayerDead) { return; }
 	bPlayerDead = true;
+	CurrentTarget = nullptr;
 	++DeathCount;
 	CancelClickMove(true);
 	const double Now = GetNowSeconds();
@@ -5556,7 +5557,7 @@ FString AAoaCharacter::DevU12Command(const FString& Command)
 			const TArray<EAoaEquipmentSlot> Slots = { EAoaEquipmentSlot::Weapon, EAoaEquipmentSlot::Shield, EAoaEquipmentSlot::Helm, EAoaEquipmentSlot::Armor, EAoaEquipmentSlot::Pants, EAoaEquipmentSlot::Gloves, EAoaEquipmentSlot::Boots, EAoaEquipmentSlot::Wings };
 			for (EAoaEquipmentSlot S : Slots) { if (Equipment->HasEquipped(S)) { ++EquippedCount; } }
 		}
-		return FString::Printf(TEXT("exists=%d path=%s | level=%d xp=%d totalXP=%d wallet=%lld inv=%d cells=%d equip=%d loc=(%.0f,%.0f,%.0f)"), (Save && Save->DoesSaveExist(TEXT("quick"))) ? 1 : 0, Save ? *Save->GetSlotPath(TEXT("quick")) : TEXT(""), CharacterLevel, Progression ? Progression->GetCurrentXP() : 0, Progression ? Progression->GetTotalXP() : 0, Wallet ? Wallet->GetBalance() : int64(0), Inventory ? Inventory->GetInstanceCount() : 0, Inventory ? Inventory->GetOccupiedCellCount() : 0, EquippedCount, GetActorLocation().X, GetActorLocation().Y, GetActorLocation().Z);
+		return FString::Printf(TEXT("exists=%d path=%s | level=%d xp=%d totalXP=%lld wallet=%lld inv=%d cells=%d equip=%d loc=(%.0f,%.0f,%.0f)"), (Save && Save->DoesSaveExist(TEXT("quick"))) ? 1 : 0, Save ? *Save->GetSlotPath(TEXT("quick")) : TEXT(""), CharacterLevel, Progression ? Progression->GetCurrentXP() : 0, Progression ? Progression->GetTotalXP() : 0, Wallet ? Wallet->GetBalance() : int64(0), Inventory ? Inventory->GetInstanceCount() : 0, Inventory ? Inventory->GetOccupiedCellCount() : 0, EquippedCount, GetActorLocation().X, GetActorLocation().Y, GetActorLocation().Z);
 	}
 	return TEXT("Cmd desconhecido (save, load, delete, status)");
 }
@@ -5845,10 +5846,11 @@ void AAoaCharacter::DevDiscardFirst()
 
 void AAoaCharacter::TryCollectNearestLoot()
 {
+	if (bPlayerDead || !Inventory || !GetWorld()) { return; }
 	AAoaLootManager* Manager = nullptr;
 	for (TActorIterator<AAoaLootManager> It(GetWorld()); It; ++It) { Manager = *It; break; }
 	if (!Manager) { Notify(TEXT("Sem gerenciador de loot no mapa"), 2.5f); return; }
-	AAoaLootEntity* Entity = Manager->FindNearestActiveLoot(GetActorLocation());
+	AAoaLootEntity* Entity = Manager->FindForCollection(GetActorLocation(), PlayerId, GetNowSeconds(), *Inventory);
 	if (!Entity) { Notify(TEXT("Nenhum loot por perto"), 2.5f); return; }
 	const FString Summary = Entity->GetLootSummary();
 	const FAoaLootResult R = Manager->TryCollect(Entity, Inventory, GetActorLocation(), PlayerId, GetNowSeconds());
@@ -5868,10 +5870,22 @@ AAoaEnemyActor* AAoaCharacter::FindNearestLivingEnemy() const
 	return Best;
 }
 
+AAoaEnemyActor* AAoaCharacter::ResolveCombatTarget(FName SkillId) const
+{
+	AAoaEnemyActor* Selected = GetCurrentTarget();
+	const FAoaSkillDef* Skill = Combat ? Combat->FindSkill(SkillId) : nullptr;
+	if (Selected && Skill && Selected->GetAttributes() && Selected->GetAttributes()->IsAlive()
+		&& FVector::Dist(GetActorLocation(), Selected->GetActorLocation()) <= static_cast<double>(Skill->RangeCm) + 0.01)
+	{
+		return Selected;
+	}
+	return FindNearestLivingEnemy();
+}
+
 void AAoaCharacter::TryBasicAttackNearest()
 {
 	if (bPlayerDead) { Notify(TEXT("Voce esta morto - aguarde o respawn"), 2.0f); return; }
-	AAoaEnemyActor* Enemy = FindNearestLivingEnemy();
+	AAoaEnemyActor* Enemy = ResolveCombatTarget(FAoaSkillRegistry::BasicAttackId);
 	if (!Enemy) { Notify(TEXT("Ataque sem alvo vivo"), 2.5f); return; }
 	CurrentTarget = Enemy;
 	const FAoaCombatResult R = Combat->ExecuteAttack(FAoaSkillRegistry::BasicAttackId, Enemy, GetNowSeconds());
@@ -5890,12 +5904,12 @@ void AAoaCharacter::TryBasicAttackNearest()
 void AAoaCharacter::TryUseSkillNearest()
 {
 	if (bPlayerDead) { Notify(TEXT("Voce esta morto - aguarde o respawn"), 2.0f); return; }
-	AAoaEnemyActor* Enemy = FindNearestLivingEnemy();
-	if (!Enemy) { Notify(TEXT("Habilidade sem alvo vivo"), 2.5f); return; }
-	CurrentTarget = Enemy;
 	const bool bUseSelected = !SelectedSkillId.IsNone() && Combat->FindSkill(SelectedSkillId) != nullptr;
 	// UE-CP-121: sem skill selecionada, usa o slot 1 do hotbar (se atribuido) ou o Golpe Ardosiano
 	const FName CastId = bUseSelected ? SelectedSkillId : (!SkillSlots[0].IsNone() ? SkillSlots[0] : FAoaSkillRegistry::ArdosianStrikeId);
+	AAoaEnemyActor* Enemy = ResolveCombatTarget(CastId);
+	if (!Enemy) { Notify(TEXT("Habilidade sem alvo vivo"), 2.5f); return; }
+	CurrentTarget = Enemy;
 	const FAoaCombatResult R = Combat->ExecuteAttack(CastId, Enemy, GetNowSeconds());
 	if (!R.bSuccess)
 	{

@@ -105,6 +105,9 @@ class AAoaLootManager : public AActor
 public:
 	AAoaLootManager();
 
+	/** O mapa pode ter um gerenciador com parametros definidos pelo designer. */
+	static AAoaLootManager* EnsureForWorld(UWorld* World);
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Loot")
 	float CollectRangeCm = 250.f;
 
@@ -139,6 +142,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Loot")
 	AAoaLootEntity* FindNearestActiveLoot(const FVector& From) const;
 
+	/** F12 ignora loot de terceiros, expirado e fora do alcance. Prefere uma pilha que caiba. */
+	AAoaLootEntity* FindForCollection(const FVector& From, const FGuid& CollectorId,
+		double NowSeconds, const UAoaInventoryComponent& Inventory) const;
+
 	const TArray<TObjectPtr<AAoaLootEntity>>& GetActiveLoot() const { return ActiveLoot; }
 
 	FOnAoaLootEvent OnLootSpawned;
@@ -150,12 +157,10 @@ protected:
 	virtual void Tick(float DeltaSeconds) override;
 	virtual void BeginPlay() override;
 
-	void EnsureEnemySubscriptions();
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+	void ObserveSpawn(AActor* Actor);
 	void HandleEnemyDied(AAoaEnemyActor* Enemy);
-	FGuid FindPlayerOwnerId() const;
-
-	UPROPERTY()
-	TArray<TWeakObjectPtr<AAoaEnemyActor>> BoundEnemies;
+	FDelegateHandle SpawnHandle;
 
 	UPROPERTY()
 	TArray<TObjectPtr<AAoaLootEntity>> ActiveLoot;

@@ -55,7 +55,7 @@ void FAoaLootTableRegistry::RollForGrade(int32 Seed, int32 Grade, TArray<FName>&
 	TArray<FName> GradeIds;
 	UAoaBalanceLibrary::GradeItemIds(G, GradeIds);
 	if (GradeIds.Num() == 0) { return; }
-	FRandomStream GradeStream(Seed * 31 + G * 7 + 17);
+	FRandomStream GradeStream(static_cast<int32>(static_cast<uint32>(Seed) * 31u + static_cast<uint32>(G) * 7u + 17u));
 	const int32 Pick = GradeStream.RandRange(0, GradeIds.Num() - 1);
 	if (GradeIds.IsValidIndex(Pick) && FAoaItemRegistry::Find(GradeIds[Pick]))
 	{
@@ -67,58 +67,62 @@ void FAoaLootTableRegistry::RollForGrade(int32 Seed, int32 Grade, TArray<FName>&
 AAoaLootManager::AAoaLootManager()
 {
 	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.TickInterval = 0.5f; // A expiracao tambem e validada na coleta.
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
+}
+
+AAoaLootManager* AAoaLootManager::EnsureForWorld(UWorld* World)
+{
+	if (!World) { return nullptr; }
+	for (TActorIterator<AAoaLootManager> It(World); It; ++It)
+	{
+		if (IsValid(*It)) { return *It; }
+	}
+	return World->SpawnActor<AAoaLootManager>(FVector::ZeroVector, FRotator::ZeroRotator);
 }
 
 void AAoaLootManager::BeginPlay()
 {
 	Super::BeginPlay();
-	EnsureEnemySubscriptions();
-}
-
-void AAoaLootManager::EnsureEnemySubscriptions()
-{
-	if (!bAutoLootOnEnemyDeath || !GetWorld()) { return; }
-	for (TActorIterator<AAoaEnemyActor> It(GetWorld()); It; ++It)
+	if (UWorld* World = GetWorld())
 	{
-		AAoaEnemyActor* Enemy = *It;
-		if (!Enemy) { continue; }
-		const bool bAlready = BoundEnemies.ContainsByPredicate([Enemy](const TWeakObjectPtr<AAoaEnemyActor>& W) { return W.Get() == Enemy; });
-		if (!bAlready)
-		{
-			Enemy->OnEnemyDied.AddUObject(this, &AAoaLootManager::HandleEnemyDied);
-			BoundEnemies.Add(Enemy);
-		}
+		SpawnHandle = World->AddOnActorSpawnedHandler(
+			FOnActorSpawned::FDelegate::CreateUObject(this, &AAoaLootManager::ObserveSpawn));
+		for (TActorIterator<AAoaEnemyActor> It(World); It; ++It) { ObserveSpawn(*It); }
 	}
 }
 
-FGuid AAoaLootManager::FindPlayerOwnerId() const
+void AAoaLootManager::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
-	if (const UWorld* World = GetWorld())
+	if (UWorld* World = GetWorld())
 	{
-		for (TActorIterator<AAoaCharacter> It(World); It; ++It)
-		{
-			if (It->GetPlayerId().IsValid()) { return It->GetPlayerId(); }
-		}
+		World->RemoveOnActorSpawnedHandler(SpawnHandle);
+		SpawnHandle.Reset();
+		for (TActorIterator<AAoaEnemyActor> It(World); It; ++It) { It->OnEnemyDied.RemoveAll(this); }
 	}
-	return FGuid();
+	Super::EndPlay(EndPlayReason);
+}
+
+void AAoaLootManager::ObserveSpawn(AActor* Actor)
+{
+	AAoaEnemyActor* Enemy = Cast<AAoaEnemyActor>(Actor);
+	if (Enemy && !Enemy->OnEnemyDied.IsBoundToObject(this))
+	{
+		Enemy->OnEnemyDied.AddUObject(this, &AAoaLootManager::HandleEnemyDied);
+	}
 }
 
 void AAoaLootManager::HandleEnemyDied(AAoaEnemyActor* Enemy)
 {
 	if (!bAutoLootOnEnemyDeath || !Enemy || !GetWorld()) { return; }
+	AAoaCharacter* Player = Enemy->GetRewardPlayer();
+	if (!Player || Player->IsPlayerDead() || !Player->GetPlayerId().IsValid()) { return; }
 	const double Now = static_cast<double>(GetWorld()->GetTimeSeconds());
-	const FGuid OwnerId = FindPlayerOwnerId();
-	const TArray<AAoaLootEntity*> Spawned = GenerateLootForEnemy(Enemy, OwnerId, Now);
+	const TArray<AAoaLootEntity*> Spawned = GenerateLootForEnemy(Enemy, Player->GetPlayerId(), Now);
 	if (Spawned.Num() > 0)
 	{
 		UE_LOG(LogTemp, Log, TEXT("AoaLoot: morte de %s gerou %d entidade(s) de loot (auto, uma vez)"), *Enemy->GetEnemyDisplayName(), Spawned.Num());
-		// feedback no HUD do jogador (apresentacao apenas)
-		for (TActorIterator<AAoaCharacter> It(GetWorld()); It; ++It)
-		{
-			It->Notify(FString::Printf(TEXT("Loot no chao: %s"), *Spawned[0]->GetLootSummary()), 3.0f);
-			break;
-		}
+		Player->Notify(FString::Printf(TEXT("Loot no chao: %s"), *Spawned[0]->GetLootSummary()), 3.0f);
 	}
 }
 
@@ -126,7 +130,6 @@ void AAoaLootManager::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	if (!HasActorBegunPlay()) { return; }
-	EnsureEnemySubscriptions();
 	if (bAutoCleanup)
 	{
 		if (UWorld* World = GetWorld())
@@ -255,18 +258,28 @@ TArray<AAoaLootEntity*> AAoaLootManager::GenerateLootForEnemy(AAoaEnemyActor* En
 
 FAoaLootResult AAoaLootManager::TryCollect(AAoaLootEntity* Entity, UAoaInventoryComponent* Inventory, const FVector& CollectorLocation, const FGuid& OwnerId, double NowSeconds, const FGuid& OpId)
 {
-	const FString Sig = FString::Printf(TEXT("Collect|%s"), Entity ? *Entity->LootId.ToString() : TEXT("none"));
+	if (!IsValid(Inventory) || !IsValid(Entity) || !FMath::IsFinite(NowSeconds) || CollectorLocation.ContainsNaN())
+	{
+		return FAoaLootResult::MakeError(EAoaLootOp::InvalidRequest, TEXT("coleta invalida"));
+	}
+	const FString Sig = FString::Printf(TEXT("Collect|%s|%s|%u"), *Entity->LootId.ToString(), *OwnerId.ToString(), Inventory->GetUniqueID());
 	FAoaLootResult Replay;
 	if (TryReplayOp(OpId, Sig, Replay)) { return Replay; }
 
-	if (!Inventory || !Entity) { return FAoaLootResult::MakeError(EAoaLootOp::InvalidRequest, TEXT("entidade ou inventario ausente")); }
+	if (const AAoaCharacter* Collector = Cast<AAoaCharacter>(Inventory->GetOwner()))
+	{
+		if (Collector->GetPlayerId() != OwnerId || Collector->IsPlayerDead())
+		{
+			return FAoaLootResult::MakeError(EAoaLootOp::NotOwner, TEXT("coletor invalido"));
+		}
+	}
 	if (Entity->bCollected) { return FAoaLootResult::MakeError(EAoaLootOp::AlreadyCollected, TEXT("loot ja coletado")); }
 	if (!ActiveLoot.Contains(Entity)) { return FAoaLootResult::MakeError(EAoaLootOp::LootNotFound, TEXT("entidade nao pertence a este gerenciador")); }
 	if (NowSeconds >= Entity->ExpireAtSeconds)
 	{
 		return FAoaLootResult::MakeError(EAoaLootOp::Expired, TEXT("loot expirado"));
 	}
-	if (OwnerId.IsValid() && Entity->OwnerId.IsValid() && Entity->OwnerId != OwnerId)
+	if (Entity->OwnerId.IsValid() && Entity->OwnerId != OwnerId)
 	{
 		return FAoaLootResult::MakeError(EAoaLootOp::NotOwner, TEXT("loot pertence a outro jogador"));
 	}
@@ -313,11 +326,22 @@ FAoaLootResult AAoaLootManager::TryCollect(AAoaLootEntity* Entity, UAoaInventory
 
 FAoaLootResult AAoaLootManager::TryDiscard(UAoaInventoryComponent* Inventory, const FGuid& InstanceId, int32 Quantity, const FVector& DropLocation, const FGuid& OwnerId, double NowSeconds, const FGuid& OpId)
 {
-	const FString Sig = FString::Printf(TEXT("Discard|%s|%d"), *InstanceId.ToString(), Quantity);
+	const FString Sig = FString::Printf(TEXT("Discard|%s|%d|%s|%u"), *InstanceId.ToString(), Quantity,
+		*OwnerId.ToString(), IsValid(Inventory) ? Inventory->GetUniqueID() : 0u);
 	FAoaLootResult Replay;
 	if (TryReplayOp(OpId, Sig, Replay)) { return Replay; }
 
-	if (!Inventory) { return FAoaLootResult::MakeError(EAoaLootOp::InvalidRequest, TEXT("inventario ausente")); }
+	if (!IsValid(Inventory) || !FMath::IsFinite(NowSeconds) || DropLocation.ContainsNaN())
+	{
+		return FAoaLootResult::MakeError(EAoaLootOp::InvalidRequest, TEXT("descarte invalido"));
+	}
+	if (const AAoaCharacter* Player = Cast<AAoaCharacter>(Inventory->GetOwner()))
+	{
+		if (Player->GetPlayerId() != OwnerId || Player->IsPlayerDead())
+		{
+			return FAoaLootResult::MakeError(EAoaLootOp::NotOwner, TEXT("jogador invalido para descarte"));
+		}
+	}
 	const FAoaItemInstance* Found = Inventory->FindById(InstanceId);
 	if (!Found)
 	{
@@ -364,7 +388,7 @@ int32 AAoaLootManager::CleanupExpired(double NowSeconds)
 	for (int32 i = ActiveLoot.Num() - 1; i >= 0; --i)
 	{
 		AAoaLootEntity* Entity = ActiveLoot[i];
-		if (!Entity) { ActiveLoot.RemoveAt(i); continue; }
+		if (!IsValid(Entity)) { ActiveLoot.RemoveAt(i); continue; }
 		if (NowSeconds >= Entity->ExpireAtSeconds)
 		{
 			const FName DefId = Entity->DefinitionId;
@@ -378,9 +402,11 @@ int32 AAoaLootManager::CleanupExpired(double NowSeconds)
 	// poda registros coletados antigos (nao toca inventario nem entidades ativas)
 	for (int32 i = CollectedLoot.Num() - 1; i >= 0; --i)
 	{
-		if (!CollectedLoot[i] || NowSeconds >= CollectedLoot[i]->ExpireAtSeconds + 60.0)
+		if (!IsValid(CollectedLoot[i].Get()) || NowSeconds >= CollectedLoot[i]->ExpireAtSeconds + 60.0)
 		{
+			AAoaLootEntity* Collected = CollectedLoot[i].Get();
 			CollectedLoot.RemoveAt(i);
+			if (IsValid(Collected)) { Collected->Destroy(); }
 		}
 	}
 	return Removed;
@@ -399,9 +425,39 @@ AAoaLootEntity* AAoaLootManager::FindNearestActiveLoot(const FVector& From) cons
 	double BestDist = TNumericLimits<double>::Max();
 	for (const TObjectPtr<AAoaLootEntity>& E : ActiveLoot)
 	{
-		if (!E || E->bCollected) { continue; }
+		if (!IsValid(E.Get()) || E->bCollected) { continue; }
 		const double D = FVector::Dist(From, E->GetActorLocation());
 		if (D < BestDist) { BestDist = D; Best = E; }
 	}
 	return Best;
+}
+
+AAoaLootEntity* AAoaLootManager::FindForCollection(const FVector& From, const FGuid& CollectorId,
+	double NowSeconds, const UAoaInventoryComponent& Inventory) const
+{
+	AAoaLootEntity* Best = nullptr;
+	AAoaLootEntity* NearestFull = nullptr;
+	double BestSq = FMath::Square(static_cast<double>(CollectRangeCm) + 0.01);
+	double FullSq = BestSq;
+	for (const TObjectPtr<AAoaLootEntity>& Entry : ActiveLoot)
+	{
+		AAoaLootEntity* E = Entry.Get();
+		if (!IsValid(E) || E->bCollected || NowSeconds >= E->ExpireAtSeconds) { continue; }
+		if (E->OwnerId.IsValid() && E->OwnerId != CollectorId) { continue; }
+		const double DistSq = FVector::DistSquared(From, E->GetActorLocation());
+		if (DistSq > BestSq) { continue; }
+		FString Why;
+		if (Inventory.CanAddQuantity(E->DefinitionId, E->Quantity, Why))
+		{
+			Best = E;
+			BestSq = DistSq;
+		}
+		else if (!Best && DistSq <= FullSq)
+		{
+			NearestFull = E;
+			FullSq = DistSq;
+		}
+	}
+	// Se nada cabe, TryCollect devolve a mensagem de mochila cheia para o item mais proximo.
+	return Best ? Best : NearestFull;
 }

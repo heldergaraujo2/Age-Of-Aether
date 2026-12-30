@@ -1,4 +1,5 @@
 #include "Network/AoaGameServerSubsystem.h"
+#include "Network/AoaCharacterMirror.h"
 #include "Data/AoaGameDataSubsystem.h"
 #include "Items/AoaItemTypes.h"
 #include "Items/AoaItemRowCodec.h"
@@ -7566,6 +7567,39 @@ void UAoaGameServerSubsystem::PollDataLink()
 	}
 }
 
+TArray<uint8> UAoaGameServerSubsystem::BuildCharacterMirror(const FAccountRecord& Acc, const FCharRecord& C)
+{
+	// O GameServer tem um espelho parcial. Nunca enviar um save completo preenchido com zeros.
+	TArray<uint8> P;
+	P.SetNumZeroed(AoaCharacterMirror::PacketSize);
+	P[0] = 0xC2;
+	P[1] = static_cast<uint8>((P.Num() >> 8) & 0xFF);
+	P[2] = static_cast<uint8>(P.Num() & 0xFF);
+	P[3] = AoaCharacterMirror::Head;
+	PutLE16(P, 4, static_cast<uint16>(C.Slot & 0xFFFF));
+	PutFixedString(P, 6, 11, Acc.Account);
+	PutFixedString(P, 17, 11, C.Name);
+	PutLE16(P, 28, static_cast<uint16>(FMath::Clamp(C.Level, 0, 65535)));
+	P[30] = static_cast<uint8>(C.Class & 0xFF);
+	PutLE32(P, 40, static_cast<uint32>(FMath::Max<int64>(0, C.Zen)));
+	// inventario 249 x 16 (vazio = 0xFF; linhas com codec AoaItemRow incluindo aprimoramento/sockets)
+	if (C.Inventory.Num() == AoaCharacterMirror::InventoryBytes)
+	{
+		P[AoaCharacterMirror::FlagsOffset] = AoaCharacterMirror::HasInventory;
+		FMemory::Memcpy(P.GetData() + 96, C.Inventory.GetData(), AoaCharacterMirror::InventoryBytes);
+	}
+	// UE-CP-101: PKCount/PKLevel/PKTime (SDHP_CHARACTER_INFO_SAVE, offsets 4264/4268/4272)
+	PutLE32(P, 4264, static_cast<uint32>(C.PKCount));
+	PutLE32(P, 4268, static_cast<uint32>(FMath::Clamp(C.PKLevel, 0, 255)));
+	PutLE32(P, 4272, static_cast<uint32>(FMath::Max(0, C.PKTime)));
+	P[4260] = static_cast<uint8>(C.Map & 0xFF);
+	P[4261] = static_cast<uint8>(FMath::Clamp(C.X, 0, 255));
+	P[4262] = static_cast<uint8>(FMath::Clamp(C.Y, 0, 255));
+	P[4746] = static_cast<uint8>(FMath::Clamp(C.ExtInventory, 0, 255));
+	P[4747] = static_cast<uint8>(FMath::Clamp(Acc.ExtWarehouse, 0, 255));
+	return P;
+}
+
 void UAoaGameServerSubsystem::PushCharactersToDataServer()
 {
 	if (!DataLink || !bDataRegistered) { return; }
@@ -7573,34 +7607,7 @@ void UAoaGameServerSubsystem::PushCharactersToDataServer()
 	{
 		for (const FCharRecord& C : Acc.Characters)
 		{
-			// SDHP_CHARACTER_INFO_SAVE_RECV (DataServer, layout MSVC): C2 30 (size 4748)
-			TArray<uint8> P;
-			P.SetNumZeroed(4748);
-			P[0] = 0xC2;
-			P[1] = static_cast<uint8>((4748 >> 8) & 0xFF);
-			P[2] = static_cast<uint8>(4748 & 0xFF);
-			P[3] = 0x30;
-			PutLE16(P, 4, static_cast<uint16>(C.Slot & 0xFFFF));
-			PutFixedString(P, 6, 11, Acc.Account);
-			PutFixedString(P, 17, 11, C.Name);
-			PutLE16(P, 28, static_cast<uint16>(FMath::Clamp(C.Level, 0, 65535)));
-			P[30] = static_cast<uint8>(C.Class & 0xFF);
-			PutLE32(P, 40, static_cast<uint32>(FMath::Max<int64>(0, C.Zen)));
-			// inventario 249 x 16 (vazio = 0xFF; linhas com codec AoaItemRow incluindo aprimoramento/sockets)
-			FMemory::Memset(P.GetData() + 96, 0xFF, 249 * 16);
-			if (C.Inventory.Num() == 249 * 16)
-			{
-				FMemory::Memcpy(P.GetData() + 96, C.Inventory.GetData(), 249 * 16);
-			}
-			// UE-CP-101: PKCount/PKLevel/PKTime (SDHP_CHARACTER_INFO_SAVE, offsets 4264/4268/4272)
-			PutLE32(P, 4264, static_cast<uint32>(C.PKCount));
-			PutLE32(P, 4268, static_cast<uint32>(FMath::Clamp(C.PKLevel, 0, 255)));
-			PutLE32(P, 4272, static_cast<uint32>(FMath::Max(0, C.PKTime)));
-			P[4260] = static_cast<uint8>(C.Map & 0xFF);
-			P[4261] = static_cast<uint8>(FMath::Clamp(C.X, 0, 255));
-			P[4262] = static_cast<uint8>(FMath::Clamp(C.Y, 0, 255));
-			P[4746] = static_cast<uint8>(FMath::Clamp(C.ExtInventory, 0, 255));
-			P[4747] = static_cast<uint8>(FMath::Clamp(Acc.ExtWarehouse, 0, 255));
+			const TArray<uint8> P = BuildCharacterMirror(Acc, C);
 			if (SendToDataServer(P)) { ++CounterDataPushes; }
 		}
 	}

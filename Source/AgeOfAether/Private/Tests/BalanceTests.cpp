@@ -67,6 +67,18 @@ bool FAoaBalance400Tests::RunTest(const FString&)
 	TestEqual(TEXT("modo AoA XP(40)=224000"), Prog->GetXPForLevel(40), 224000);
 	TestEqual(TEXT("modo AoA sobe para nivel 2 com 101 XP"), Prog->AddXP(101), 1);
 	TestEqual(TEXT("nivel 2 apos 101 XP"), Prog->GetLevel(), 2);
+	Prog->MaxLevel = 50;
+	Prog->RestoreProgress(50, 0, UAoaBalanceLibrary::TotalXPForLevel(49));
+	TestEqual(TEXT("custo no 50 nao some no modo AoA"), Prog->GetXPToNext(), UAoaBalanceLibrary::PlayerXPForLevel(50));
+	TestEqual(TEXT("um ponto nao pula do 50 ao 400"), Prog->AddXP(1), 0);
+	Prog->ResetProgression();
+	for (int32 L = 1; L < 400; ++L)
+	{
+		const int32 Gained = Prog->AddXP(UAoaBalanceLibrary::PlayerXPForLevel(L));
+		if (Gained != 1 || Prog->GetLevel() != L + 1) { AddError(FString::Printf(TEXT("transicao invalida em %d"), L)); break; }
+	}
+	TestEqual(TEXT("total em 64 bits ate o 400"), Prog->GetTotalXP(), UAoaBalanceLibrary::TotalXPForLevel(399));
+	TestEqual(TEXT("sem XP residual no teto"), Prog->GetCurrentXP(), 0);
 	Prog->RestoreProgress(400, 0, 0);
 	TestEqual(TEXT("teto 400 respeitado"), Prog->GetLevel(), 400);
 	TestEqual(TEXT("XP para proximo no teto = 0"), Prog->GetXPToNext(), 0);

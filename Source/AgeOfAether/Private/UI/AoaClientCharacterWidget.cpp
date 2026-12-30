@@ -152,7 +152,7 @@ void UAoaClientCharacterWidget::RefreshFromModel()
 	const FString PName = Soc ? Soc->GetPlayerName() : FString(TEXT("Aventureiro"));
 	if (NameText) { NameText->SetText(FText::FromString(PName)); }
 	if (LevelText) { LevelText->SetText(FText::FromString(FString::Printf(TEXT("Level: %d  |  Resets: 0  |  Point: 0"), Level))); }
-	if (ExpText) { ExpText->SetText(FText::FromString(FString::Printf(TEXT("Exp: %d / %d    Total XP: %d"), Prog ? Prog->GetCurrentXP() : 0, Prog ? Prog->GetXPToNext() : 100, Prog ? Prog->GetTotalXP() : 0))); }
+	if (ExpText) { ExpText->SetText(FText::FromString(FString::Printf(TEXT("Exp: %d / %d    Total XP: %lld"), Prog ? Prog->GetCurrentXP() : 0, Prog ? Prog->GetXPToNext() : 100, Prog ? Prog->GetTotalXP() : 0))); }
 	const int32 Atk = Attr ? Attr->GetEffectiveAttack() : 0;
 	const int32 Def = Attr ? Attr->GetEffectiveDefense() : 0;
 	const int32 MaxHP = Attr ? Attr->GetMaxHP() : 0;

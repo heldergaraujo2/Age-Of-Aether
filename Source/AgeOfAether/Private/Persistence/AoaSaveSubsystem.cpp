@@ -19,7 +19,7 @@
 namespace
 {
 	constexpr int64 MaxSafeGold = 1000000000000000LL; // 1e15 (precisao exata em double JSON)
-	constexpr int32 MaxSafeXP = 1000000000;
+	constexpr int64 MaxSafeXP = UAoaProgressionComponent::MaxStoredXP;
 
 	bool GetIntField(const TSharedPtr<FJsonObject>& Obj, const TCHAR* Field, int64& Out)
 	{
@@ -140,7 +140,7 @@ namespace
 	struct FLoadEquip { EAoaEquipmentSlot Slot = EAoaEquipmentSlot::None; FGuid Guid; FName Def; int32 Qty = 1; FAoaItemEnhancement Enh; };
 	struct FLoadData
 	{
-		int32 Level = 1; int32 XPInLevel = 0; int32 TotalXP = 0; int64 Gold = 0;
+		int32 Level = 1; int32 XPInLevel = 0; int64 TotalXP = 0; int64 Gold = 0;
 		FVector Location = FVector::ZeroVector; bool bHasLocation = false;
 		TArray<FLoadItem> Items; TArray<FLoadEquip> Equips;
 	};
@@ -154,8 +154,8 @@ namespace
 		{
 			int64 Level = 0, XPIn = 0, TotalXP = 0;
 			if (!GetIntField(*ProgObj, TEXT("level"), Level) || !GetIntField(*ProgObj, TEXT("xpInLevel"), XPIn) || !GetIntField(*ProgObj, TEXT("totalXP"), TotalXP)) { Why = TEXT("progression invalida"); return false; }
-			if (Level < 1 || Level > 1000 || XPIn < 0 || TotalXP < 0 || TotalXP > MaxSafeXP) { Why = TEXT("valores de progressao fora da faixa"); return false; }
-			Out.Level = static_cast<int32>(Level); Out.XPInLevel = static_cast<int32>(XPIn); Out.TotalXP = static_cast<int32>(TotalXP);
+			if (Level < 1 || Level > 1000 || XPIn < 0 || XPIn > MAX_int32 || TotalXP < 0 || TotalXP > MaxSafeXP) { Why = TEXT("valores de progressao fora da faixa"); return false; }
+			Out.Level = static_cast<int32>(Level); Out.XPInLevel = static_cast<int32>(XPIn); Out.TotalXP = TotalXP;
 		}
 		else { Why = TEXT("progression ausente"); return false; }
 		if (Root->TryGetObjectField(TEXT("wallet"), WalletObj) && WalletObj && WalletObj->IsValid())
@@ -722,7 +722,7 @@ FAoaSaveResult UAoaSaveSubsystem::LoadCharacter(AAoaCharacter* Player, const FSt
 		// Migracao v0 -> v1: formato legado minimo {schemaVersion:0, level, xpTotal, gold}.
 		int64 Level = 0, TotalXP = 0, Gold = -1;
 		if (!GetIntField(Root, TEXT("level"), Level) || !GetIntField(Root, TEXT("xpTotal"), TotalXP) || !GetIntField(Root, TEXT("gold"), Gold)) { Result.Code = EAoaSaveCode::InvalidData; Result.Detail = TEXT("Save legado v0 incompleto"); return Result; }
-		Data.Level = static_cast<int32>(FMath::Clamp<int64>(Level, 1, 1000)); Data.TotalXP = static_cast<int32>(FMath::Clamp<int64>(TotalXP, 0, MaxSafeXP)); Data.Gold = Gold; Data.XPInLevel = 0;
+		Data.Level = static_cast<int32>(FMath::Clamp<int64>(Level, 1, 1000)); Data.TotalXP = FMath::Clamp<int64>(TotalXP, 0, MaxSafeXP); Data.Gold = Gold; Data.XPInLevel = 0;
 	}
 	else
 	{
@@ -756,7 +756,8 @@ FAoaSaveResult UAoaSaveSubsystem::LoadCharacter(AAoaCharacter* Player, const FSt
 	const FAoaWalletBackup WalletBack = Wallet->BackupState();
 	const TArray<FAoaEquippedEntry> EquipBack = Equip->GetEquippedEntriesCopy();
 	const int32 EquipRevBack = Equip->GetRevision();
-	const int32 OldLevel = Prog->GetLevel(), OldXPIn = Prog->GetCurrentXP(), OldTotalXP = Prog->GetTotalXP();
+	const int32 OldLevel = Prog->GetLevel(), OldXPIn = Prog->GetCurrentXP();
+	const int64 OldTotalXP = Prog->GetTotalXP();
 	const int32 OldCharLevel = Player->GetCharacterLevel();
 	const FVector OldLoc = Player->GetActorLocation();
 	UAoaSocialComponent* Soc = Player->GetSocial();

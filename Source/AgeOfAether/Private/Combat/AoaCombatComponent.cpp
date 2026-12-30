@@ -1,5 +1,6 @@
 #include "Combat/AoaCombatComponent.h"
 #include "Combat/AoaAttributeComponent.h"
+#include "Combat/AoaCombatVisibility.h"
 #include "Combat/AoaSkillEffectSubsystem.h"
 #include "Character/AoaCharacter.h"
 #include "World/AoaMasterSkillSubsystem.h"
@@ -138,7 +139,7 @@ FAoaCombatResult UAoaCombatComponent::ExecuteAttack(FName SkillId, AActor* Targe
 	if (TryReplayOp(OpId, Sig, Replay)) { return Replay; }
 
 	AActor* Owner = GetOwner();
-	if (!Owner || !Target || NowSeconds < 0.0)
+	if (!IsValid(Owner) || !IsValid(Target) || !FMath::IsFinite(NowSeconds) || NowSeconds < 0.0)
 	{
 		return FAoaCombatResult::MakeError(EAoaCombatOp::InvalidRequest, TEXT("atacante/alvo/relogio invalido"));
 	}
@@ -222,15 +223,11 @@ FAoaCombatResult UAoaCombatComponent::ExecuteAttack(FName SkillId, AActor* Targe
 	{
 		const FVector Start = Owner->GetActorLocation() + FVector(0.f, 0.f, 50.f);
 		const FVector End = Target->GetActorLocation() + FVector(0.f, 0.f, 50.f);
-		FCollisionQueryParams QueryParams(SCENE_QUERY_STAT(AoaLineOfSight), false, Owner);
-		QueryParams.AddIgnoredActor(Target);
 		FHitResult Hit;
-		if (World->LineTraceSingleByChannel(Hit, Start, End, ECC_Visibility, QueryParams))
+		if (AoaCombatVisibility::IsBlocked(*World, Start, End, Owner, Target, Hit))
 		{
-			if (Hit.GetActor() && Hit.GetActor() != Owner && Hit.GetActor() != Target)
-			{
-				return FAoaCombatResult::MakeError(EAoaCombatOp::LineOfSightBlocked, FString::Printf(TEXT("linha de visao bloqueada por %s"), *Hit.GetActor()->GetName()));
-			}
+			return FAoaCombatResult::MakeError(EAoaCombatOp::LineOfSightBlocked,
+				FString::Printf(TEXT("linha de visao bloqueada por %s"), *GetNameSafe(Hit.GetActor())));
 		}
 	}
 
@@ -315,11 +312,11 @@ FAoaCombatResult UAoaCombatComponent::ExecuteAttack(FName SkillId, AActor* Targe
 		if (bIgnore)
 		{
 			const int32 FinalNoDef = AoaCombatFormulas::ComputeFinalDamage(Raw, 0, Params.DefenseConstantK, Params.MinDamage);
-			Applied = TargetAttrs->ApplyFinalDamage(FinalNoDef);
+			Applied = TargetAttrs->ApplyFinalDamageFrom(FinalNoDef, Owner);
 		}
 		else
 		{
-			Applied = TargetAttrs->ApplyIncomingDamage(Raw, Params);
+			Applied = TargetAttrs->ApplyIncomingDamage(Raw, Params, Owner);
 		}
 	}
 	const bool bKilled = TargetHPBefore > 0 && !TargetAttrs->IsAlive();
@@ -361,7 +358,7 @@ FAoaCombatResult UAoaCombatComponent::ExecuteAttack(FName SkillId, AActor* Targe
 				if (TargetMCE.ReflectDamagePct >= 100.f - KINDA_SMALL_NUMBER || ReflectRoll < TargetMCE.ReflectDamagePct)
 				{
 					Result.bMasterReflectProc = true;
-					Result.MasterReflectDamage = AttackerAttrs->ApplyFinalDamage(Result.FinalDamage);
+					Result.MasterReflectDamage = AttackerAttrs->ApplyFinalDamageFrom(Result.FinalDamage, Target);
 				}
 			}
 		}

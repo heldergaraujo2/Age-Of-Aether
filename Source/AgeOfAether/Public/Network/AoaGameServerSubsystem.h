@@ -533,6 +533,8 @@ void SendServerZenToClient(FClientSession& Session, int64 Zen);
 	void PollDataLink();
 	bool SendToDataServer(const TArray<uint8>& Data);
 	bool SendDataSourceInfo();
+	friend class FAoaCharacterMirrorTest;
+	static TArray<uint8> BuildCharacterMirror(const FAccountRecord& Acc, const FCharRecord& C);
 	void PushCharactersToDataServer();
 	void SendDataCharListRequest(const FString& Account);
 	void SendDataCharInfoRequest(const FString& Account, const FString& DsName);

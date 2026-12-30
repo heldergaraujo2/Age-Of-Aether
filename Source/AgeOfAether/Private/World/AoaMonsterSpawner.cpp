@@ -5,7 +5,6 @@
 #include "Data/AoaGameDataSubsystem.h"
 #include "Engine/World.h"
 #include "Engine/Engine.h"
-#include "TimerManager.h"
 
 namespace
 {
@@ -50,7 +49,7 @@ int32 AAoaMonsterSpawner::GetAliveCount() const
 	int32 Count = 0;
 	for (const AAoaEnemyActor* E : AliveEnemies)
 	{
-		if (E && !E->IsDead()) { ++Count; }
+		if (IsValid(E) && !E->IsDead()) { ++Count; }
 	}
 	return Count;
 }
@@ -145,6 +144,7 @@ AAoaEnemyActor* AAoaMonsterSpawner::SpawnOriginalEnemyAt(UWorld* World, int32 Mo
 	if (!Enemy) { return nullptr; }
 	Enemy->Definition = Def;
 	Enemy->DefinitionSeedOverride = Seed;
+	Enemy->LootSeed = Seed;
 	Enemy->FinishSpawning(Xf);
 	if (!Enemy->GetController()) { Enemy->SpawnDefaultController(); }
 	return Enemy;
@@ -153,6 +153,13 @@ AAoaEnemyActor* AAoaMonsterSpawner::SpawnOriginalEnemyAt(UWorld* World, int32 Mo
 AAoaEnemyActor* AAoaMonsterSpawner::SpawnOne()
 {
 	if (!MonsterDefinition || !GetWorld()) { return nullptr; }
+	// O diretor configura spawners dinamicos depois do BeginPlay.
+	if (!bInitialized || Rng.GetInitialSeed() != SpawnSeed)
+	{
+		Rng.Initialize(SpawnSeed);
+		SpawnSequence = 0;
+		bInitialized = true;
+	}
 	const FVector Loc = PickSpawnLocation();
 	const FRotator Rot(0.f, Rng.FRandRange(0.f, 360.f), 0.f);
 	const FTransform SpawnXf(Rot, Loc);
@@ -164,7 +171,11 @@ AAoaEnemyActor* AAoaMonsterSpawner::SpawnOne()
 	Enemy->bBossOverride = bBossSpawn;
 	Enemy->DefinitionPatrolRadiusOverride = PatrolRadiusCm;
 	Enemy->DefinitionAggroOverride = AggroOverride;
-	Enemy->DefinitionSeedOverride = SpawnSeed + AliveEnemies.Num() + PendingRespawns * 17;
+	// Um fluxo por nascimento. Matar e repor uma vaga nao repete o mesmo drop em todo respawn.
+	const uint32 BirthSeed = HashCombine(static_cast<uint32>(SpawnSeed), SpawnSequence++);
+	Enemy->DefinitionSeedOverride = static_cast<int32>(BirthSeed & 0x7fffffffu);
+	Enemy->LootSeed = static_cast<int32>(HashCombine(BirthSeed, static_cast<uint32>(MonsterDefinition->LootSeed)) & 0x7fffffffu);
+	if (ActorHasTag(TEXT("AoaOrigSpawn"))) { Enemy->Tags.AddUnique(TEXT("AoaOrigSpawn")); }
 	Enemy->OnEnemyDied.AddUObject(this, &AAoaMonsterSpawner::HandleEnemyDied);
 	Enemy->FinishSpawning(SpawnXf);
 	if (!Enemy->GetController())
@@ -185,24 +196,11 @@ void AAoaMonsterSpawner::ScheduleRespawn(double Now)
 
 void AAoaMonsterSpawner::HandleEnemyDied(AAoaEnemyActor* Enemy)
 {
-	if (!Enemy) { return; }
-	AliveEnemies.Remove(Enemy);
-	DeadEnemies.Add(Enemy);
+	if (!IsValid(Enemy) || !Enemy->IsDead() || AliveEnemies.Remove(Enemy) == 0) { return; }
 	++PendingRespawns;
 	ScheduleRespawn(GetWorld() ? static_cast<double>(GetWorld()->GetTimeSeconds()) : 0.0);
-	if (UWorld* World = GetWorld())
-	{
-		FTimerHandle CleanupHandle;
-		TWeakObjectPtr<AAoaEnemyActor> WeakEnemy(Enemy);
-		World->GetTimerManager().SetTimer(CleanupHandle, FTimerDelegate::CreateLambda([this, WeakEnemy]()
-		{
-			if (AAoaEnemyActor* Dead = WeakEnemy.Get())
-			{
-				DeadEnemies.Remove(Dead);
-				Dead->Destroy();
-			}
-		}), FMath::Max(0.5f, DeathCleanupSeconds), false);
-	}
+	// O proprio cadaver controla a remocao. Nenhum timer acessa o spawner apos um warp.
+	Enemy->SetLifeSpan(FMath::Max(0.5f, DeathCleanupSeconds));
 }
 
 void AAoaMonsterSpawner::Tick(float DeltaSeconds)
