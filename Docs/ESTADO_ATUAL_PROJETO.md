@@ -8,7 +8,7 @@
 
 ## 1. Sumário executivo
 
-- O projeto local evoluiu de forma significativa desde `af17419`: **14 arquivos novos e 95 modificados** em `Source/`, mudanças no plugin `Astrarium` (3 arquivos), `Config/DefaultGame.ini` (4 diretórios de cook adicionais), 2 novos JSONs de dados (`item_visuals.json`, `visual_profiles.json`) e novos documentos/scripts.
+- O projeto local evoluiu de forma significativa desde `af17419`: **14 arquivos novos e 101 modificados** em `Source/`, mudanças no plugin `Astrarium` (3 arquivos), `Config/DefaultGame.ini` (4 diretórios de cook adicionais), 2 novos JSONs de dados (`item_visuals.json`, `visual_profiles.json`) e novos documentos/scripts.
 - **Estado funcional mais recente comprovado por evidências locais (não reexecutado nesta missão):**
   - **PH_02 (corpos modulares PlayerHero):** 122 assets em `/Game/AgeOfAether/Characters/ModularPH_02` (18 aparências, 90 peças, 18 Idles, 7 materiais, 7 texturas); automação **41/41** (35 Success + 6 SuccessWithWarnings, 0 falhas); PIE lobby/mundo, Standalone e pacote **UECP132**.
   - **X201-Fronteiras (mapas de solo):** 23 regiões substitutas em `L_Aether_WorldOpen` (22.164 atores antigos `AETHER_*` removidos; 2.490 atores X201, 52.787 instâncias HISM), Icarus II preservado (834 atores); automação **43/43** (0 falhas); pacote **UECP133** (último build funcional, 2026-12-31 18:22).
@@ -28,7 +28,7 @@
 - **Fluxo de rede (reconstruções C++ em loopback):**
   - `UAoaGameServerSubsystem` (GameServer), `UAoaDataServerSubsystem` (DataServer), `UAoaJoinServerSubsystem` (JoinServer), `UAoaConnectServerSubsystem` (ConnectServer), `UAoaGameClientSubsystem` (cliente TCP).
   - `AAoaGameMode` + `AoaSelectCharRules::ApplyEnterInfoToPlayer` fazem a entrada no mundo e aplicam os dados do personagem ao pawn.
-  - Protocolo e pendências de persistência: [`Docs/AUDITORIA_PERSISTENCIA.md`](AUDITORIA_PERSISTENCIA.md) (auditoria de 2026-12-30). O código mudou em 95 arquivos depois dela; os pontos ali descritos **não foram revalidados integralmente nesta missão**.
+  - Protocolo e pendências de persistência: [`Docs/AUDITORIA_PERSISTENCIA.md`](AUDITORIA_PERSISTENCIA.md) (auditoria de 2026-12-30). O código mudou em 101 arquivos em `Source/` depois dela; os pontos ali descritos **não foram revalidados integralmente nesta missão**.
 - **Render/animação:** personagens/jogadores/monstros/NPCs usam `UAnimSequence` em `AnimationSingleNode` com `PlayRate = 1,0` + `RateScale` do asset (ver auditoria de animações); exceção é o mestre Dragon, com `UAoaDragonBlendAnimInstance` próprio (crossfade smoothstep, `Rate = PlayRate × RateScale`). Corpo modular PH_02: 5 `PoseableMeshComponent` copiam a pose do `CharacterMesh` líder (mesmo `PlayerHero_Skeleton`, 51 ossos).
 - **Mapas/streaming:** `L_Aether_WorldOpen` (nível principal) com 23 regiões X201 em grade 5×5 (centro Lorencia `(500000, 240000)`) + Icarus II flutuante em `(500000, 240000, 6500)`. Assets em `/Game/AgeOfAether/World/X201_Fronteiras` (1.804 `.uasset`, ~175 MB) e `/Game/AgeOfAether/World/IcarusII` (37 sequences + atores `IC2_*`). `UAoaOriginalMapLibrary`/`AoaHud`/`AoaOriginalWarpSubsystem` atualizados para 23 regiões (`MU = w - 1`), 31/39 warps disponíveis.
 
@@ -92,7 +92,7 @@ Resumo (detalhes em [`Docs/AUDITORIA_ANIMACOES.md`](AUDITORIA_ANIMACOES.md)):
 - **Animações (confirmado nesta auditoria):** `RateScale` errado em 222 clipes raw do player (2×–4× acelerados); idle desarmado usando `Act000`/`Act001` em vez de `Act001`/`Act002`; 18 ações raw ausentes por serem cobertas pelos aliases (`Act060/061` causam fallback em skills de espada); `U13Tests` valida a taxa errada; sem velocidade dinâmica por `AttackSpeed`/`MagicSpeed`.
 - **X201:** HLOD antigo não reconstruído; sem NavMesh X201; arcos físicos sem lógica de teleporte; complementos BMD v12 (24.141 referências) não adicionados; 9 regiões validadas em PIE e apenas Lorencia no pacote final.
 - **Desempenho (medido em PH_02, PIE editor):** lobby 5 prévias ~3,0 FPS (333 ms) nos modos legado e modular; mundo ~7,4–7,6 FPS (132–136 ms); CPU/WorkingSet equivalentes; modo modular adiciona 5 `PoseableMeshComponent` por personagem (5 no lobby, 5 no mundo; 35 componentes totais no mundo após 30 swaps, sem acúmulo nem carregamento síncrono). **O editor é limitado pela cena/peso do WorldOpen**; não foi feito profiling GPU dedicado nem medição no executável empacotado.
-- **Persistência:** relatório `AUDITORIA_PERSISTENCIA.md` (2026-12-30) descreve problemas/limitações (ex.: persistência JSON local, push `C2 30`, XP/nível no cliente). O código atual tem 95 arquivos alterados desde então; **não foi refeita auditoria completa de persistência nesta missão**.
+- **Persistência:** relatório `AUDITORIA_PERSISTENCIA.md` (2026-12-30) descreve problemas/limitações (ex.: persistência JSON local, push `C2 30`, XP/nível no cliente). O código atual tem 101 arquivos alterados em `Source/` desde então; **não foi refeita auditoria completa de persistência nesta missão**.
 - **Rede/segurança:** `Config/AoaGameData/crypto/` e `Scripts/` locais não publicados; C3/C4 desabilitado sem `crypto`; Lua de terceiros não publicado. Token `SecurityToken` do `AndroidFileServerRuntimeSettings` permanece apenas no `DefaultEngine.ini` local; a publicação mantém a versão sanitizada (idêntica a `af17419`).
 - **Editor/DDC:** caches, binários e builds não versionados; projeto não abre/compila a partir do repositório sem `Content/` e recursos locais.
 
@@ -109,7 +109,7 @@ Resumo (detalhes em [`Docs/AUDITORIA_ANIMACOES.md`](AUDITORIA_ANIMACOES.md)):
 
 Comparação local `Unreal/AgeOfAether` → `AgeOfAether_Publicacao` (HEAD `af17419`):
 
-- **`Source/`:** 240 arquivos (3,74 MB); **14 novos** e **95 modificados**; nenhum removido.
+- **`Source/`:** 240 arquivos (3,74 MB); **14 novos** e **101 modificados**; nenhum removido.
   - Novos: `Private/Character/AoaModularBody.cpp`, `Private/Character/AoaVisualCatalog.cpp/.h`, `Private/Combat/AoaCombatVisibility.h`, `Private/Network/AoaCharacterMirror.h`, `Private/Tests/CharacterMirrorTests.cpp`, `Private/Tests/ModularBodyTests.cpp`, `Private/Tests/X201MapTests.cpp`, `Private/UI/AoaClassicItemLayer.cpp/.h`, `Private/UI/AoaMerchantGrid.h`, `Private/UI/AoaPanelRevision.h`, `Private/World/AoaMixTransaction.h`, `Public/Character/AoaModularBody.h`.
   - Áreas modificadas: Character (AoaCharacter/modular/visual catalog/SelectChar), Combat (AoaAttribute/AoaCombat/AoaEnemy/AoaSkillEffect), Data, Economy, Foundation (GameMode/HUD), Items (Inventory/ItemPreview/ItemTypes), Loot, Network (DataServer/GameClient/GameServer), Persistence/Save, Progression, SelectChar (AssetCache/HeroActor/PlayerController/Rules/Widget), UI clássica (CashShop/ChaosMix/ExpandedInventory/Gens/Inventory/Jewels/MasterTree/Merchant/NpcTalk/QuestChain/Shop/Trade/Warehouse/Warp/ClientCharacter/Lobby/QuestSkills/Style/MerchantWidget), World (ChaosMix/ItemEnhance/MonsterSpawner/OriginalMapLibrary/OriginalQuest/Warp), testes (Balance/Consolidacao/Economy/Loot/U091/U09/U12) e headers correspondentes.
 - **`Plugins/`:** `Astrarium` — `Source/Astrarium/{Private/AstrariumStage.cpp,Public/AstrariumStage.h}` e `Content/Python/make_astrarium.py` modificados (cena Vigília, materiais/recursos).
@@ -119,7 +119,7 @@ Comparação local `Unreal/AgeOfAether` → `AgeOfAether_Publicacao` (HEAD `af17
   - `DefaultEngine.ini`, `DefaultInput.ini`, `AoaGameData/README.md` publicados na forma sanitizada (sem token AndroidFileServer; menção a credencial de seed substituída por referência ao código — idênticos a `af17419`).
   - **Não publicados:** `Config/AoaGameData/crypto/`, `Scripts/`, `VigiliaData/`.
 - **`Docs/`:** adicionados docs locais (`AUDITORIA_JOGABILIDADE.md`, `REVISAO_JOGABILIDADE.md`, `RELATORIO_INTEGRACAO_CHATGPT.md`, `RELATORIO_VISUAL03.md`, `CORRECOES_VISUAIS_03.md`, `CONFIGURADOR.md`, `INVENTARIO_TECNICO.csv`, `ANOMALIAS_DADOS.csv`, `AGENTE_UECP125_03.txt`), relatórios (`Docs/RELATORIOS/RELATORIO_PH_02.md`, `TESTES_PH_02.md`, `RELATORIO_X201_FRONTEIRAS.md`, `RELATORIO_U093.md`), esta auditoria (`AUDITORIA_ANIMACOES.md`, `ESTADO_ATUAL_PROJETO.md`, `auditoria_animacoes_sequencias.csv`, `auditoria_animacoes_pie.csv`) e manifestos (`Docs/manifestos/*`).
-- **`Tools/`:** subconjunto autorizado publicado em `Tools/Animacao/` (16 scripts de conversão/importação/verificação + 2 scripts de auditoria + README); demais ferramentas locais permanecem no PC de origem.
+- **`Tools/`:** subconjunto autorizado publicado em `Tools/Animacao/` (16 scripts — 14 originais de conversão/importação/verificação + 2 de auditoria desta missão — e `README.md`); demais ferramentas locais permanecem no PC de origem.
 - **Conteúdo binário:** não versionado (ver seção 9).
 
 ## 9. Conteúdo omitido e segurança

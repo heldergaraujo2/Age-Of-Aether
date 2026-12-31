@@ -59,7 +59,7 @@ Suítes disponíveis incluem `AgeOfAether.SelectChar`, `AgeOfAether.Foundation`,
 - Sem `Content/` (mapas `L_Aether_WorldOpen`, `L_SelectChar_Astrarium`, X201, Icarus II, personagens, UI, VFX, áudio, texturas), sem `Plugins/Astrarium/Content/Generated`, sem `Plugins/Astrarium/Resources/Chamber.bin` e imagens, sem `Config/AoaGameData/VigiliaData`, sem `Binaries`/`Intermediate`/`Saved`/`DerivedDataCache`/`Saved/Builds`.
 - Não abre no editor nem compila de forma independente enquanto os assets/recursos locais não forem fornecidos (planejar **Git LFS** para uma sincronização completa futura — ver `Docs/CONTEUDO_OMITIDO_E_DEPENDENCIAS.md`).
 - Saves locais (`Saved/AoaSaves/`) com contas/personagens reais ou de teste **nunca** devem ser versionados. `Docs/Visual03/backup_pre/` (saves) não é publicado.
-- Código C++ preservado fielmente ao estado local auditado (240 arquivos; 14 novos e 95 modificados desde `af17419`); as únicas alterações de configuração na publicação são a remoção da seção com token local em `Config/DefaultEngine.ini` e a sanitização da menção a credencial de seed em `Config/AoaGameData/README.md`.
+- Código C++ preservado fielmente ao estado local auditado (240 arquivos; 14 novos e 101 modificados desde `af17419`); as únicas alterações de configuração na publicação são a remoção da seção com token local em `Config/DefaultEngine.ini` e a sanitização da menção a credencial de seed em `Config/AoaGameData/README.md`.
 
 ## Documentos
 
