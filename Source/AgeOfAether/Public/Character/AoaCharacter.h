@@ -10,6 +10,7 @@
 class UCameraComponent;
 class USpringArmComponent;
 class USkeletalMeshComponent;
+class UPoseableMeshComponent;
 class UStaticMeshComponent;
 class USceneCaptureComponent2D;
 class UTextureRenderTarget2D;
@@ -340,6 +341,10 @@ public:
 	/** Atributos primarios efetivos (base + bonus da Arvore Master): usados em requisitos de item/habilidade. */
 	UFUNCTION(BlueprintCallable, Category = "Attributes")
 	FAoaPrimaryAttrs GetEffectivePrimaryStats() const;
+	int32 GetLevelPointBudget() const;
+	int32 GetAvailableLevelPoints() const;
+	bool SpendLevelPoint(int32 Stat);
+	bool RestoreAssignedPoints(const FAoaPrimaryAttrs& Points);
 
 	UFUNCTION(BlueprintCallable, Category = "Attributes")
 	FString GetPrimaryStatsText() const;
@@ -660,6 +665,20 @@ public:
 	static FString ClassCodeFromIndex(int32 Index);
 	static int32 ClassIndexFromCode(const FString& Code);
 
+	/** SC-01G: raw server-confirmed evolution state (DataServer Quest[7]); never inferred from level/items. */
+	void SetConfirmedClassTier(int32 InRawTier);
+	/** Applies class + confirmed tier together before the final visual assembly (world entry bootstrap). */
+	void ApplyConfirmedClassIdentity(int32 InClassIndex, int32 InRawTier);
+	int32 GetConfirmedClassTier() const { return ConfirmedClassTier; }
+	/** Resolved active modular set ID (e.g. BK_02), empty when legacy/invalid. */
+	FString GetResolvedModularSetId() const;
+	/** Read-only diagnostic summary (set, pieces, idle, pose mode) for PIE/logs/tests. */
+	UFUNCTION(BlueprintCallable, Category = "Character|Modular") FString GetModularVisualSummary() const;
+	/** SC-01G dev/test: forces visual animation states (idle/move/attack) without changing gameplay. */
+	UFUNCTION(BlueprintCallable, Category = "Character|Modular") FString DevModularPreview(const FString& Mode);
+	/** SC-01G dev/test: previews the open-helmet runtime variant (face/head kept, hair strands suppressed). */
+	UFUNCTION(BlueprintCallable, Category = "Character|Modular") FString DevSetOpenHelmPreview(bool bEnabled);
+
 	/** Habilidade selecionada para o botao direito/Skills (id do registro, ex.: "mu.4" Fire Ball). */
 	UFUNCTION(BlueprintCallable, Category = "Combat")
 	FName GetSelectedSkillId() const { return SelectedSkillId; }
@@ -920,6 +939,11 @@ protected:
 	/** Asa real Wing02 (SkeletalMesh proprio + anim) ligada ao osso Bone05 (Xulek DefaultWingBoneLink=47). */
 	UPROPERTY()
 	USkeletalMeshComponent* WingVisual = nullptr;
+	UPROPERTY() UStaticMeshComponent* StaticWingVisual = nullptr;
+	UPROPERTY() USkeletalMeshComponent* ClassTorsoVisual = nullptr;
+	FName MountedWingId;
+	bool bTownPose = false;
+	void UpdateWeaponPose(bool bTown);
 
 	/** Pecas base (set 01) e de equipamento (set 102) como SkeletalMeshes separados com leader pose. */
 	UPROPERTY() USkeletalMeshComponent* BaseHelmVisual = nullptr;
@@ -931,6 +955,30 @@ protected:
 	UPROPERTY() USkeletalMeshComponent* EquipGloveVisual = nullptr;
 	UPROPERTY() USkeletalMeshComponent* EquipPantVisual = nullptr;
 	UPROPERTY() USkeletalMeshComponent* EquipBootVisual = nullptr;
+
+	// SC-01G: corpo modular (5 regioes no rig da familia + Idle modular). O ator legado CharacterMesh
+	// permanece oculto como driver de armas/asas/set 102/Dragon e pose retarget para estados nao-Idle.
+	UPROPERTY() TArray<TObjectPtr<UPoseableMeshComponent>> ModularVisuals; // 0 Helm,1 Armor,2 Gloves,3 Pants,4 Boots
+	UPROPERTY() TObjectPtr<USkeletalMeshComponent> ModularPoseDriver = nullptr;
+	UPROPERTY() TObjectPtr<UAnimSequence> ModularIdleAsset = nullptr;
+	FString ModularSetId;
+	FString ModularIdleName;
+	int32 ModularClassIndex = -1;
+	bool bModularActive = false;
+	bool bModularIdlePlaying = false;
+	bool bOpenHelmActive = false;
+	bool bForceOpenHelmForTest = false;
+	bool bPreviewForceMove = false;
+	int32 ConfirmedClassTier = 0;
+	void DestroyModularVisuals();
+	void RefreshModularBodyVisuals();
+	void UpdateModularBodyPose();
+	bool IsGroundIdleForModularIdle() const;
+	bool IsModularArmedIdle() const;
+	bool IsOpenHelmEquipped() const;
+	void AttachModularAccessories();
+	void RestoreLegacyAccessories();
+	void SuppressModularHair();
 
 	// UE-CP-106: armadura modular Dragon (Elmo/Peitoral/Luvas/Calca/Botas) - meshes proprias no esqueleto
 	// SK_Dragon_Skeleton. SOMENTE o Idle AN_Vigilia vem do pacote Dragon; TODAS as demais animacoes (walk, run,
@@ -1248,4 +1296,5 @@ protected:
 	double GetNowSeconds() const;
 	AAoaMerchantActor* FindNearestMerchant(float MaxDistance = 600.f) const;
 	class AAoaEnemyActor* FindNearestLivingEnemy() const;
+	AAoaEnemyActor* ResolveCombatTarget(FName SkillId) const;
 };

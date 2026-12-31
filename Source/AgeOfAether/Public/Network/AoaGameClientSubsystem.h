@@ -113,6 +113,8 @@ struct FAoaClientCharacterInfo
 
 	UPROPERTY(BlueprintReadOnly, Category = "Client") int32 Slot = 0;
 	UPROPERTY(BlueprintReadOnly, Category = "Client") int32 Class = 0;
+	/** SC-01G: raw server-confirmed class evolution state (F3 00 tail extension). */
+	UPROPERTY(BlueprintReadOnly, Category = "Client") int32 ClassTier = 0;
 	UPROPERTY(BlueprintReadOnly, Category = "Client") int32 Level = 1;
 	UPROPERTY(BlueprintReadOnly, Category = "Client") int32 Map = 0;
 	UPROPERTY(BlueprintReadOnly, Category = "Client") int32 X = 0;
@@ -134,6 +136,8 @@ struct FAoaClientEnterInfo
 	UPROPERTY(BlueprintReadOnly, Category = "Client") int32 Level = 1;
 	UPROPERTY(BlueprintReadOnly, Category = "Client") int64 Zen = 0;
 	UPROPERTY(BlueprintReadOnly, Category = "Client") int32 Class = 0;
+	/** SC-01G: raw server-confirmed class evolution state (F3 03 byte 34; 0 when absent). */
+	UPROPERTY(BlueprintReadOnly, Category = "Client") int32 ClassTier = 0;
 	UPROPERTY(BlueprintReadOnly, Category = "Client") FString Name;
 };
 
@@ -187,6 +191,12 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Network|GameClient") int32 GetCharacterPreviewsResult() const { return CharacterPreviewsResult; }
 	/** UE-CP-122: envia ao GameServer as 12 linhas de equipamento ativas (192 B, codec AoaItemRow) para sincronizar o loadout local. */
 	UFUNCTION(BlueprintCallable, Category = "Network|GameClient") bool RequestSyncEquipment(const TArray<uint8>& Rows192);
+	/** SC-01: sincroniza a tile MU atual do personagem em jogo (C1 08 F3 13); o GameServer valida a sessao e responde o ack. */
+	/** SC-01 (dev/teste): fecha o socket TCP mantendo o objeto para que PollSocket detecte a queda e emita Disconnected. */
+	void DevDropSocketKeepObject();
+	UFUNCTION(BlueprintCallable, Category = "Network|GameClient") bool RequestMove(int32 X, int32 Y);
+	UFUNCTION(BlueprintCallable, Category = "Network|GameClient") int32 GetMoveAckCount() const { return MoveAckCount; }
+	UFUNCTION(BlueprintCallable, Category = "Network|GameClient") FString GetLastMoveAck() const { return LastMoveAck; }
 	UFUNCTION(BlueprintCallable, Category = "Network|GameClient") TArray<FAoaClientItemInfo> GetCharacterItems() const { return CharacterItems; }
 	UFUNCTION(BlueprintCallable, Category = "Network|GameClient") int32 GetServerExtInventory() const { return ServerExtInventory; }
 	UFUNCTION(BlueprintCallable, Category = "Network|GameClient") int32 GetServerExtWarehouse() const { return ServerExtWarehouse; }
@@ -455,6 +465,11 @@ private:
 TArray<FAoaGensViewportEntry> GensViewport;
 bool bGensMoveDisabled = false;
 int32 GensDisableMoveCount = 0;
+	// SC-01: acks de movimento (F3 13) devolvidos pelo GameServer.
+	int32 MoveAckCount = 0;
+	int32 LastMoveAckX = -1;
+	int32 LastMoveAckY = -1;
+	FString LastMoveAck;
 	// UE-CP-099: estado NpcTalk
 	int32 NpcTalkKind = 0;          // 0 nenhum, 1 Leo (371), 2 Santa (465), 3 mordomo Gens (543/544)
 	bool bNpcTalkOpen = false;

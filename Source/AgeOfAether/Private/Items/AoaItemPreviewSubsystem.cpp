@@ -200,9 +200,9 @@ FAoaItemPreviewCategoryStyle UAoaItemPreviewSubsystem::GetCategoryStyle(EAoaItem
 
 FString UAoaItemPreviewSubsystem::GetPreviewMeshPath(const FAoaItemDefinition& Def)
 {
-	// Preferencia: AppearanceAsset (equipamento real) e fallback WorldMeshAsset (itens/loot).
-	if (!Def.AppearanceAsset.IsEmpty()) { return Def.AppearanceAsset; }
-	return Def.WorldMeshAsset;
+	// Alinha a miniatura com a malha de chao. O visual equipado pode exigir um esqueleto.
+	if (!Def.WorldMeshAsset.IsEmpty()) { return Def.WorldMeshAsset; }
+	return Def.AppearanceAsset;
 }
 
 bool UAoaItemPreviewSubsystem::ResolveDefinitionAndKey(const FAoaItemPreviewKey& Key, const FAoaItemDefinition*& OutDef)

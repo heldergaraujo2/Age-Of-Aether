@@ -58,6 +58,7 @@ protected:
 	int32 SkillsPage = 0;
 	bool bShowAllSkills = false; // UE-CP-120: por padrao mostra apenas skills da classe do personagem
 	TArray<FName> ListedSkills;
+	TArray<TWeakObjectPtr<UTextBlock>> CooldownLabels;
 	static constexpr int32 SkillsPerPage = 6;
 	void BuildTree();
 	void RebuildDynamic();
@@ -98,6 +99,7 @@ protected:
 	bool bBuilt = false;
 	FName SelectedEventId;
 	TArray<FName> ListedEvents;
+	FString LastEventList;
 	FString Feedback;
 	bool bFeedbackError = false;
 	FString SummaryString;

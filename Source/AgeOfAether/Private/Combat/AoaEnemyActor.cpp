@@ -1,4 +1,6 @@
 #include "Combat/AoaEnemyActor.h"
+#include "Character/AoaVisualCatalog.h"
+#include "Combat/AoaCombatVisibility.h"
 #include "Combat/AoaAttributeComponent.h"
 #include "Combat/AoaCombatComponent.h"
 #include "Character/AoaCharacter.h"
@@ -130,7 +132,13 @@ void AAoaEnemyActor::ApplyDefinitionConfig(UAoaMonsterDefinition* Def)
 	const float Radius = FMath::Max(10.f, Def->CapsuleRadius);
 	const float HalfHeight = FMath::Max(10.f, Def->CapsuleHalfHeight);
 	Capsule->SetCapsuleSize(Radius, HalfHeight);
-	if (USkeletalMesh* M = Def->Mesh.LoadSynchronous())
+	const FString ProfileKey = Def->MonsterId.ToString() + TEXT(".");
+	const FString MeshOverride = AoaVisualCatalog::Path(ProfileKey + TEXT("mesh"));
+	USkeletalMesh* Chosen = MeshOverride.IsEmpty() ? nullptr : LoadObject<USkeletalMesh>(nullptr, *MeshOverride);
+	if (!Chosen) { Chosen = Def->Mesh.LoadSynchronous(); }
+	const auto* Defaults = GetDefault<AAoaEnemyActor>();
+	if (!Chosen && Defaults->MeshComp) { Chosen = Defaults->MeshComp->GetSkeletalMeshAsset(); }
+	if (USkeletalMesh* M = Chosen)
 	{
 		MeshComp->SetSkeletalMeshAsset(M);
 		const float S = FMath::Max(0.05f, Def->MeshScale);
@@ -140,13 +148,38 @@ void AAoaEnemyActor::ApplyDefinitionConfig(UAoaMonsterDefinition* Def)
 		MeshComp->SetRelativeLocation(FVector(-B.Origin.X * S, -B.Origin.Y * S, -(B.Origin.Z - B.BoxExtent.Z) * S - HalfHeight));
 		MeshComp->SetRelativeRotation(FRotator(0.f, -90.f, 0.f));
 	}
-	IdleAnim = Def->AnimIdle.LoadSynchronous();
-	MoveAnim = Def->AnimWalk.LoadSynchronous();
-	AttackAnim = Def->AnimAttack1.LoadSynchronous();
-	Attack2Anim = Def->AnimAttack2.LoadSynchronous();
-	HitAnim = Def->AnimHit.LoadSynchronous();
-	DeathAnim = Def->AnimDeath.LoadSynchronous();
-	SkillAnim = Attack2Anim;
+	// As definicoes dinamicas podem trazer somente atributos.
+	auto Resolve = [this, &ProfileKey](const TCHAR* State, UAnimSequence* Configured, UAnimSequence* DefaultClip)
+	{
+		const auto* Body = MeshComp->GetSkeletalMeshAsset();
+		auto Compatible = [Body](UAnimSequence* Candidate)
+		{
+			return Candidate && Body && Candidate->GetSkeleton() == Body->GetSkeleton();
+		};
+		const FString Path = AoaVisualCatalog::Path(ProfileKey + State);
+		UAnimSequence* Explicit = Path.IsEmpty() ? nullptr : LoadObject<UAnimSequence>(nullptr, *Path);
+		if (Compatible(Explicit)) { return Explicit; }
+		if (Compatible(Configured)) { return Configured; }
+		return Compatible(DefaultClip) ? DefaultClip : nullptr;
+	};
+	IdleAnim = Resolve(TEXT("idle"), Def->AnimIdle.LoadSynchronous(), Defaults->IdleAnim);
+	MoveAnim = Resolve(TEXT("walk"), Def->AnimWalk.LoadSynchronous(), Defaults->MoveAnim);
+	AttackAnim = Resolve(TEXT("attack"), Def->AnimAttack1.LoadSynchronous(), Defaults->AttackAnim);
+	Attack2Anim = Resolve(TEXT("attack2"), Def->AnimAttack2.LoadSynchronous(), Defaults->Attack2Anim);
+	HitAnim = Resolve(TEXT("hit"), Def->AnimHit.LoadSynchronous(), Defaults->HitAnim);
+	DeathAnim = Resolve(TEXT("death"), Def->AnimDeath.LoadSynchronous(), Defaults->DeathAnim);
+	if (!IdleAnim) { IdleAnim = MoveAnim; }
+	if (!MoveAnim) { MoveAnim = IdleAnim; }
+	if (!AttackAnim) { AttackAnim = Attack2Anim; }
+	if (!Attack2Anim) { Attack2Anim = AttackAnim; }
+	SkillAnim = Resolve(TEXT("skill"), nullptr, Attack2Anim);
+	if (!IdleAnim || !AttackAnim || !DeathAnim)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("AoaVisual: perfil de animacao incompleto %s"), *ProfileKey);
+	}
+	CurrentClip = nullptr;
+	MeshComp->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered;
+	if (HasActorBegunPlay()) { PlayClip(IdleAnim, true); }
 
 	EffectiveLevel = FMath::Max(1, DefinitionLevelOverride > 0 ? DefinitionLevelOverride : Def->Level);
 	EffectiveLootGrade = UAoaBalanceLibrary::LootGradeForLevel(EffectiveLevel);
@@ -258,6 +291,8 @@ float AAoaEnemyActor::GetClipDuration(const UAnimSequence* Clip) const
 
 void AAoaEnemyActor::PlayClip(UAnimSequence* Clip, bool bLoop)
 {
+	if (!Clip || !MeshComp) { return; }
+	if (bLoop && CurrentClip == Clip && MeshComp->IsPlaying()) { return; }
 	CurrentClip = Clip;
 	if (MeshComp && Clip)
 	{
@@ -396,12 +431,13 @@ void AAoaEnemyActor::HandleDeath(UAoaAttributeComponent* Victim)
 	if (AAoaMonsterAIController* MC = Cast<AAoaMonsterAIController>(GetController())) { MC->StopAIMove(); }
 	PlayDeathFeedback();
 	SpawnDeathVfx();
+	RewardPlayer = ResolveRewardPlayer();
 	GrantRewardsOnce();
 	OnEnemyDied.Broadcast(this);
 	if (UWorld* World = GetWorld())
 	{
-		AAoaCharacter* Player = FindPlayer();
-		if (Player)
+		AAoaCharacter* Player = GetRewardPlayer();
+		if (Player && !Player->IsPlayerDead() && Player->GetAttributes() && Player->GetAttributes()->IsAlive())
 		{
 			if (UAoaEventSubsystem* Events = World->GetSubsystem<UAoaEventSubsystem>())
 			{
@@ -419,12 +455,37 @@ void AAoaEnemyActor::HandleDeath(UAoaAttributeComponent* Victim)
 	}
 }
 
+AAoaCharacter* AAoaEnemyActor::GetRewardPlayer() const
+{
+	return RewardPlayer.Get();
+}
+
+AAoaCharacter* AAoaEnemyActor::ResolveRewardPlayer() const
+{
+	if (!Attributes || !GetWorld()) { return nullptr; }
+	const TWeakObjectPtr<AActor> Source = Attributes->GetKillingSource();
+	if (Source.IsValid() || Source.IsStale())
+	{
+		// Um efeito de um jogador que saiu nunca transfere o abate a outro jogador.
+		return Cast<AAoaCharacter>(Source.Get());
+	}
+
+	// Dano sem autor dos laboratorios legados. Nunca escolher por distancia entre varios jogadores.
+	AAoaCharacter* OnlyPlayer = nullptr;
+	for (TActorIterator<AAoaCharacter> It(GetWorld()); It; ++It)
+	{
+		if (OnlyPlayer) { return nullptr; }
+		OnlyPlayer = *It;
+	}
+	return OnlyPlayer;
+}
+
 void AAoaEnemyActor::GrantRewardsOnce()
 {
-	if (bRewardsGranted) { return; }
+	if (!bDeathHandled || bRewardsGranted) { return; }
 	bRewardsGranted = true;
 	if (EffectiveXP <= 0) { return; }
-	AAoaCharacter* Player = FindPlayer();
+	AAoaCharacter* Player = GetRewardPlayer();
 	if (Player && !Player->IsPlayerDead() && Player->GetAttributes() && Player->GetAttributes()->IsAlive())
 	{
 		Player->GrantXP(EffectiveXP);
@@ -475,14 +536,8 @@ bool AAoaEnemyActor::HasLineOfSightTo(AActor* Other) const
 	const float HalfHeight = Capsule ? Capsule->GetScaledCapsuleHalfHeight() : 80.f;
 	const FVector Start = GetActorLocation() + FVector(0.f, 0.f, HalfHeight + 20.f);
 	const FVector End = Other->GetActorLocation() + FVector(0.f, 0.f, 50.f);
-	FCollisionQueryParams Params(SCENE_QUERY_STAT(AoaMonsterLOS), false, this);
-	Params.AddIgnoredActor(Other);
 	FHitResult Hit;
-	if (GetWorld()->LineTraceSingleByChannel(Hit, Start, End, ECC_Visibility, Params))
-	{
-		return false;
-	}
-	return true;
+	return !AoaCombatVisibility::IsBlocked(*GetWorld(), Start, End, this, Other, Hit);
 }
 
 void AAoaEnemyActor::FaceLocation(const FVector& Loc, float DeltaSeconds)
@@ -585,7 +640,8 @@ void AAoaEnemyActor::MoveTowards(const FVector& Dest, float AcceptanceRadius)
 	if (Dist > SteerAcceptance)
 	{
 		const FVector Dir = Delta / Dist;
-		const float Step = FMath::Min(MoveSpeedCm * World->GetDeltaSeconds(), Dist - SteerAcceptance);
+		const float Speed = MoveSpeedCm * (1.f - CurrentSlowPercent / 100.f);
+		const float Step = FMath::Min(Speed * World->GetDeltaSeconds(), Dist - SteerAcceptance);
 		FHitResult Hit;
 		AddActorWorldOffset(Dir * Step, true, &Hit);
 		FHitResult GHit;
@@ -811,5 +867,9 @@ void AAoaEnemyActor::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	if (!Definition || IsDead()) { return; }
+	if (!bAttackPending && MeshComp && CurrentClip && !MeshComp->IsPlaying())
+	{
+		PlayClip(GetVelocity().SizeSquared2D() > 25.f ? MoveAnim : IdleAnim, true);
+	}
 	TickAI(DeltaSeconds);
 }

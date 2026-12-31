@@ -8,6 +8,7 @@
 #include "Combat/AoaEnemyActor.h"
 #include "World/AoaMonsterDefinition.h"
 #include "Network/AoaGameClientSubsystem.h"
+#include "Network/AoaGameServerSubsystem.h"
 #include "Social/AoaSocialComponent.h"
 
 #include "Dom/JsonObject.h"
@@ -547,6 +548,7 @@ FString UAoaOriginalQuestSubsystem::TurnInQuest(int32 Index, AAoaCharacter* Play
 	GrantedPoints += Q.RewardPoints;
 	if (Q.bChange1 && ClassChangeTier < 1) { ClassChangeTier = 1; }
 	if (Q.bChange2 && ClassChangeTier < 2) { ClassChangeTier = 2; }
+	NotifyGameServerTier(P);
 	if (Q.bHero) { bHero = true; }
 	if (Q.bCombo) { bCombo = true; }
 	RefreshStates(P);
@@ -902,6 +904,20 @@ FString UAoaOriginalQuestSubsystem::GetPersistenceSummary(AAoaCharacter* Player)
 		*ResolveAccount(P), *ResolveCharacter(P), *Host, Port, CounterServerSaves, CounterServerLoads, CounterServerFails, *PersistLast);
 }
 
+void UAoaOriginalQuestSubsystem::NotifyGameServerTier(AAoaCharacter* Player)
+{
+	AAoaCharacter* P = ResolvePlayer(Player);
+	UWorld* W = P ? P->GetWorld() : nullptr;
+	UAoaGameServerSubsystem* GS = W ? W->GetSubsystem<UAoaGameServerSubsystem>() : nullptr;
+	if (!GS) { return; }
+	const FString Char = ResolveCharacter(P);
+	if (!Char.IsEmpty()) { GS->DevSetCharacterClassTier(Char, ClassChangeTier); }
+	// Reapply the confirmed evolution to the live character immediately (presentation only; the raw
+	// server-confirmed value stays in DataServer Quest[7]). Invalid counts for MG/DL/RF are rejected by
+	// SetConfirmedClassTier and keep the last confirmed appearance.
+	if (P) { P->SetConfirmedClassTier(ClassChangeTier); }
+}
+
 bool UAoaOriginalQuestSubsystem::EnsureSocket()
 {
 	if (Socket)
@@ -1019,6 +1035,7 @@ void UAoaOriginalQuestSubsystem::HandleNetPacket(const uint8* P, int32 Size, uin
 				Bytes.Append(P + 29, 50);
 				DecodeQuestBytes(Bytes);
 				RefreshStates(ResolvePlayer(nullptr));
+				NotifyGameServerTier(ResolvePlayer(nullptr));
 				++CounterServerLoads;
 				PersistLast = TEXT("serverLoad=ok");
 			}

@@ -5,12 +5,12 @@
 #include "AoaOriginalMapLibrary.generated.h"
 
 /**
- * Conversao de coordenadas dos mapas originais (MU tiles 0..255) para o mundo Unreal existente.
- * Os mapas do WorldOpen sao quadrados de 25.600 cm (256 tiles x 100 cm) centrados no nucleo:
+ * Conversao de coordenadas dos mapas originais (MU tiles 0..255) para o mundo Unreal X201-Fronteiras.
+ * As 23 regioes X201 sao quadrados de 25.600 cm (256 tiles x 100 cm) na grade 5x5 centrada em Lorencia:
  *   WorldX = CenterX + (MuX - 128) * 100
- *   WorldY = CenterY - (MuY - 128) * 100  (eixo Y invertido, igual ao layout importado)
- * Mapa 0 Lorencia: (132,132) -> (500400, 239600) = PlayerStart atual de Lorencia (validacao).
- * Mapas disponiveis no mundo atual (aglomerado UE-CP-061): 0 Lorencia, 1 Dungeon, 2 Devias, 3 Noria, 8 Tarkan.
+ *   WorldY = CenterY - (MuY - 128) * 100  (Y para sul; compativel com X201 local)
+ * O numero MU classico e o indice w do pacote X201 menos 1 (Lorencia 0, Dungeon 1, ... Tarkan 8).
+ * Mapa 0 Lorencia: (132,132) -> (500400, 239600) = PlayerStart de Lorencia (validacao).
  */
 UCLASS()
 class AGEOFAETHER_API UAoaOriginalMapLibrary : public UBlueprintFunctionLibrary

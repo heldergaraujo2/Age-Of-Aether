@@ -8,12 +8,22 @@
 #include "Progression/AoaProgressionComponent.h"
 #include "Social/AoaSocialComponent.h"
 #include "World/AoaOriginalMapLibrary.h"
+#include "Character/AoaModularBody.h"
 #include "Components/CapsuleComponent.h"
 #include "Engine/World.h"
 
+FString FAoaSelectCharPreviewData::ResolvedSetId() const
+{
+	if (const FAoaModularBodyEntry* Entry = AoaModularBody::Resolve(Class, ClassTier)) { return Entry->SetId; }
+	return FString();
+}
+
 int32 FAoaSelectCharPreviewData::ComputeVisualRevision() const
 {
+	// SC-01G: evolution with the same items must invalidate the preview (resolved set + raw tier).
 	uint32 H = HashCombine(GetTypeHash(Slot), GetTypeHash(Class));
+	H = HashCombine(H, GetTypeHash(ClassTier));
+	H = HashCombine(H, GetTypeHash(ResolvedSetId()));
 	H = HashCombine(H, GetTypeHash(Level));
 	H = HashCombine(H, GetTypeHash(Map));
 	H = HashCombine(H, GetTypeHash(Name));
@@ -438,6 +448,12 @@ namespace AoaSelectCharRules
 	bool ApplyEnterInfoToPlayer(AAoaCharacter* Player, const FAoaClientEnterInfo& Info)
 	{
 		if (!Player) { return false; }
+		// SC-01G: raw class must be validated before SetCharacterClassIndex (never coerce to DW/family 0).
+		if (!AoaModularBody::IsValidClassIndex(Info.Class))
+		{
+			UE_LOG(LogTemp, Error, TEXT("AgeOfAether[SelectChar]: classe bruta invalida na entrada (%d); personagem nao sera montado com outra familia."), Info.Class);
+			return false;
+		}
 		if (UAoaSocialComponent* Soc = Player->GetSocial())
 		{
 			if (!Info.Name.IsEmpty()) { Soc->SetPlayerName(Info.Name); }
@@ -447,7 +463,9 @@ namespace AoaSelectCharRules
 			Prog->RestoreProgress(FMath::Max(1, Info.Level), 0, 0);
 			Player->RestoreCharacterLevel(Prog->GetLevel());
 		}
-		Player->SetCharacterClassIndex(Info.Class);
+		// Class + server-confirmed evolution tier are applied together before final assembly.
+		Player->ApplyConfirmedClassIdentity(Info.Class, Info.ClassTier);
+		Player->RestoreAssignedPoints(FAoaPrimaryAttrs());
 		Player->RefreshMasterAttributes();
 		if (UAoaWalletComponent* Wallet = Player->GetWallet())
 		{
@@ -472,8 +490,9 @@ namespace AoaSelectCharRules
 			Player->SetActorLocation(World, false, nullptr, ETeleportType::TeleportPhysics);
 			if (UCharacterMovementComponent* Move = Player->GetCharacterMovement()) { Move->StopMovementImmediately(); }
 		}
-		UE_LOG(LogTemp, Log, TEXT("AgeOfAether[SelectChar]: personagem do GameServer aplicado nome=%s class=%d level=%d zen=%lld mapa=%d tile=(%d,%d) mapped=%d world=(%.0f,%.0f,%.0f)"),
-			*Info.Name, Info.Class, Info.Level, Info.Zen, Info.Map, Info.X, Info.Y, bMapped ? 1 : 0, Player->GetActorLocation().X, Player->GetActorLocation().Y, Player->GetActorLocation().Z);
+		UE_LOG(LogTemp, Log, TEXT("AgeOfAether[SelectChar]: personagem do GameServer aplicado nome=%s class=%d tier=%d level=%d zen=%lld mapa=%d tile=(%d,%d) mapped=%d world=(%.0f,%.0f,%.0f)"),
+			*Info.Name, Info.Class, Player->GetConfirmedClassTier(), Info.Level, Info.Zen, Info.Map, Info.X, Info.Y, bMapped ? 1 : 0, Player->GetActorLocation().X, Player->GetActorLocation().Y, Player->GetActorLocation().Z);
+		UE_LOG(LogTemp, Log, TEXT("AgeOfAether[Modular]: entrada aplicada nome=%s %s"), *Info.Name, *Player->GetModularVisualSummary());
 		return true;
 	}
 }

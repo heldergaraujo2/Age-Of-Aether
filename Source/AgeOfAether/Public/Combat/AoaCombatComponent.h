@@ -134,6 +134,7 @@ public:
 	UAoaAttributeComponent* GetOwnerAttributes() const;
 
 	const FAoaSkillDef* FindSkill(FName SkillId) const;
+	bool IsSelfCast(FName SkillId) const;
 
 	/** Recarrega a lista de habilidades do registro (fixtures + skills.json original). */
 	UFUNCTION(BlueprintCallable, Category = "Combat")

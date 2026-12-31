@@ -103,14 +103,19 @@ void UAoaClientCharacterWidget::BuildTree()
 	};
 	Section(TEXT("Base Info"), X + 22.f, Y + 160.f, W - 44.f);
 
-	const TCHAR* StatLabels[4] = { TEXT("Strength"), TEXT("Agility"), TEXT("Vitality"), TEXT("Energy") };
+	const TCHAR* StatLabels[5] = { TEXT("Strength"), TEXT("Agility"), TEXT("Vitality"), TEXT("Energy"), TEXT("Command (DL)") };
 	StatValues.Reset();
-	for (int32 i = 0; i < 4; ++i)
+	for (int32 i = 0; i < 5; ++i)
 	{
-		const float RY = Y + 184.f + i * 33.f;
+		const float RY = Y + 184.f + i * 27.f;
 		AoaClientUi::AddRect(WidgetTree, RootCanvas, FVector2D(X + 24.f, RY), FVector2D(W - 48.f, 27.f), FLinearColor(0.035f, 0.035f, 0.04f, 0.80f));
 		AoaClientUi::AddText(WidgetTree, RootCanvas, StatLabels[i], FVector2D(X + 32.f, RY + 4.f), FVector2D(110.f, 20.f), KChText, 10, true);
-		StatValues.Add(AoaClientUi::AddText(WidgetTree, RootCanvas, TEXT("0"), FVector2D(X + W - 100.f, RY + 4.f), FVector2D(68.f, 20.f), KChGold, 10, true, ETextJustify::Right));
+		StatValues.Add(AoaClientUi::AddText(WidgetTree, RootCanvas, TEXT("0"), FVector2D(X + W - 128.f, RY + 4.f), FVector2D(68.f, 20.f), KChGold, 10, true, ETextJustify::Right));
+		AoaClientUi::AddButton(WidgetTree, RootCanvas, TEXT("+"), FVector2D(X + W - 54.f, RY + 1.f),
+			FVector2D(25.f, 25.f), [this, i]()
+			{
+				if (OwnerCharacter && OwnerCharacter->SpendLevelPoint(i)) { RefreshFromModel(); }
+			}, TEXT("quad"), 12);
 	}
 
 	Section(TEXT("Battle Info"), X + 22.f, Y + 322.f, W - 44.f);
@@ -151,14 +156,15 @@ void UAoaClientCharacterWidget::RefreshFromModel()
 	const int32 Level = FMath::Max(1, Char->GetCharacterLevel());
 	const FString PName = Soc ? Soc->GetPlayerName() : FString(TEXT("Aventureiro"));
 	if (NameText) { NameText->SetText(FText::FromString(PName)); }
-	if (LevelText) { LevelText->SetText(FText::FromString(FString::Printf(TEXT("Level: %d  |  Resets: 0  |  Point: 0"), Level))); }
-	if (ExpText) { ExpText->SetText(FText::FromString(FString::Printf(TEXT("Exp: %d / %d    Total XP: %d"), Prog ? Prog->GetCurrentXP() : 0, Prog ? Prog->GetXPToNext() : 100, Prog ? Prog->GetTotalXP() : 0))); }
+	if (LevelText) { LevelText->SetText(FText::FromString(FString::Printf(TEXT("Level %d   |   Pontos livres %d"), Level, Char->GetAvailableLevelPoints()))); }
+	if (ExpText) { ExpText->SetText(FText::FromString(FString::Printf(TEXT("Exp: %d / %d    Total XP: %lld"), Prog ? Prog->GetCurrentXP() : 0, Prog ? Prog->GetXPToNext() : 100, Prog ? Prog->GetTotalXP() : 0))); }
 	const int32 Atk = Attr ? Attr->GetEffectiveAttack() : 0;
 	const int32 Def = Attr ? Attr->GetEffectiveDefense() : 0;
 	const int32 MaxHP = Attr ? Attr->GetMaxHP() : 0;
 	const int32 MaxMana = Attr ? Attr->GetMaxMana() : 0;
-	const int32 Vals[4] = { Atk, Def, MaxHP, MaxMana };
-	for (int32 i = 0; i < 4; ++i) { if (StatValues.IsValidIndex(i) && StatValues[i]) { StatValues[i]->SetText(FText::FromString(FString::FromInt(Vals[i]))); } }
+	const auto Primary = Char->GetEffectivePrimaryStats();
+	const int32 Vals[5] = { Primary.Strength, Primary.Dexterity, Primary.Vitality, Primary.Energy, Primary.Leadership };
+	for (int32 i = 0; i < 5; ++i) { if (StatValues.IsValidIndex(i) && StatValues[i]) { StatValues[i]->SetText(FText::FromString(FString::FromInt(Vals[i]))); } }
 	const FVector Loc = Char->GetActorLocation();
 	if (StatsText)
 	{

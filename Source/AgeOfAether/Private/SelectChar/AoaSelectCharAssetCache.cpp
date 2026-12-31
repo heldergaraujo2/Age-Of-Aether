@@ -42,13 +42,86 @@ void UAoaSelectCharAssetCache::EnsureRequested()
 	};
 	for (const TCHAR* N : Wings) { Paths.Add(FSoftObjectPath(DragonWingAsset(N))); }
 	PathStrings.Reset();
-	for (const FSoftObjectPath& P : Paths) { PathStrings.Add(P.ToString()); }
+	for (const FSoftObjectPath& P : Paths) { const FString S = P.ToString(); PathStrings.Add(S); RequestedPaths.Add(S); }
 	Handle = Streamable.RequestAsyncLoad(Paths, FStreamableDelegate::CreateUObject(this, &UAoaSelectCharAssetCache::HandleAsyncComplete), FStreamableManager::AsyncLoadHighPriority);
 	if (!Handle.IsValid())
 	{
 		bCompleted = true; bFailed = true; Error = TEXT("nao foi possivel iniciar o carregamento assincrono dos assets do Astrario");
 		UE_LOG(LogTemp, Error, TEXT("AgeOfAether[SelectChar]: %s"), *Error);
 	}
+}
+
+void UAoaSelectCharAssetCache::EnsureAdditionalPaths(const TArray<FString>& NewPaths)
+{
+	TArray<FString> Batch;
+	for (const FString& P : NewPaths)
+	{
+		if (P.IsEmpty() || RequestedPaths.Contains(P)) { continue; }
+		// Forbidden single-promotion intermediates must never enter the active cache/preload, even if a stale caller passes them.
+		if (P.Contains(TEXT("MG_02")) || P.Contains(TEXT("DL_02")) || P.Contains(TEXT("RF_02")))
+		{
+			UE_LOG(LogTemp, Warning, TEXT("AgeOfAether[SelectChar]: caminho intermediario proibido ignorado no cache: %s"), *P);
+			continue;
+		}
+		RequestedPaths.Add(P);
+		PendingPaths.Add(P);
+		Batch.Add(P);
+	}
+	if (Batch.Num() == 0) { return; }
+	AdditionalRequested += Batch.Num();
+	if (bHoldAdditionalForTest)
+	{
+		HeldBatch.Append(Batch);
+		UE_LOG(LogTemp, Log, TEXT("AgeOfAether[SelectChar]: cache modular retido para teste lote=%d pendentes=%d (recurso final em atraso)"), Batch.Num(), PendingPaths.Num());
+		return;
+	}
+	TArray<FSoftObjectPath> SoftPaths;
+	for (const FString& P : Batch) { SoftPaths.Add(FSoftObjectPath(P)); }
+	AdditionalHistory.Append(Batch);
+	AdditionalHandle = Streamable.RequestAsyncLoad(SoftPaths, FStreamableDelegate::CreateUObject(this, &UAoaSelectCharAssetCache::HandleAdditionalComplete, Batch), FStreamableManager::AsyncLoadHighPriority);
+	if (!AdditionalHandle.IsValid())
+	{
+		for (const FString& P : Batch)
+		{
+			UObject* Obj = Streamable.LoadSynchronous(FSoftObjectPath(P), false);
+			if (!Obj) { Obj = LoadObject<UObject>(nullptr, *P); }
+			Loaded.Add(P, Obj);
+			PendingPaths.Remove(P);
+		}
+	}
+	UE_LOG(LogTemp, Log, TEXT("AgeOfAether[SelectChar]: cache modular solicitado lote=%d total_extra=%d pendentes=%d"), Batch.Num(), AdditionalRequested, PendingPaths.Num());
+}
+
+void UAoaSelectCharAssetCache::ReleaseHeldAdditionalForTest()
+{
+	bHoldAdditionalForTest = false;
+	TArray<FString> Batch = MoveTemp(HeldBatch);
+	HeldBatch.Reset();
+	if (Batch.Num() > 0) { HandleAdditionalComplete(MoveTemp(Batch)); }
+}
+
+void UAoaSelectCharAssetCache::HandleAdditionalComplete(TArray<FString> Batch)
+{
+	for (const FString& P : Batch)
+	{
+		if (Loaded.Contains(P)) { PendingPaths.Remove(P); continue; }
+		UObject* Obj = Streamable.LoadSynchronous(FSoftObjectPath(P), false);
+		if (!Obj) { Obj = LoadObject<UObject>(nullptr, *P); }
+		if (Obj) { Loaded.Add(P, Obj); }
+		else { Loaded.Add(P, nullptr); UE_LOG(LogTemp, Warning, TEXT("AgeOfAether[SelectChar]: recurso modular ausente %s (falha isolada)."), *P); }
+		PendingPaths.Remove(P);
+	}
+	UE_LOG(LogTemp, Log, TEXT("AgeOfAether[SelectChar]: cache modular concluido lote=%d pendentes=%d"), Batch.Num(), PendingPaths.Num());
+}
+
+bool UAoaSelectCharAssetCache::ArePathsLoaded(const TArray<FString>& InPaths) const
+{
+	for (const FString& P : InPaths)
+	{
+		if (P.IsEmpty()) { continue; }
+		if (PendingPaths.Contains(P) || !Loaded.Contains(P)) { return false; }
+	}
+	return true;
 }
 
 void UAoaSelectCharAssetCache::HandleAsyncComplete()

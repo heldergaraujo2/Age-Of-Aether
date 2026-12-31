@@ -23,6 +23,15 @@ class UAoaSelectCharAssetCache : public UGameInstanceSubsystem
 public:
 	/** Starts the asynchronous load once. Safe to call repeatedly. */
 	void EnsureRequested();
+	/** SC-01G: requests only the modular set assets really referenced by the current roster (late list/updates). */
+	void EnsureAdditionalPaths(const TArray<FString>& NewPaths);
+	bool ArePathsLoaded(const TArray<FString>& InPaths) const;
+	bool HasPendingAdditional() const { return PendingPaths.Num() > 0; }
+	int32 GetAdditionalRequestedCount() const { return AdditionalRequested; }
+	/** SC-01G test hook: holds the next additional batches as pending until released (delayed final resource). */
+	void SetHoldAdditionalForTest(bool bHold) { bHoldAdditionalForTest = bHold; }
+	void ReleaseHeldAdditionalForTest();
+	bool IsPathRequested(const FString& Path) const { return RequestedPaths.Contains(Path); }
 	bool IsReady() const { return bCompleted; }
 	bool HasRequestFailed() const { return bFailed; }
 	FString GetError() const { return Error; }
@@ -45,6 +54,7 @@ public:
 
 protected:
 	void HandleAsyncComplete();
+	void HandleAdditionalComplete(TArray<FString> Batch);
 
 private:
 	UPROPERTY(Transient)
@@ -52,8 +62,15 @@ private:
 
 	FStreamableManager Streamable;
 	TSharedPtr<FStreamableHandle> Handle;
+	TSharedPtr<FStreamableHandle> AdditionalHandle;
 	TArray<FSoftObjectPath> Paths;
 	TArray<FString> PathStrings;
+	TSet<FString> RequestedPaths;
+	TSet<FString> PendingPaths;
+	TArray<FString> AdditionalHistory;
+	TArray<FString> HeldBatch;
+	bool bHoldAdditionalForTest = false;
+	int32 AdditionalRequested = 0;
 	bool bRequested = false;
 	bool bCompleted = false;
 	bool bFailed = false;

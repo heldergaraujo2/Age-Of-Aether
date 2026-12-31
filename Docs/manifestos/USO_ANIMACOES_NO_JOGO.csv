@@ -1,0 +1,49 @@
+asset,pacote,rate_scale_atual,xulek_play_speed,rate_scale_referencia,fator_velocidade,uso_no_jogo,status
+PlayerHero_Act00,/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_Act00,0.216667,0.26,0.216667,1.0,Alias curado Act00 corresponde a acao raw 4 (build_player_assets.py:41-60),OK_ALIAS_CURADO
+PlayerHero_Act01,/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_Act01,0.316667,0.38,0.316667,1.0,Alias curado Act01 corresponde a acao raw 17 (build_player_assets.py:41-60),OK_ALIAS_CURADO
+PlayerHero_Act02,/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_Act02,0.208333,0.25,0.208333,1.0,Alias curado Act02 corresponde a acao raw 39 (build_player_assets.py:41-60),OK_ALIAS_CURADO
+PlayerHero_Act03,/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_Act03,0.25,0.3,0.25,1.0,PickSkillAnim tenta Act060 primeiro; ausente no pack (coberto por alias Act03) | Alias curado Act03 corresponde a acao raw 60 (build_player_assets.py:41-60),OK_ALIAS_CURADO
+PlayerHero_Act04,/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_Act04,0.333333,0.4,0.333333,1.0,Alias curado Act04 corresponde a acao raw 141 (build_player_assets.py:41-60),OK_ALIAS_CURADO
+PlayerHero_Act05,/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_Act05,0.375,0.45,0.375,1.0,Alias curado Act05 corresponde a acao raw 231 (build_player_assets.py:41-60),OK_ALIAS_CURADO
+PlayerHero_Act06,/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_Act06,0.283333,0.34,0.283333,1.0,Alias curado Act06 corresponde a acao raw 26 (build_player_assets.py:41-60),OK_ALIAS_CURADO
+PlayerHero_Act07,/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_Act07,0.208333,0.25,0.208333,1.0,Alias curado Act07 corresponde a acao raw 40 (build_player_assets.py:41-60),OK_ALIAS_CURADO
+PlayerHero_Act08,/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_Act08,0.208333,0.25,0.208333,1.0,Alias curado Act08 corresponde a acao raw 41 (build_player_assets.py:41-60),OK_ALIAS_CURADO
+PlayerHero_Act09,/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_Act09,0.208333,0.25,0.208333,1.0,Alias curado Act09 corresponde a acao raw 42 (build_player_assets.py:41-60),OK_ALIAS_CURADO
+PlayerHero_Act10,/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_Act10,0.25,0.3,0.25,1.0,PickSkillAnim tenta Act061; ausente no pack (coberto por alias Act10) | Alias curado Act10 corresponde a acao raw 61 (build_player_assets.py:41-60),OK_ALIAS_CURADO
+PlayerHero_Act11,/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_Act11,0.2,0.24,0.2,1.0,Alias curado Act11 corresponde a acao raw 5 (build_player_assets.py:41-60),OK_ALIAS_CURADO
+PlayerHero_Act12,/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_Act12,0.316667,0.38,0.316667,1.0,Alias curado Act12 corresponde a acao raw 18 (build_player_assets.py:41-60),OK_ALIAS_CURADO
+PlayerHero_Act13,/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_Act13,0.283333,0.34,0.283333,1.0,Alias curado Act13 corresponde a acao raw 28 (build_player_assets.py:41-60),OK_ALIAS_CURADO
+PlayerHero_Act14,/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_Act14,0.208333,0.25,0.208333,1.0,Alias curado Act14 corresponde a acao raw 43 (build_player_assets.py:41-60),OK_ALIAS_CURADO
+PlayerHero_Act15,/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_Act15,0.2,0.24,0.2,1.0,Alias curado Act15 corresponde a acao raw 65 (build_player_assets.py:41-60),OK_ALIAS_CURADO
+PlayerHero_Act16,/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_Act16,0.208333,0.25,0.208333,1.0,Alias curado Act16 corresponde a acao raw 44 (build_player_assets.py:41-60),OK_ALIAS_CURADO
+PlayerHero_Act17,/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_Act17,0.208333,0.25,0.208333,1.0,Alias curado Act17 corresponde a acao raw 45 (build_player_assets.py:41-60),OK_ALIAS_CURADO
+PlayerHero_Act218,/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_Act218,0.833333,1.0,0.833333,1.0,"Showcase/Salute no lobby (AoaSelectCharRules.cpp:412; AoaSelectCharHeroActor.cpp:784,811)",OK_RATESCALE_DEFAULT
+PlayerHero_Act185,/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_Act185,0.833333,0.35,0.291667,2.857,PickSkillAnim (AoaCharacter.cpp:3036-3051) - skills/magias,INCORRETO_RATESCALE
+PlayerHero_Act184,/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_Act184,0.833333,0.69,0.575,1.449,PickSkillAnim (AoaCharacter.cpp:3036-3051) - skills/magias,INCORRETO_RATESCALE
+PlayerHero_Act183,/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_Act183,0.833333,0.55,0.458333,1.818,PickSkillAnim (AoaCharacter.cpp:3036-3051) - skills/magias,INCORRETO_RATESCALE
+PlayerHero_Act172,/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_Act172,0.833333,0.25,0.208333,4.0,PickSkillAnim (AoaCharacter.cpp:3036-3051) - skills/magias,INCORRETO_RATESCALE
+PlayerHero_Act168,/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_Act168,0.833333,0.25,0.208333,4.0,PickSkillAnim (AoaCharacter.cpp:3036-3051) - skills/magias,INCORRETO_RATESCALE
+PlayerHero_Act160,/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_Act160,0.833333,0.25,0.208333,4.0,PickSkillAnim (AoaCharacter.cpp:3036-3051) - skills/magias,INCORRETO_RATESCALE
+PlayerHero_Act154,/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_Act154,0.833333,0.5,0.416667,2.0,PickSkillAnim (AoaCharacter.cpp:3036-3051) - skills/magias,INCORRETO_RATESCALE
+PlayerHero_Act153,/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_Act153,0.833333,0.6,0.5,1.667,PickSkillAnim (AoaCharacter.cpp:3036-3051) - skills/magias,INCORRETO_RATESCALE
+PlayerHero_Act152,/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_Act152,0.833333,0.4,0.333333,2.5,PickSkillAnim (AoaCharacter.cpp:3036-3051) - skills/magias,INCORRETO_RATESCALE
+PlayerHero_Act151,/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_Act151,0.833333,0.3,0.25,3.333,PickSkillAnim (AoaCharacter.cpp:3036-3051) - skills/magias,INCORRETO_RATESCALE
+PlayerHero_Act150,/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_Act150,0.833333,0.25,0.208333,4.0,PickSkillAnim (AoaCharacter.cpp:3036-3051) - skills/magias,INCORRETO_RATESCALE
+PlayerHero_Act148,/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_Act148,0.833333,0.29,0.241667,3.448,Showcase/Depart no lobby (AoaSelectCharRules.cpp:420-443) | Tambem fallback generico de skill (AoaCharacter.cpp:3050) | PickSkillAnim (AoaCharacter.cpp:3036-3051) - skills/magias,INCORRETO_RATESCALE
+PlayerHero_Act146,/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_Act146,0.833333,0.29,0.241667,3.448,PickSkillAnim (AoaCharacter.cpp:3036-3051) - skills/magias,INCORRETO_RATESCALE
+PlayerHero_Act064,/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_Act064,0.833333,0.24,0.2,4.167,PickSkillAnim 60+PickIdx (AoaCharacter.cpp:3045-3048) - skills de espada,INCORRETO_RATESCALE
+PlayerHero_Act063,/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_Act063,0.833333,0.3,0.25,3.333,PickSkillAnim 60+PickIdx (AoaCharacter.cpp:3045-3048) - skills de espada,INCORRETO_RATESCALE
+PlayerHero_Act062,/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_Act062,0.833333,0.27,0.225,3.704,PickSkillAnim 60+PickIdx (AoaCharacter.cpp:3045-3048) - skills de espada,INCORRETO_RATESCALE
+PlayerHero_Act051,/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_Act051,0.833333,0.3,0.25,3.333,Showcase/Depart no lobby (AoaSelectCharRules.cpp:420-443),INCORRETO_RATESCALE
+PlayerHero_Act050,/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_Act050,0.833333,0.3,0.25,3.333,Showcase/Depart no lobby (AoaSelectCharRules.cpp:420-443),INCORRETO_RATESCALE
+PlayerHero_Act047,/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_Act047,0.833333,0.25,0.208333,4.0,Showcase/Depart no lobby (AoaSelectCharRules.cpp:420-443),INCORRETO_RATESCALE
+PlayerHero_Act046,/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_Act046,0.833333,0.25,0.208333,4.0,Showcase/Depart no lobby (AoaSelectCharRules.cpp:420-443),INCORRETO_RATESCALE
+PlayerHero_Act038,/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_Act038,0.833333,0.6,0.5,1.667,Showcase/Depart no lobby (AoaSelectCharRules.cpp:420-443),INCORRETO_RATESCALE
+PlayerHero_Act034,/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_Act034,0.833333,0.34,0.283333,2.941,"GetLocomotionClipFor voo (AoaCharacter.cpp:3002-3004,2842) e lobby DepartFlyClip (AoaSelectCharRules.cpp:400)",INCORRETO_RATESCALE
+PlayerHero_Act027,/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_Act027,0.833333,0.34,0.283333,2.941,Showcase/Depart no lobby (AoaSelectCharRules.cpp:420-443),INCORRETO_RATESCALE
+PlayerHero_Act025,/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_Act025,0.833333,0.34,0.283333,2.941,GetLocomotionClipFor (AoaCharacter.cpp:3008-3010) - locomocao desarmada/area segura,INCORRETO_RATESCALE
+PlayerHero_Act016,/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_Act016,0.833333,0.38,0.316667,2.632,GetLocomotionClipFor (AoaCharacter.cpp:3008-3010) - locomocao desarmada/area segura,INCORRETO_RATESCALE
+PlayerHero_Act015,/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_Act015,0.833333,0.38,0.316667,2.632,GetLocomotionClipFor (AoaCharacter.cpp:3008-3010) - locomocao desarmada/area segura,INCORRETO_RATESCALE
+PlayerHero_Act011,/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_Act011,0.833333,0.28,0.233333,3.571,"GetLocomotionClipFor hover/StopFly (AoaCharacter.cpp:3002-3004,2842)",INCORRETO_RATESCALE
+PlayerHero_Act001,/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_Act001,0.833333,0.28,0.233333,3.571,GetLocomotionClipFor (AoaCharacter.cpp:3008-3010) - locomocao desarmada/area segura,INCORRETO_RATESCALE
+PlayerHero_Act000,/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_Act000,0.833333,1.0,0.833333,1.0,GetLocomotionClipFor (AoaCharacter.cpp:3008-3010) - locomocao desarmada/area segura,OK_RATESCALE_DEFAULT

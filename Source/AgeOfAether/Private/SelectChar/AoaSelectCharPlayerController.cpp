@@ -1,16 +1,22 @@
 #include "SelectChar/AoaSelectCharPlayerController.h"
+#include "Character/AoaModularBody.h"
+#include "Network/AoaGameServerSubsystem.h"
+#include "Network/AoaDataServerSubsystem.h"
 #include "SelectChar/AoaSelectCharAssetCache.h"
 #include "SelectChar/AoaSelectCharFlowSubsystem.h"
 #include "SelectChar/AoaSelectCharHeroActor.h"
 #include "SelectChar/AoaSelectCharTypes.h"
 #include "SelectChar/AoaSelectCharWidget.h"
 #include "AstrariumStage.h"
+#include "Items/AoaInventoryComponent.h"
+#include "Items/AoaItemRowCodec.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/PlayerInput.h"
 #include "Kismet/GameplayStatics.h"
 #include "Misc/CommandLine.h"
+#include "UnrealClient.h"
 
 namespace
 {
@@ -108,10 +114,16 @@ void AAoaSelectCharPlayerController::BeginPlay()
 			if (FParse::Value(Cmd, TEXT("AoaSelectAutoCreate="), V))
 			{
 				FString NamePart = V, ClassPart;
-				if (V.Split(TEXT(","), &NamePart, &ClassPart)) { AutoCreateName = NamePart.TrimStartAndEnd(); AutoCreateClass = FMath::Clamp(FCString::Atoi(*ClassPart), 0, 5); }
+				if (V.Split(TEXT(","), &NamePart, &ClassPart)) { AutoCreateName = NamePart.TrimStartAndEnd(); AutoCreateClass = FMath::Clamp(FCString::Atoi(*ClassPart), 0, 6); }
 				else { AutoCreateName = V.TrimStartAndEnd(); AutoCreateClass = 0; }
 			}
 			UE_LOG(LogTemp, Log, TEXT("AOA_SELECTCHAR_AUTO enabled seat=%d confirm=%d create=%s class=%d"), AutoSeat, bAutoConfirm ? 1 : 0, *AutoCreateName, AutoCreateClass);
+		}
+		if (FParse::Value(Cmd, TEXT("AoaSelectAutoShot="), AutoShotPath))
+		{
+			FString ShotSeat;
+			if (FParse::Value(Cmd, TEXT("AoaSelectAutoShotSeat="), ShotSeat)) { AutoShotSeat = FMath::Clamp(FCString::Atoi(*ShotSeat), 0, 4); }
+			UE_LOG(LogTemp, Log, TEXT("AOA_SELECTCHAR_AUTOSHOT enabled path=%s seat=%d"), *AutoShotPath, AutoShotSeat);
 		}
 	}
 	// New selection cycle for the authenticated account: increments generation, clears stale previews/auth.
@@ -281,6 +293,7 @@ void AAoaSelectCharPlayerController::RequestRosterRefresh()
 	State = EAoaSelectCharState::ListPending;
 	Flow->SetFlowPhase(EAoaSelectCharFlowPhase::LoadingList);
 	bListReceived = false; bPreviewsReceived = false;
+	bWaitingModularAssets = false; PendingModularPaths.Reset();
 	RosterEntries.Reset(); Previews.Reset();
 	Flow->ClearPreviewData();
 	ListRequestId = Flow->NextRequestId();
@@ -355,7 +368,7 @@ void AAoaSelectCharPlayerController::HandleClientEvent(EAoaGameClientEvent Event
 		for (const FAoaClientCharacterInfo& C : GameClient->GetCharacters())
 		{
 			FAoaSelectCharRosterEntry E;
-			E.Slot = C.Slot; E.Class = C.Class; E.Level = C.Level; E.Map = C.Map; E.X = C.X; E.Y = C.Y; E.Zen = C.Zen; E.Name = C.Name;
+			E.Slot = C.Slot; E.Class = C.Class; E.ClassTier = C.ClassTier; E.Level = C.Level; E.Map = C.Map; E.X = C.X; E.Y = C.Y; E.Zen = C.Zen; E.Name = C.Name;
 			RosterEntries.Add(MoveTemp(E));
 		}
 		bListReceived = true;
@@ -477,6 +490,62 @@ void AAoaSelectCharPlayerController::BuildRoster()
 	CurrentPage = Validation.PageIndex;
 	PageCount = Validation.PageCount;
 	const TArray<FAoaSelectCharSeatSlot> SeatSlots = AoaSelectCharRules::BuildSeatSlots(RosterEntries, CurrentPage, 5);
+	// SC-01G: resolve each preview's confirmed class+tier and request only the referenced modular sets.
+	// Late list arrivals/changes are handled naturally because every BuildRoster recomputes the required paths.
+	if (AoaModularBody::IsModularVisualEnabled() && AssetCache)
+	{
+		TArray<FString> Required;
+		for (const FAoaSelectCharPreviewData& P : Previews)
+		{
+			int32 Tier = P.ClassTier;
+			if (Tier == 0)
+			{
+				for (const FAoaSelectCharRosterEntry& E : RosterEntries) { if (E.Slot == P.Slot) { Tier = FMath::Max(Tier, E.ClassTier); break; } }
+			}
+			if (const FAoaModularBodyEntry* Entry = AoaModularBody::Resolve(P.Class, Tier))
+			{
+				Required.Add(Entry->IdlePath);
+				for (int32 R = 0; R < AoaModularBody::RegionCount; ++R) { Required.Add(Entry->RegionPaths[R]); }
+			}
+			else
+			{
+				UE_LOG(LogTemp, Warning, TEXT("AgeOfAether[SelectChar]: preview slot=%d class=%d tier=%d sem aparencia modular valida; vaga falhara isoladamente."), P.Slot, P.Class, Tier);
+			}
+		}
+		AssetCache->EnsureAdditionalPaths(Required);
+		if (!AssetCache->ArePathsLoaded(Required))
+		{
+			// Same account/session with already visible seats: keep the last valid lobby assembly until the
+			// new resources arrive (final confirmed form never drops to legacy/intermediate while loading).
+			bool bSameVisibleRoster = false;
+			if (Stage && Stage->GetActiveActorCount() > 0)
+			{
+				const TArray<FAoaSelectCharSeatSlot> CurrentSlots = AoaSelectCharRules::BuildSeatSlots(RosterEntries, CurrentPage, 5);
+				bSameVisibleRoster = true;
+				for (int32 I = 0; I < 5; ++I)
+				{
+					const FString WantId = (CurrentSlots.IsValidIndex(I) && CurrentSlots[I].SourceSlot >= 0) ? AoaSelectCharRules::MakeCharacterId(CurrentSlots[I].SourceSlot) : FString();
+					const FString HaveId = Stage->Roster.IsValidIndex(I) ? Stage->Roster[I].CharacterId : FString();
+					if (WantId != HaveId) { bSameVisibleRoster = false; break; }
+				}
+			}
+			bWaitingModularAssets = true;
+			PendingModularGeneration = Flow ? Flow->GetGeneration() : -1;
+			PendingModularPaths = MoveTemp(Required);
+			if (bSameVisibleRoster)
+			{
+				UE_LOG(LogTemp, Log, TEXT("AgeOfAether[SelectChar]: recursos modulares em atraso; mantendo o ultimo conjunto valido das vagas visiveis ate o lote concluir."));
+				return;
+			}
+			// Initial build / changed roster: build now (delayed seats fail isolated and stay on the safe
+			// loading state; other seats remain available) and rebuild automatically when the batch finishes.
+		}
+		else
+		{
+			bWaitingModularAssets = false;
+			PendingModularPaths.Reset();
+		}
+	}
 	Flow->ClearPreviewData();
 	TArray<FAetherSeat> Seats; Seats.SetNum(5);
 	for (int32 I = 0; I < 5; ++I)
@@ -505,12 +574,46 @@ void AAoaSelectCharPlayerController::BuildRoster()
 			Prev.Slot = Slot;
 			Prev.Name = E.Name;
 			Prev.Class = E.Class;
+			// Confirmed evolution tier: both F3 00 and F3 32 tails carry the raw server value; fallback keeps 0 (safe start).
+			Prev.ClassTier = Prev.ClassTier != 0 ? Prev.ClassTier : E.ClassTier;
 			Prev.Level = E.Level;
 			Prev.Map = E.Map;
 			Flow->SetPreviewDataById(CharId, Prev);
 			const FAoaSelectCharPresentationProfile Profile = AoaSelectCharRules::ResolvePresentationProfile(Prev);
 			Seat.bCanFly = Profile.bCanFly;
 			Seat.VisualRevision = Prev.ComputeVisualRevision();
+			// Real equipment names for the inspection side panel (8 slots: Helm, Armor, Gloves, Pants, Boots, Weapon, Shield, Wings).
+			TArray<FString> EquipNames; EquipNames.SetNum(8);
+			auto EquipSlotIndex = [](EAoaEquipmentSlot S) -> int32
+			{
+				switch (S)
+				{
+				case EAoaEquipmentSlot::Helm: return 0;
+				case EAoaEquipmentSlot::Armor: return 1;
+				case EAoaEquipmentSlot::Gloves: return 2;
+				case EAoaEquipmentSlot::Pants: return 3;
+				case EAoaEquipmentSlot::Boots: return 4;
+				case EAoaEquipmentSlot::Weapon: return 5;
+				case EAoaEquipmentSlot::Shield: return 6;
+				case EAoaEquipmentSlot::Wings: return 7;
+				default: return -1;
+				}
+			};
+			for (const FAoaSelectCharItemData& It : Prev.Items)
+			{
+				const FAoaItemDefinition* ItDef = It.DefinitionId.IsEmpty() ? nullptr : FAoaItemRegistry::Find(FName(*It.DefinitionId));
+				if (!ItDef && It.ItemId > 0) { ItDef = FAoaItemRegistry::Find(FAoaItemRegistry::OriginalDefinitionId(It.ItemId)); }
+				if (!ItDef) { continue; }
+				const int32 SlotIdx = EquipSlotIndex(ItDef->EquipSlot);
+				if (!EquipNames.IsValidIndex(SlotIdx)) { continue; }
+				FString Label = ItDef->DisplayName.ToString();
+				const FString EnhText = AoaItemRow::EnhancementText(It.Enhancement);
+				if (!EnhText.IsEmpty()) { Label += TEXT(" ") + EnhText; }
+				if (!EquipNames[SlotIdx].IsEmpty()) { EquipNames[SlotIdx] += TEXT(" / "); }
+				EquipNames[SlotIdx] += Label;
+			}
+			Seat.EquipmentNames = MoveTemp(EquipNames);
+			Seat.VisualRevision += 0;
 		}
 		else
 		{
@@ -634,7 +737,7 @@ void AAoaSelectCharPlayerController::SubmitCreate(const FString& RawName, int32 
 		if (Widget) { Widget->SetCreateError(TEXT("Nome invalido: use 2 a 14 letras/numeros (sem espacos).")); }
 		return;
 	}
-	if (LobbyClass < 0 || LobbyClass >= 6)
+	if (LobbyClass < 0 || LobbyClass >= 7)
 	{
 		if (Widget) { Widget->SetCreateError(TEXT("Classe invalida.")); }
 		return;
@@ -734,6 +837,8 @@ void AAoaSelectCharPlayerController::HandleStageConfirm(int32 Index, const FStri
 	Flow->BeginAuthorization(Generation, EntryRequestId, Slot, PendingName, PendingCharId);
 	if (Widget) { Widget->SetPersistentVisible(false); Widget->CloseModal(); }
 	DisableStage();
+	// Keep the Vigilia HUD transition overlay visible while the stage walks the hero through the portal.
+	if (Stage) { Stage->ShowOverlay = true; }
 	// The portal cover and the server authorization are coordinated; the animation never authorizes the travel.
 	const FString Fault = Flow->ConsumeDevFault();
 	if (Fault.StartsWith(TEXT("select_deny")))
@@ -870,6 +975,23 @@ void AAoaSelectCharPlayerController::Tick(float DeltaSeconds)
 		UGameplayStatics::OpenLevel(this, FName(kWorldOpenMap), true);
 		return;
 	}
+	if (bWaitingModularAssets)
+	{
+		if (PendingModularGeneration != Flow->GetGeneration())
+		{
+			// Stale async batch from a previous account/session: discard.
+			bWaitingModularAssets = false;
+			PendingModularPaths.Reset();
+		}
+		else if (AssetCache->ArePathsLoaded(PendingModularPaths))
+		{
+			bWaitingModularAssets = false;
+			PendingModularPaths.Reset();
+			BuildRoster();
+			return;
+		}
+		else { return; }
+	}
 
 	if (State == EAoaSelectCharState::Boot)
 	{
@@ -943,6 +1065,24 @@ void AAoaSelectCharPlayerController::Tick(float DeltaSeconds)
 			Stage->Confirm();
 		}
 	}
+	if (!AutoShotPath.IsEmpty() && State == EAoaSelectCharState::Ready && Stage)
+	{
+		if (AutoShotReadyAt < 0.0) { AutoShotReadyAt = Now; }
+		if (AutoShotSeat >= 0 && !bAutoShotSelectDone && Now - AutoShotReadyAt >= 0.4)
+		{
+			bAutoShotSelectDone = true;
+			Stage->SelectSeat(AutoShotSeat);
+			AutoShotAt = Now + 1.9;
+			UE_LOG(LogTemp, Log, TEXT("AOA_SELECTCHAR_AUTOSHOT select seat=%d"), AutoShotSeat);
+		}
+		if (!bAutoShotRequested && AutoShotAt < 0.0) { AutoShotAt = AutoShotReadyAt + 1.5; }
+		if (!bAutoShotRequested && AutoShotAt > 0.0 && Now >= AutoShotAt)
+		{
+			bAutoShotRequested = true;
+			FScreenshotRequest::RequestScreenshot(AutoShotPath, true, false);
+			UE_LOG(LogTemp, Log, TEXT("AOA_SELECTCHAR_AUTOSHOT requested path=%s seat=%d"), *AutoShotPath, AutoShotSeat);
+		}
+	}
 	if (Stage && Widget)
 	{
 		const bool bInspect = (State == EAoaSelectCharState::Ready) && !Stage->ShowingRoster && !Stage->Transitioning() && Stage->Roster.IsValidIndex(Stage->ActiveSeat) && !Stage->Roster[Stage->ActiveSeat].CharacterId.IsEmpty();
@@ -968,6 +1108,11 @@ void AAoaSelectCharPlayerController::DevSimulateDisconnect()
 	// Mirror the real socket-drop notification path (PollSocket emits Disconnected) for controlled tests.
 	HandleClientEvent(EAoaGameClientEvent::Disconnected, 0);
 }
+void AAoaSelectCharPlayerController::DevForceSocketDisconnect()
+{
+	// SC-01: closes the real TCP socket underneath the subsystem; the controller must receive Disconnected from the normal PollSocket path.
+	if (GameClient) { GameClient->DevDropSocketKeepObject(); }
+}
 void AAoaSelectCharPlayerController::DevCloseModalAndRetryEntry()
 {
 	if (State != EAoaSelectCharState::Ready && State != EAoaSelectCharState::Empty) { return; }
@@ -976,6 +1121,14 @@ void AAoaSelectCharPlayerController::DevCloseModalAndRetryEntry()
 	if (Stage) { Stage->ShowNotice(TEXT("Pronto para tentar novamente."), 2.5f); }
 }
 void AAoaSelectCharPlayerController::DevSetFault(const FString& Fault) { if (Flow) { Flow->SetDevFault(Fault); } }
+bool AAoaSelectCharPlayerController::DevSetServerClassTier(const FString& CharName, int32 Tier)
+{
+	UWorld* W = GetWorld();
+	UAoaGameServerSubsystem* GS = W ? W->GetSubsystem<UAoaGameServerSubsystem>() : nullptr;
+	UAoaDataServerSubsystem* DS = W ? W->GetSubsystem<UAoaDataServerSubsystem>() : nullptr;
+	if (DS) { DS->DevSetConfirmedClassTier(CharName, Tier); }
+	return GS ? GS->DevSetCharacterClassTier(CharName, Tier) : false;
+}
 void AAoaSelectCharPlayerController::DevOpenCreate(int32 SeatIndex) { HandleStageCreate(SeatIndex); }
 void AAoaSelectCharPlayerController::DevSubmitCreate(const FString& Name, int32 LobbyClass) { SubmitCreate(Name, LobbyClass); }
 void AAoaSelectCharPlayerController::DevCancelCreate() { CancelCreate(); }
@@ -984,6 +1137,26 @@ void AAoaSelectCharPlayerController::DevConfirmDelete() { SubmitDelete(); }
 void AAoaSelectCharPlayerController::DevCancelDelete() { CancelDelete(); }
 FString AAoaSelectCharPlayerController::DevGetModalSummary() const { return Widget ? Widget->GetModalSummary() : TEXT("sem widget"); }
 FString AAoaSelectCharPlayerController::DevRotate(float Degrees) { if (Stage) { Stage->SetInspection(true); Stage->RotatePreview(Degrees); } return TEXT("rotated"); }
+void AAoaSelectCharPlayerController::DevPresentSlot(int32 SlotIndex) { if (Stage) { Stage->PresentEquipmentSlot(SlotIndex); } }
+void AAoaSelectCharPlayerController::DevSalute() { if (Stage) { Stage->Salute(); } }
+void AAoaSelectCharPlayerController::DevSpin360() { if (Stage) { Stage->StartFullSpin(); } }
+void AAoaSelectCharPlayerController::DevSetHoverRotation(bool bEnabled) { if (Stage) { Stage->SetHoverRotation(bEnabled); } }
+FString AAoaSelectCharPlayerController::DevGetPresentationSummary() const { return Stage ? Stage->GetPresentationSummary() : TEXT("no-stage"); }
+FString AAoaSelectCharPlayerController::DevGetMatteSummary() const
+{
+	FString Out = Stage ? FString::Printf(TEXT("stage: %s"), *Stage->GetMatteSummary()) : FString(TEXT("stage: no-stage"));
+	if (Stage)
+	{
+		for (int32 I = 0; I < 5; ++I)
+		{
+			if (AAstrariumPreviewActor* P = Cast<AAstrariumPreviewActor>(Stage->GetSeatActor(I)))
+			{
+				Out += FString::Printf(TEXT(" | seat%d[%s]: %s"), I, *P->GetName(), *P->GetMatteSummary());
+			}
+		}
+	}
+	return Out;
+}
 bool AAoaSelectCharPlayerController::DevIsSeatActorVisible(int32 SeatIndex) const
 {
 	if (!Stage) { return false; }
@@ -1023,13 +1196,14 @@ FString AAoaSelectCharPlayerController::LobbyClassName(int32 LobbyClass)
 	case 2: return TEXT("Fairy Elf");
 	case 3: return TEXT("Magic Gladiator");
 	case 4: return TEXT("Dark Lord");
+	case 6: return TEXT("Rage Fighter");
 	default: return TEXT("Summoner");
 	}
 }
 
 int32 AAoaSelectCharPlayerController::LobbyToServerClass(int32 LobbyClass)
 {
-	// Lobby: 0 DK, 1 DW, 2 FE, 3 MG, 4 DL, 5 SU -> Server: 0 DW, 1 DK, 2 FE, 3 MG, 4 DL, 5 SU, 6 RF
+	// Lobby: 0 DK, 1 DW, 2 FE, 3 MG, 4 DL, 5 SU, 6 RF -> Server: 0 DW, 1 DK, 2 FE, 3 MG, 4 DL, 5 SU, 6 RF
 	switch (LobbyClass)
 	{
 	case 0: return 1;

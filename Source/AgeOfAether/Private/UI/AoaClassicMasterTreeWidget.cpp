@@ -1,4 +1,5 @@
 #include "UI/AoaClassicMasterTreeWidget.h"
+#include "AoaPanelRevision.h"
 #include "UI/AoaClientUiStyle.h"
 #include "Character/AoaCharacter.h"
 #include "World/AoaMasterSkillSubsystem.h"
@@ -167,7 +168,10 @@ void UAoaClassicMasterTreeWidget::NativeTick(const FGeometry& InGeometry, float 
 {
 	Super::NativeTick(InGeometry, InDeltaTime);
 	TickAccum += InDeltaTime;
-	if (TickAccum >= 0.6f) { TickAccum = 0.f; RefreshFromModel(); }
+	if (TickAccum >= 0.6f) {
+		TickAccum = 0.f;
+		if (AoaPanelRevision::Changed(LastPanelRevision, OwnerCharacter, MasterSys ? MasterSys->GetSummary(OwnerCharacter) : FString())) { RefreshFromModel(); }
+	}
 }
 
 FReply UAoaClassicMasterTreeWidget::NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent)

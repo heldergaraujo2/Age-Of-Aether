@@ -164,6 +164,8 @@ private:
 	void HandleNetPacket(const uint8* P, int32 Size, uint8 Head);
 	bool LoadExtStore();
 	bool SaveExtStore() const;
+	/** SC-01G: mirrors the server-confirmed class tier into the local GameServer projection (same process architecture). */
+	void NotifyGameServerTier(AAoaCharacter* Player);
 
 	FSocket* Socket = nullptr;
 	TArray<uint8> NetBuffer;

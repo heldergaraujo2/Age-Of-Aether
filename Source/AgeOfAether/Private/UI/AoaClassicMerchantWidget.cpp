@@ -1,4 +1,5 @@
 #include "UI/AoaClassicMerchantWidget.h"
+#include "AoaMerchantGrid.h"
 #include "UI/AoaClientUiStyle.h"
 #include "Character/AoaCharacter.h"
 #include "Economy/AoaMerchantActor.h"
@@ -50,8 +51,16 @@ void UAoaClassicMerchantWidget::NativeOnInitialized()
 	BuildTree();
 }
 
+void UAoaClassicMerchantWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
+{
+	Super::NativeTick(MyGeometry, InDeltaTime);
+	ItemLayer.Tick();
+}
+
 void UAoaClassicMerchantWidget::NativeDestruct()
 {
+	ItemLayer.Clear();
+	PreviewMaterials.Reset();
 	if (Merchant) { Merchant->OnMerchantChanged.RemoveAll(this); }
 	if (Inventory) { Inventory->OnInventoryChanged.RemoveAll(this); }
 	Super::NativeDestruct();
@@ -91,10 +100,10 @@ void UAoaClassicMerchantWidget::BuildTree()
 	AoaClientUi::AddImage(WidgetTree, RootCanvas, LoadLegacy(TEXT("newui_item_back02_L")), FVector2D(X, Y + 76.f), FVector2D(24.f, H - 132.f));
 	AoaClientUi::AddImage(WidgetTree, RootCanvas, LoadLegacy(TEXT("newui_item_back02_R")), FVector2D(X + W - 24.f, Y + 76.f), FVector2D(24.f, H - 132.f));
 	AoaClientUi::AddImage(WidgetTree, RootCanvas, LoadLegacy(TEXT("newui_item_back03")), FVector2D(X, Y + H - 62.f), FVector2D(W, 62.f));
-	TitleText = AoaClientUi::AddText(WidgetTree, RootCanvas, TEXT("Merchant"), FVector2D(X + 70.f, Y + 13.f), FVector2D(145.f, 22.f), KMgGold, 12, true, ETextJustify::Center);
+	TitleText = AoaClientUi::AddText(WidgetTree, RootCanvas, TEXT("Merchant"), FVector2D(X + 31.f, Y + 13.f), FVector2D(W - 65.f, 22.f), KMgGold, 10, true, ETextJustify::Center);
 	UAoaClientButton* CloseX = AoaClientUi::AddButton(WidgetTree, RootCanvas, TEXT("X"), FVector2D(X + W - 38.f, Y + 6.f), FVector2D(30.f, 28.f), [this]() { OnCloseClicked(); }, TEXT("aba"), 10, KMgGold);
 	if (CloseX) { CloseX->SetVisibility(ESlateVisibility::Visible); }
-	AoaClientUi::AddText(WidgetTree, RootCanvas, TEXT("Tax rate: 0% (local)"), FVector2D(X + 26.f, Y + 66.f), FVector2D(W - 52.f, 18.f), KMgOk, 9, false, ETextJustify::Center);
+
 
 	// Grade de estoque 8x8 (celulas originais newui_item_box)
 	CellPx = 25.f;
@@ -149,7 +158,7 @@ void UAoaClassicMerchantWidget::SetContext(AAoaCharacter* InOwner, AAoaMerchantA
 	if (Merchant) { Merchant->OnMerchantChanged.AddUObject(this, &UAoaClassicMerchantWidget::RefreshFromModel); }
 	if (Inventory) { Inventory->OnInventoryChanged.AddUObject(this, &UAoaClassicMerchantWidget::RefreshFromModel); }
 	if (!bBuilt) { BuildTree(); }
-	SelectedDefId = NAME_None; Feedback.Empty();
+	SelectedDefId = NAME_None; StockPage = 0; Feedback.Empty();
 	RefreshFromModel();
 }
 
@@ -162,33 +171,56 @@ void UAoaClassicMerchantWidget::SetFeedback(const FString& Msg, bool bError)
 void UAoaClassicMerchantWidget::RebuildDynamic()
 {
 	if (!DynamicCanvas) { return; }
+	ItemLayer.Clear();
+	PreviewMaterials.Reset();
 	DynamicCanvas->ClearChildren();
 	StockOrder.Reset();
+	StockPages.Reset();
 	if (!Merchant) { return; }
-	for (const FAoaMerchantStockEntry& E : Merchant->Stock)
+	struct FPlacement { const FAoaMerchantStockEntry* Entry; int32 Page, X, Y, W, H; };
+	TArray<FPlacement> Placements;
+	TArray<AoaMerchantGrid::Page> Pages;
+	Pages.AddDefaulted();
+	for (const auto& E : Merchant->Stock)
 	{
-		if (E.Stock <= 0) { continue; }
-		const int32 Idx = StockOrder.Num();
-		if (Idx >= 64) { break; }
+		const auto* Def = FAoaItemRegistry::Find(E.DefinitionId);
+		if (!Def || !Def->IsDimensionsValid() || E.Stock == 0) { continue; }
+		const int32 W = Def->WidthCells, H = Def->HeightCells;
+		int32 P = 0, X = 0, Y = 0;
+		while (P < Pages.Num() && !Pages[P].Place(W, H, X, Y)) { ++P; }
+		if (P == Pages.Num()) { Pages.AddDefaulted_GetRef().Place(W, H, X, Y); }
+		Placements.Add(FPlacement{&E, P, X, Y, W, H});
+		StockPages.Add(P);
 		StockOrder.Add(E.DefinitionId);
-		const FAoaItemDefinition* Def = FAoaItemRegistry::Find(E.DefinitionId);
-		const int32 Gx = Idx % 8, Gy = Idx / 8;
-		const FVector2D P0(GridOrigin.X + Gx * CellPx, GridOrigin.Y + Gy * CellPx);
-		const bool bSel = (E.DefinitionId == SelectedDefId);
-		if (bSel) { AoaClientUi::AddRect(WidgetTree, DynamicCanvas, P0, FVector2D(CellPx, CellPx), FLinearColor(0.95f, 0.78f, 0.30f, 0.40f)); }
-		if (Def && !Def->IconTexture.IsEmpty())
+	}
+	StockPage = FMath::Clamp(StockPage, 0, Pages.Num() - 1);
+	const FVector2D Top = GridOrigin - FVector2D(0.f, 32.f);
+	if (Pages.Num() > 1)
+	{
+		auto ChangePage = [this](int32 Delta)
 		{
-			if (UTexture2D* Icon = LoadObject<UTexture2D>(nullptr, *Def->IconTexture))
-			{
-				LoadedTextures.AddUnique(Icon);
-				UImage* Img = WidgetTree->ConstructWidget<UImage>(UImage::StaticClass());
-				Img->SetBrushFromTexture(Icon, false);
-				Img->SetVisibility(ESlateVisibility::HitTestInvisible);
-				if (UCanvasPanelSlot* CS = DynamicCanvas->AddChildToCanvas(Img)) { CS->SetPosition(P0 + FVector2D(1.f, 1.f)); CS->SetSize(FVector2D(CellPx - 2.f, CellPx - 2.f)); }
-			}
-		}
-		AoaClientUi::AddText(WidgetTree, DynamicCanvas, FString::FromInt(E.Stock), P0 + FVector2D(CellPx - 18.f, CellPx - 13.f), FVector2D(16.f, 12.f), FLinearColor::White, 7, true, ETextJustify::Right);
-		UAoaClientButton* Btn = AoaClientUi::AddButton(WidgetTree, DynamicCanvas, TEXT(""), P0, FVector2D(CellPx, CellPx), [this, Id = E.DefinitionId]() { SelectedDefId = Id; SetFeedback(TEXT(""), false); RefreshFromModel(); }, TEXT("row"), 1);
+			StockPage += Delta;
+			SelectedDefId = NAME_None;
+			SetFeedback(TEXT(""), false);
+			RefreshFromModel();
+		};
+		if (StockPage > 0) { AoaClientUi::AddButton(WidgetTree, DynamicCanvas, TEXT("<"), Top, FVector2D(34, 25), [ChangePage]() { ChangePage(-1); }, TEXT("row"), 12); }
+		if (StockPage + 1 < Pages.Num()) { AoaClientUi::AddButton(WidgetTree, DynamicCanvas, TEXT(">"), Top + FVector2D(CellPx*8-34, 0), FVector2D(34, 25), [ChangePage]() { ChangePage(1); }, TEXT("row"), 12); }
+	}
+	AoaClientUi::AddText(WidgetTree, DynamicCanvas, FString::Printf(TEXT("Ofertas   %d / %d"), StockPage + 1, Pages.Num()),
+		Top + FVector2D(34,4), FVector2D(CellPx*8-68,20), KMgGold, 9, false, ETextJustify::Center);
+	for (const FPlacement& Pos : Placements)
+	{
+		if (Pos.Page != StockPage) { continue; }
+		const auto& E = *Pos.Entry;
+		const auto* Def = FAoaItemRegistry::Find(E.DefinitionId);
+		const FVector2D P0 = GridOrigin + FVector2D(Pos.X * CellPx, Pos.Y * CellPx);
+		const FVector2D Size(Pos.W * CellPx, Pos.H * CellPx);
+		if (E.DefinitionId == SelectedDefId) { AoaClientUi::AddRect(WidgetTree, DynamicCanvas, P0, Size, FLinearColor(0.95f, 0.78f, 0.30f, 0.40f)); }
+		const int32 PreviewIndex = ItemLayer.Add(WidgetTree, DynamicCanvas, P0 + FVector2D(1,1),
+			Size - FVector2D(2,2), *Def, E.Enhancement, PreviewMaterials);
+		UAoaClientButton* Btn = AoaClientUi::AddButton(WidgetTree, DynamicCanvas, TEXT(""), P0, Size, [this, Id = E.DefinitionId]() { SelectedDefId = Id; SetFeedback(TEXT(""), false); RefreshFromModel(); }, TEXT("row"), 1);
+		ItemLayer.Attach(PreviewIndex, Btn, FString::Printf(TEXT("\n%d Zen"), E.Price));
 		if (Btn) { Btn->SetVisibility(ESlateVisibility::Visible); }
 	}
 	if (InfoText)
@@ -203,7 +235,7 @@ void UAoaClassicMerchantWidget::RebuildDynamic()
 				if (Def->AttrMods.Defense) { Bonus += FString::Printf(TEXT("Defense +%d  "), Def->AttrMods.Defense); }
 				if (Def->AttrMods.MaxHP) { Bonus += FString::Printf(TEXT("HP +%d  "), Def->AttrMods.MaxHP); }
 				if (Def->AttrMods.MaxMana) { Bonus += FString::Printf(TEXT("Mana +%d"), Def->AttrMods.MaxMana); }
-				InfoText->SetText(FText::FromString(FString::Printf(TEXT("%s\nBuy Value: %d Zen    Sell Value: %d Zen\nStock: %d\n%s"), *Def->DisplayName.ToString(), E->Price, E->SellPrice, E->Stock, Bonus.IsEmpty() ? TEXT("Consumivel / item de suporte") : *Bonus)));
+				InfoText->SetText(FText::FromString(FString::Printf(TEXT("%s\nBuy Value: %d Zen    Sell Value: %d Zen\n%s"), *Def->DisplayName.ToString(), E->Price, E->SellPrice, Bonus.IsEmpty() ? TEXT("Consumivel / item de suporte") : *Bonus)));
 			}
 		}
 		else { InfoText->SetText(FText::FromString(TEXT("Selecione um item na grade para comprar."))); }
@@ -211,7 +243,7 @@ void UAoaClassicMerchantWidget::RebuildDynamic()
 	if (ZenText) { ZenText->SetText(FText::AsNumber(Wallet ? Wallet->GetBalance() : int64(0))); }
 	if (FeedbackText) { FeedbackText->SetText(FText::FromString(Feedback)); FeedbackText->SetColorAndOpacity(FSlateColor(bFeedbackError ? KMgErr : KMgOk)); }
 	const FString NpcName = OwnerActor ? OwnerActor->GetMerchantDisplayName() : FString(TEXT("Merchant"));
-	if (TitleText) { TitleText->SetText(FText::FromString(NpcName.Left(18))); }
+	if (TitleText) { TitleText->SetText(FText::FromString(NpcName)); }
 	SummaryString = FString::Printf(TEXT("npc=%s stock_visible=%d selected=%s wallet=%lld feedback=%s"), *NpcName, StockOrder.Num(), *SelectedDefId.ToString(), Wallet ? Wallet->GetBalance() : int64(0), *Feedback);
 }
 
@@ -224,12 +256,11 @@ void UAoaClassicMerchantWidget::RefreshFromModel()
 void UAoaClassicMerchantWidget::DevSelectStockIndex(int32 Index)
 {
 	if (!Merchant) { return; }
-	int32 I = 0;
-	for (const FAoaMerchantStockEntry& E : Merchant->Stock)
+	if (StockOrder.IsValidIndex(Index) && StockPages.IsValidIndex(Index))
 	{
-		if (E.Stock <= 0) { continue; }
-		if (I == Index) { SelectedDefId = E.DefinitionId; RefreshFromModel(); return; }
-		++I;
+		SelectedDefId = StockOrder[Index];
+		StockPage = StockPages[Index];
+		RefreshFromModel();
 	}
 }
 

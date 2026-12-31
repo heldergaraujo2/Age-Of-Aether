@@ -1,4 +1,6 @@
 #include "UI/AoaClassicCashShopWidget.h"
+#include "Character/AoaVisualCatalog.h"
+#include "UI/AoaPanelRevision.h"
 #include "UI/AoaClientUiStyle.h"
 #include "Character/AoaCharacter.h"
 #include "World/AoaCashShopSubsystem.h"
@@ -112,6 +114,8 @@ int64 UAoaClassicCashShopWidget::GetCashBalance() const
 void UAoaClassicCashShopWidget::RebuildDynamic()
 {
 	if (!DynamicCanvas) { return; }
+	ItemLayer.Clear();
+	PreviewMaterials.Reset();
 	DynamicCanvas->ClearChildren();
 	if (!CashSys)
 	{
@@ -128,7 +132,7 @@ void UAoaClassicCashShopWidget::RebuildDynamic()
 	// abas
 	AoaClientUi::AddButton(WidgetTree, DynamicCanvas, FString::Printf(TEXT("Produtos (%d)"), Prods.Num()), FVector2D(KCsX + 16.f, KCsY + 84.f), FVector2D(134.f, 36.f), [this]() { DevSetTab(0); }, Tab == 0 ? TEXT("row_active") : TEXT("aba"), 10, Tab == 0 ? KCsGold : KCsText);
 	AoaClientUi::AddButton(WidgetTree, DynamicCanvas, FString::Printf(TEXT("Pacotes (%d)"), Pkgs.Num()), FVector2D(KCsX + 16.f, KCsY + 124.f), FVector2D(134.f, 36.f), [this]() { DevSetTab(1); }, Tab == 1 ? TEXT("row_active") : TEXT("aba"), 10, Tab == 1 ? KCsGold : KCsText);
-	if (HintText) { HintText->SetText(FText::FromString(FString::Printf(TEXT("Moeda: %s\n%d produtos e %d pacotes originais (cashshop.json).\nCompra real: debita Cash e entrega o item mu.<id> no inventario."), *CashSys->GetCoinName(), Prods.Num(), Pkgs.Num()))); }
+	if (HintText) { HintText->SetText(FText::FromString(FString::Printf(TEXT("%s\n\nSelecione a imagem para ver detalhes. Confira a duracao e o preco antes da compra."), *CashSys->GetCoinName()))); }
 	if (CashText) { CashText->SetText(FText::AsNumber(CashSys->GetCashBalance())); }
 
 	const int32 Start = Page * PerPage;
@@ -147,28 +151,41 @@ void UAoaClassicCashShopWidget::RebuildDynamic()
 		const int32 Qty = Tab == 0 ? Prods[Idx].Quantity : 1;
 		const int32 Base = Tab == 0 ? Prods[Idx].BaseIndex : Pkgs[Idx].BaseIndex;
 		const int32 Main = Tab == 0 ? Prods[Idx].MainIndex : Pkgs[Idx].MainIndex;
-		// slot do icone + icone real do item (mu.<ItemId>)
-		AoaClientUi::AddRect(WidgetTree, DynamicCanvas, P0 + FVector2D(6.f, 6.f), FVector2D(36.f, 36.f), FLinearColor(0.055f, 0.055f, 0.07f, 0.96f));
-		if (const FAoaItemDefinition* Def = FAoaItemRegistry::Find(FAoaItemRegistry::OriginalDefinitionId(ItemId)))
+		const auto* Def = FAoaItemRegistry::Find(FAoaItemRegistry::OriginalDefinitionId(ItemId));
+		const FVector2D IconPos = P0 + FVector2D(5,6);
+		const FVector2D IconSize(46,49);
+		AoaClientUi::AddRect(WidgetTree, DynamicCanvas, IconPos, IconSize, FLinearColor(0.085f,0.065f,0.04f,1.f));
+		int32 PreviewIndex = INDEX_NONE;
+		if (Def && !Def->WorldMeshAsset.IsEmpty())
 		{
-			if (UTexture2D* Icon = LoadTex(Def->IconTexture))
+			PreviewIndex = ItemLayer.Add(WidgetTree, DynamicCanvas, IconPos, IconSize, *Def, FAoaItemEnhancement(), PreviewMaterials);
+		}
+		if (PreviewIndex == INDEX_NONE)
+		{
+			const FString IconPath = AoaVisualCatalog::Path(FString::Printf(TEXT("cash.%d.icon"), ItemId));
+			auto* Icon = !IconPath.IsEmpty() ? LoadTex(IconPath) : nullptr;
+			if (!Icon && Def) { Icon = LoadTex(Def->IconTexture); }
+			if (Icon) { AoaClientUi::AddImage(WidgetTree, DynamicCanvas, Icon, IconPos, IconSize); }
+			else
 			{
-				UImage* Img = WidgetTree->ConstructWidget<UImage>(UImage::StaticClass());
-				Img->SetBrushFromTexture(Icon, false);
-				Img->SetVisibility(ESlateVisibility::HitTestInvisible);
-				if (UCanvasPanelSlot* CS = DynamicCanvas->AddChildToCanvas(Img)) { CS->SetPosition(P0 + FVector2D(7.f, 7.f)); CS->SetSize(FVector2D(34.f, 34.f)); }
+				FString Emblem;
+				TArray<FString> Parts;
+				Name.ParseIntoArrayWS(Parts);
+				for (const auto& Part : Parts) { if (Part.Len() > 2 && Emblem.Len() < 2) { Emblem += Part.Left(1).ToUpper(); } }
+				AoaClientUi::AddText(WidgetTree, DynamicCanvas, Emblem.IsEmpty() ? FString(TEXT("*")) : Emblem, IconPos + FVector2D(0,12), FVector2D(46,24), KCsGold, 14, true, ETextJustify::Center);
 			}
 		}
-		AoaClientUi::AddText(WidgetTree, DynamicCanvas, Name.Left(16), P0 + FVector2D(46.f, 5.f), FVector2D(KCardW - 50.f, 22.f), KCsGold, 8, true);
+		AoaClientUi::AddText(WidgetTree, DynamicCanvas, Name, P0 + FVector2D(56,5), FVector2D(KCardW - 61,47), KCsGold, 8, true, ETextJustify::Left, true);
 		const FString DurLabel = Tab == 0 ? CsDurationLabel(Prods[Idx].DurationSeconds) : FString();
 		const FString DurPart = DurLabel.IsEmpty() ? FString() : (TEXT(" | ") + DurLabel);
 		const FString HasPropsPart = (Tab == 0 && !CashSys->GetProductEnhancementText(Prods[Idx]).Equals(TEXT("sem_propriedades"))) ? TEXT("*") : TEXT("");
-		AoaClientUi::AddText(WidgetTree, DynamicCanvas, Tab == 0 ? FString::Printf(TEXT("Nv %d | x%d%s%s"), Level, Qty, *DurPart, *HasPropsPart) : FString::Printf(TEXT("Pacote cat %d | +%d GP | %d itens"), Pkgs[Idx].Category, Pkgs[Idx].BonusGP, Pkgs[Idx].ComponentBase.Num()), P0 + FVector2D(46.f, 28.f), FVector2D(KCardW - 50.f, 16.f), KCsLabel, 7);
-		AoaClientUi::AddText(WidgetTree, DynamicCanvas, FString::Printf(TEXT("%d Cash"), Price), P0 + FVector2D(8.f, 74.f), FVector2D(70.f, 18.f), KCsGold, 9, true);
+		AoaClientUi::AddText(WidgetTree, DynamicCanvas, Tab == 0 ? FString::Printf(TEXT("Nv %d | x%d%s%s"), Level, Qty, *DurPart, *HasPropsPart) : FString::Printf(TEXT("Pacote cat %d | +%d GP | %d itens"), Pkgs[Idx].Category, Pkgs[Idx].BonusGP, Pkgs[Idx].ComponentBase.Num()), P0 + FVector2D(6.f, 57.f), FVector2D(KCardW - 12.f, 16.f), KCsLabel, 7);
+		AoaClientUi::AddText(WidgetTree, DynamicCanvas, FString::Printf(TEXT("%d Cash"), Price), P0 + FVector2D(8.f, 83.f), FVector2D(70.f, 18.f), KCsGold, 9, true);
+		UAoaClientButton* Details = nullptr;
 		if (Tab == 0)
 		{
 			AoaClientUi::AddButton(WidgetTree, DynamicCanvas, TEXT("Comprar"), P0 + FVector2D(78.f, 78.f), FVector2D(69.f, 28.f), [this, Base, Main]() { DevBuyProduct(Base, Main); }, TEXT("aba"), 8, KCsGold);
-			AoaClientUi::AddButton(WidgetTree, DynamicCanvas, TEXT(""), P0 + FVector2D(2.f, 4.f), FVector2D(KCardW - 4.f, 56.f), [this, Base, Main]()
+			Details = AoaClientUi::AddButton(WidgetTree, DynamicCanvas, TEXT(""), P0 + FVector2D(2.f, 4.f), FVector2D(KCardW - 4.f, 56.f), [this, Base, Main]()
 			{
 				FAoaCashProductInfo P;
 				if (CashSys && CashSys->FindProduct(Base, Main, P))
@@ -176,22 +193,24 @@ void UAoaClassicCashShopWidget::RebuildDynamic()
 					const FString DurLabel = CsDurationLabel(P.DurationSeconds);
 					Info = FString::Printf(TEXT("%s | dur %s | %s"), *CashSys->GetProductDetailText(P), DurLabel.IsEmpty() ? TEXT("permanente") : *DurLabel, *CashSys->GetProductEnhancementText(P));
 				}
-				RebuildDynamic();
+				if (InfoText) { InfoText->SetText(FText::FromString(Info)); }
 			}, TEXT("row"), 1);
 		}
 		else
 		{
 			AoaClientUi::AddButton(WidgetTree, DynamicCanvas, TEXT("Comprar"), P0 + FVector2D(78.f, 78.f), FVector2D(69.f, 28.f), [this, Base, Main]() { DevBuyPackage(Base, Main); }, TEXT("aba"), 8, KCsGold);
-			AoaClientUi::AddButton(WidgetTree, DynamicCanvas, TEXT(""), P0 + FVector2D(2.f, 4.f), FVector2D(KCardW - 4.f, 56.f), [this, Base, Main]()
+			Details = AoaClientUi::AddButton(WidgetTree, DynamicCanvas, TEXT(""), P0 + FVector2D(2.f, 4.f), FVector2D(KCardW - 4.f, 56.f), [this, Base, Main]()
 			{
 				FAoaCashPackageInfo P;
 				if (CashSys && CashSys->FindPackage(Base, Main, P))
 				{
 					Info = CashSys->GetPackageDetailText(P);
 				}
-				RebuildDynamic();
+				if (InfoText) { InfoText->SetText(FText::FromString(Info)); }
 			}, TEXT("row"), 1);
 		}
+		if (Details && PreviewIndex != INDEX_NONE) { ItemLayer.Attach(PreviewIndex, Details, Name); }
+		else if (Details) { Details->SetToolTipText(FText::FromString(Name)); }
 	}
 	if (Total == 0)
 	{
@@ -204,11 +223,30 @@ void UAoaClassicCashShopWidget::RebuildDynamic()
 
 void UAoaClassicCashShopWidget::RefreshFromModel() { if (!bBuilt) { BuildTree(); } RebuildDynamic(); }
 
+void UAoaClassicCashShopWidget::NativeDestruct()
+{
+	ItemLayer.Clear();
+	PreviewMaterials.Reset();
+	Super::NativeDestruct();
+}
+
 void UAoaClassicCashShopWidget::NativeTick(const FGeometry& InGeometry, float InDeltaTime)
 {
 	Super::NativeTick(InGeometry, InDeltaTime);
+	ItemLayer.Tick();
+	if (CashSys && CashText && LastBalance != CashSys->GetCashBalance())
+	{
+		LastBalance = CashSys->GetCashBalance();
+		CashText->SetText(FText::AsNumber(LastBalance));
+	}
 	TickAccum += InDeltaTime;
-	if (TickAccum >= 0.6f) { TickAccum = 0.f; RefreshFromModel(); }
+	if (TickAccum >= 0.6f)
+	{
+		TickAccum = 0.f;
+		// UECP125: nao reconstruir enquanto o mouse esta sobre um item (preserva previa 3D/tooltip);
+		// Revisao 03: so consulta mudancas de estado antes de reconstruir (sem refazer a pagina a cada 0,6 s).
+		if (!ItemLayer.IsHovering() && AoaPanelRevision::Changed(LastPanelRevision, OwnerCharacter)) { RefreshFromModel(); }
+	}
 }
 
 FReply UAoaClassicCashShopWidget::NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent)

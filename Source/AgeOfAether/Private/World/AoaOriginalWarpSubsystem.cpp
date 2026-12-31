@@ -82,7 +82,7 @@ FString UAoaOriginalWarpSubsystem::GetWarpListText(bool bOnlyAvailable) const
 			Out += FString::Printf(TEXT("%d=%s->[%s]; "), E.MoveId, *E.Name, *E.Reason);
 		}
 	}
-	Out += FString::Printf(TEXT("| disponiveis=%d/%d (apenas mapas existentes no Unreal: 0/1/2/3/8)"), Avail, All.Num());
+	Out += FString::Printf(TEXT("| disponiveis=%d/%d (mapas X201-Fronteiras mapeados: %s)"), Avail, All.Num(), *UAoaOriginalMapLibrary::DescribeMappedMaps());
 	return Out;
 }
 

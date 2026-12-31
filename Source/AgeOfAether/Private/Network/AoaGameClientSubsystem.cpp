@@ -287,6 +287,19 @@ bool UAoaGameClientSubsystem::RequestSyncEquipment(const TArray<uint8>& Rows192)
 	return SendPacket(P);
 }
 
+bool UAoaGameClientSubsystem::RequestMove(int32 X, int32 Y)
+{
+	// SC-01: C1 08 F3 13 (PMSG_MOVE_SEND) - somente com sessao autenticada e personagem ja selecionado (estado 3).
+	if (!Socket || !bSocketActive || SessionState < 3) { return false; }
+	X = FMath::Clamp(X, 0, 255); Y = FMath::Clamp(Y, 0, 255);
+	TArray<uint8> P;
+	P.SetNumZeroed(8);
+	P[0] = 0xC1; P[1] = 8; P[2] = 0xF3; P[3] = 0x13;
+	P[4] = static_cast<uint8>(X & 0xFF); P[5] = static_cast<uint8>((X >> 8) & 0xFF);
+	P[6] = static_cast<uint8>(Y & 0xFF); P[7] = static_cast<uint8>((Y >> 8) & 0xFF);
+	return SendPacket(P);
+}
+
 bool UAoaGameClientSubsystem::RequestGuildList()
 {
 	if (!EnsureConnected()) { return false; }
@@ -1217,6 +1230,13 @@ void UAoaGameClientSubsystem::ApplyStreamedCharacterItemsToPlayer()
 	LastItemsFailed = Failed;
 	Player->SetSuppressEquipmentSync(false);
 	UE_LOG(LogTemp, Log, TEXT("AgeOfAether[GameClient]: stream aplicado items=%d added=%d equipped=%d failed=%d extInventory=%d extWarehouse=%d rows=%d"), CharacterItems.Num(), Added, Equipped, Failed, ServerExtInventory, ServerExtWarehouse, Inv->GetRowCount());
+}
+
+void UAoaGameClientSubsystem::DevDropSocketKeepObject()
+{
+	// SC-01 (dev/teste): forca a queda do socket TCP sem chamar Disconnect/HandleClientEvent;
+	// o proximo Tick/PollSocket detecta GetConnectionState()!=SCS_Connected e segue o caminho real de Disconnected.
+	if (Socket) { Socket->Close(); }
 }
 
 void UAoaGameClientSubsystem::Disconnect()
@@ -2517,6 +2537,21 @@ void UAoaGameClientSubsystem::HandleFrame(const uint8* P, int32 Size)
 					C.Name = ReadFixed(P + O + 13, 16);
 					Characters.Add(MoveTemp(C));
 				}
+				// SC-01G: optional tail extension (old readers ignore it):
+				// [0x54 'T'][version=1][extCount] + extCount * [slot(1) classTier(1)]
+				const int32 Tail = 6 + Count * 29;
+				if (Size >= Tail + 3 && P[Tail] == 0x54 && P[Tail + 1] == 1)
+				{
+					const int32 ExtCount = P[Tail + 2];
+					for (int32 E = 0; E < ExtCount; ++E)
+					{
+						const int32 EO = Tail + 3 + E * 2;
+						if (EO + 2 > Size) { break; }
+						const int32 Slot = P[EO];
+						const int32 Tier = P[EO + 1];
+						for (FAoaClientCharacterInfo& C : Characters) { if (C.Slot == Slot) { C.ClassTier = Tier; break; } }
+					}
+				}
 			}
 			LastResult = 0;
 			bHasCharList = true;
@@ -2549,6 +2584,7 @@ void UAoaGameClientSubsystem::HandleFrame(const uint8* P, int32 Size)
 				EnterInfo.Level = GetLE16(P + 11);
 				EnterInfo.Zen = static_cast<int64>(GetLE32(P + 13));
 				EnterInfo.Class = P[17];
+				EnterInfo.ClassTier = Size >= 35 ? static_cast<int32>(P[34]) : 0; // SC-01G: optional trailing confirmed tier
 				EnterInfo.Name = ReadFixed(P + 18, 16);
 				if (EnterInfo.Result == 0) { SessionState = 3; }
 			}
@@ -2560,6 +2596,16 @@ void UAoaGameClientSubsystem::HandleFrame(const uint8* P, int32 Size)
 			UE_LOG(LogTemp, Log, TEXT("AgeOfAether[GameClient]: select slot result=%d name=%s map=%d x=%d y=%d level=%d zen=%lld"),
 				EnterInfo.Result, *EnterInfo.Name, EnterInfo.Map, EnterInfo.X, EnterInfo.Y, EnterInfo.Level, EnterInfo.Zen);
 			Emit(EAoaGameClientEvent::SelectChar, LastResult);
+			return;
+		}
+		if (Sub == 0x13 && Size >= 8)
+		{
+			// SC-01: ack de movimento do GameServer (C1 08 F3 13): tile aceito X@4 Y@6.
+			LastMoveAckX = GetLE16(P + 4);
+			LastMoveAckY = GetLE16(P + 6);
+			++MoveAckCount;
+			LastMoveAck = FString::Printf(TEXT("x=%d y=%d acks=%d"), LastMoveAckX, LastMoveAckY, MoveAckCount);
+			UE_LOG(LogTemp, Log, TEXT("AgeOfAether[GameClient]: movimento aceito pelo GameServer x=%d y=%d (acks=%d)"), LastMoveAckX, LastMoveAckY, MoveAckCount);
 			return;
 		}
 		if (Sub == 0x12 && Size >= 20)
@@ -2671,6 +2717,21 @@ void UAoaGameClientSubsystem::HandleFrame(const uint8* P, int32 Size)
 						Prev.Items.Add(MoveTemp(It));
 					}
 					CharacterPreviews.Add(MoveTemp(Prev));
+				}
+				// SC-01G: optional tail extension after the entry list (old readers ignore trailing bytes):
+				// [0x54 'T'][version=1][extCount] + extCount * [slot(1) classTier(1)]
+				if (Off + 3 <= Size && P[Off] == 0x54 && P[Off + 1] == 1)
+				{
+					const int32 ExtCount = P[Off + 2];
+					Off += 3;
+					for (int32 E = 0; E < ExtCount; ++E)
+					{
+						if (Off + 2 > Size) { break; }
+						const int32 Slot = P[Off];
+						const int32 Tier = P[Off + 1];
+						Off += 2;
+						for (FAoaSelectCharPreviewData& Prev : CharacterPreviews) { if (Prev.Slot == Slot) { Prev.ClassTier = Tier; break; } }
+					}
 				}
 			}
 			bHasCharacterPreviews = true;

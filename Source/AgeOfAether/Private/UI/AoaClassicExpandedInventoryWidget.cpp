@@ -1,4 +1,5 @@
 #include "UI/AoaClassicExpandedInventoryWidget.h"
+#include "AoaPanelRevision.h"
 #include "UI/AoaClientUiStyle.h"
 #include "Character/AoaCharacter.h"
 #include "Items/AoaInventoryComponent.h"
@@ -40,6 +41,8 @@ void UAoaClassicExpandedInventoryWidget::NativeOnInitialized()
 
 void UAoaClassicExpandedInventoryWidget::NativeDestruct()
 {
+	ItemLayer.Clear();
+	PreviewMaterials.Reset();
 	if (Inventory) { Inventory->OnInventoryChanged.RemoveAll(this); }
 	Super::NativeDestruct();
 }
@@ -125,6 +128,8 @@ void UAoaClassicExpandedInventoryWidget::SetFeedback(const FString& Msg, bool bE
 void UAoaClassicExpandedInventoryWidget::RebuildGrid()
 {
 	if (!DynamicCanvas) { return; }
+	ItemLayer.Clear();
+	PreviewMaterials.Reset();
 	DynamicCanvas->ClearChildren();
 	if (!ExpSys || !Inventory || !OwnerCharacter) { SummaryString = TEXT("expanded=null"); return; }
 	const FString Account = ExpSys->ResolveAccount(OwnerCharacter);
@@ -186,27 +191,37 @@ void UAoaClassicExpandedInventoryWidget::RebuildGrid()
 		const FVector2D Sz(Def->WidthCells * KExCell, Def->HeightCells * KExCell);
 		const bool bSel = Inst.InstanceId == SelectedInstanceId;
 		if (bSel) { AoaClientUi::AddRect(WidgetTree, DynamicCanvas, P0, Sz, FLinearColor(0.95f, 0.78f, 0.30f, 0.35f)); }
-		UTexture2D* Icon = LoadTex(Def->IconTexture);
-		if (Icon)
+		const int32 PreviewIndex = ItemLayer.Add(WidgetTree, DynamicCanvas, P0 + FVector2D(1.f, 1.f), Sz - FVector2D(2.f, 2.f), *Def, Inst.Enhancement, PreviewMaterials);
+		if (PreviewIndex == INDEX_NONE)
 		{
-			UImage* Img = WidgetTree->ConstructWidget<UImage>(UImage::StaticClass());
-			Img->SetBrushFromTexture(Icon, false);
-			Img->SetVisibility(ESlateVisibility::HitTestInvisible);
-			if (UCanvasPanelSlot* CS = DynamicCanvas->AddChildToCanvas(Img)) { CS->SetPosition(P0 + FVector2D(1.f, 1.f)); CS->SetSize(Sz - FVector2D(2.f, 2.f)); }
-		}
-		else
-		{
-			AoaClientUi::AddText(WidgetTree, DynamicCanvas, Def->DisplayName.ToString().Left(2), P0, Sz, KExGold, 9, true, ETextJustify::Center);
+			UTexture2D* Icon = LoadTex(Def->IconTexture);
+			if (Icon)
+			{
+				UImage* Img = WidgetTree->ConstructWidget<UImage>(UImage::StaticClass());
+				Img->SetBrushFromTexture(Icon, false);
+				Img->SetVisibility(ESlateVisibility::HitTestInvisible);
+				if (UCanvasPanelSlot* CS = DynamicCanvas->AddChildToCanvas(Img)) { CS->SetPosition(P0 + FVector2D(1.f, 1.f)); CS->SetSize(Sz - FVector2D(2.f, 2.f)); }
+			}
+			else
+			{
+				AoaClientUi::AddText(WidgetTree, DynamicCanvas, Def->DisplayName.ToString().Left(2), P0, Sz, KExGold, 9, true, ETextJustify::Center);
+			}
 		}
 		if (Inst.Quantity > 1)
 		{
 			AoaClientUi::AddText(WidgetTree, DynamicCanvas, FString::FromInt(Inst.Quantity), P0 + FVector2D(Sz.X - 20.f, Sz.Y - 13.f), FVector2D(18.f, 12.f), FLinearColor::White, 7, true, ETextJustify::Right);
 		}
-		AoaClientUi::AddButton(WidgetTree, DynamicCanvas, TEXT(""), P0, Sz, [this, Id = Inst.InstanceId]()
+		if (Inst.Enhancement.UpgradeLevel > 0)
+		{
+			AoaClientUi::AddText(WidgetTree, DynamicCanvas, FString::Printf(TEXT("+%d"), Inst.Enhancement.UpgradeLevel), P0 + FVector2D(3.f, 1.f), FVector2D(30.f, 14.f), FLinearColor(1.0f, 0.86f, 0.35f), 7, true, ETextJustify::Left);
+		}
+		UAoaClientButton* ItemBtn = AoaClientUi::AddButton(WidgetTree, DynamicCanvas, TEXT(""), P0, Sz, [this, Id = Inst.InstanceId]()
 		{
 			SelectedInstanceId = Id;
 			RefreshFromModel();
 		}, TEXT("row"), 1);
+		if (ItemBtn) { ItemBtn->SetVisibility(ESlateVisibility::Visible); }
+		ItemLayer.Attach(PreviewIndex, ItemBtn);
 	}
 
 	if (StatusText)
@@ -250,8 +265,12 @@ void UAoaClassicExpandedInventoryWidget::RefreshFromModel()
 void UAoaClassicExpandedInventoryWidget::NativeTick(const FGeometry& InGeometry, float InDeltaTime)
 {
 	Super::NativeTick(InGeometry, InDeltaTime);
+	ItemLayer.Tick();
 	TickAccum += InDeltaTime;
-	if (TickAccum >= 0.6f) { TickAccum = 0.f; RefreshFromModel(); }
+	if (TickAccum >= 0.6f) {
+		TickAccum = 0.f;
+		if (!ItemLayer.IsHovering() && AoaPanelRevision::Changed(LastPanelRevision, OwnerCharacter)) { RefreshFromModel(); }
+	}
 }
 
 FReply UAoaClassicExpandedInventoryWidget::NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent)

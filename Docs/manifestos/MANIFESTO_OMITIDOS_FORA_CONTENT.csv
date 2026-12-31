@@ -1,0 +1,21 @@
+caminho,arquivos,bytes,MB,motivo,observacao
+Content/,62833,4728721465,4509.66,"Assets binarios pesados/terceiros (mapas, personagens, texturas, audio, UI, VFX, materiais)",Inventario detalhado em Docs/manifestos/MANIFESTO_ASSETS_BINARIOS.csv
+Config/AoaGameData/VigiliaData/,21,26295204,25.08,"Binario e texturas da cena Vigilia das Cinzas (terceiro, ZIP SelectChar-Fosco)",Necessario localmente para a cena Vigilia do Astrarium; LEIA-ME local registra origem/hash
+Config/AoaGameData/crypto/,4,216,0.0,Chaves C3/C4 do protocolo,Nunca publicar; C3/C4 desabilitado sem elas
+Config/AoaGameData/Scripts/,164,702934,0.67,Scripts Lua originais do MuServer (terceiros),Nao publicados
+Saved/,4413,30079721972,28686.26,"Saves (AoaSaves), builds UECP*, logs, caches, automacao",Nunca versionar; inclui contas/personagens e builds
+Binaries/,15,986510720,940.81,Binarios compilados (DLL/PDB/exe),Regeneravel
+Intermediate/,1583,6261864241,5971.78,Objetos/artefatos de compilacao,Regeneravel
+DerivedDataCache/,112,23974848,22.86,Cache de shaders/derived data,Regeneravel
+Build/,2,2718356,2.59,Scripts/artefatos de empacotamento,Regeneravel
+PROJECT_MEMORY/,2575,823759021,785.6,"Memoria local do projeto, evidencias, backups, logs, auditorias",Somente documentos selecionados foram copiados para Docs/
+Docs/Visual03/,670,1026633615,979.07,"Gravacoes, imagens, logs e backup_pre (contem saves e backups)",Nao publicado; backups com saves nunca vao para o Git
+Tools/BlenderPipeline/,16041,1072759417,1023.06,"Perfis, caches e outputs pesados do pipeline Blender",Scripts de animacao selecionados foram publicados em Tools/Animacao/
+Tools/IcarusII/,46,48171761,45.94,Ferramentas e outputs locais Icarus II,Nao necessarios para compilar
+Tools/ClientUI/,132,12116036,11.55,Ferramentas/artefatos locais de UI,Nao necessarios para compilar
+Tools/FullGameData/,493,990670,0.94,Scripts de extracao do MuServer original e dados locais,Dependem do MuServer local; nao copiados
+Tools/ReuseAudit/ (nao selecionados),262,1837464,1.75,"Demais scripts/relatorios locais (batch de mapas, PIE, etc.)",Subconjunto de animacao/importacao publicado em Tools/Animacao/
+Plugins/Astrarium/Content/Generated/,65,10574832,10.08,Materiais/texturas gerados do Astrarium,Regeneravel por make_astrarium.py
+Plugins/Astrarium/Resources/ (bin/imagens),30,28687881,27.36,Chamber.bin + imagens de origem do pacote Astrarium,Chamber.json publicado; bin/imagens omitidos (LFS futuro)
+".opencode/, opencode.jsonc, AGENTS.md",90010,46557704397,44400.89,Configuracoes/instrucoes locais de agentes,Nao publicados
+Docs/Visual03/backup_pre/AoaSaves e Saved/AoaSaves,64,3129512,2.98,Saves de backup com contas/personagens,Nunca publicar

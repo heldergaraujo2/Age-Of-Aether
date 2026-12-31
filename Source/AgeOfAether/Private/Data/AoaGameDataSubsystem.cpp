@@ -299,6 +299,7 @@ bool UAoaGameDataSubsystem::LoadShops(const FString& File)
 		Shop.Id = JFInt(R, TEXT("id"));
 		Shop.Name = JFStr(R, TEXT("name"));
 		Shop.File = JFStr(R, TEXT("file"));
+		R->TryGetBoolField(TEXT("includeDragon"), Shop.bIncludeDragon);
 		for (const TSharedPtr<FJsonValue>& IV : JFArr(R, TEXT("items")))
 		{
 			const TSharedPtr<FJsonObject> I = IV.IsValid() ? IV->AsObject() : nullptr;
@@ -313,6 +314,9 @@ bool UAoaGameDataSubsystem::LoadShops(const FString& File)
 			Rec.Luck = JFInt(I, TEXT("luck"));
 			Rec.Option = JFInt(I, TEXT("option"));
 			Rec.Excellent = JFInt(I, TEXT("excellent"));
+			Rec.Price = FMath::Clamp(JFInt(I, TEXT("price"), 0), 0, 2000000000);
+			Rec.SellPrice = FMath::Clamp(JFInt(I, TEXT("sellPrice"), -1), -1, 2000000000);
+			Rec.Stock = FMath::Clamp(JFInt(I, TEXT("stock"), -1), -1, 1000000);
 			Shop.Items.Add(Rec);
 		}
 		ShopItemTotal += Shop.Items.Num();

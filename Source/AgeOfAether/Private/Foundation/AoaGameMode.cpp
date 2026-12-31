@@ -19,13 +19,17 @@
 #include "Events/AoaEventInstanceLibrary.h"
 #include "Kismet/GameplayStatics.h"
 #include "World/AoaMonsterSpawner.h"
+#include "Loot/AoaLootManager.h"
 #include "World/AoaMonsterDefinition.h"
 #include "UI/AoaClientLobbyWidget.h"
 #include "Persistence/AoaSaveSubsystem.h"
 #include "Network/AoaGameClientSubsystem.h"
 #include "Network/AoaGameServerSubsystem.h"
+#include "Network/AoaDataServerSubsystem.h"
 #include "SelectChar/AoaSelectCharFlowSubsystem.h"
 #include "SelectChar/AoaSelectCharRules.h"
+#include "World/AoaOriginalMapLibrary.h"
+#include "World/AoaOriginalQuestSubsystem.h"
 #include "Engine/GameInstance.h"
 #include "Blueprint/UserWidget.h"
 
@@ -39,6 +43,16 @@ AAoaGameMode::AAoaGameMode()
 void AAoaGameMode::BeginPlay()
 {
 	Super::BeginPlay();
+	if (UWorld* World = GetWorld())
+	{
+		if (World->GetMapName().Contains(TEXT("WorldOpen")) || World->GetMapName().Contains(TEXT("L_AoA_Event_")))
+		{
+			if (!AAoaLootManager::EnsureForWorld(World))
+			{
+				UE_LOG(LogTemp, Error, TEXT("AoaLoot: falha ao preparar gerenciador no mapa %s"), *World->GetMapName());
+			}
+		}
+	}
 	// P-UE-35: no executavel empacotado, -AoaPerfPoint=nome,x,y,z leva o pawn a um ponto de medicao.
 	PerfPointSpec.Empty();
 	FParse::Value(FCommandLine::Get(), TEXT("AoaPerfPoint="), PerfPointSpec);
@@ -63,7 +77,7 @@ void AAoaGameMode::BeginPlay()
 	}
 	// Cliente original: lobby/login/selecao de personagem no Mundo Aberto (pode ser pulado com -AoaSkipLobby).
 	bLobbyEnabled = false;
-	if (GetWorld() && GetWorld()->GetMapName().Contains(TEXT("WorldOpen")) && !FParse::Param(FCommandLine::Get(), TEXT("AoaSkipLobby")))
+	if (GetWorld() && GetWorld()->GetNetMode() != NM_DedicatedServer && GetWorld()->GetMapName().Contains(TEXT("WorldOpen")) && !FParse::Param(FCommandLine::Get(), TEXT("AoaSkipLobby")))
 	{
 		bLobbyEnabled = true;
 		UGameInstance* GI = GetWorld()->GetGameInstance();
@@ -190,7 +204,30 @@ void AAoaGameMode::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	UWorld* W = GetWorld();
-	if (!W || !bEntryBootstrap) { return; }
+	if (!W) { return; }
+	if (!bEntryBootstrap)
+	{
+		// SC-01: em jogo, informa ao GameServer a tile MU atual quando o pawn se move (F3 13 / ack F3 13).
+		const double NowT = W->GetTimeSeconds();
+		if (NowT >= NextMoveSyncTime)
+		{
+			NextMoveSyncTime = NowT + 0.4;
+			APlayerController* PC = W->GetFirstPlayerController();
+			AAoaCharacter* Pawn = PC ? Cast<AAoaCharacter>(PC->GetPawn()) : nullptr;
+			UAoaGameClientSubsystem* GC = W->GetSubsystem<UAoaGameClientSubsystem>();
+			if (Pawn && GC && GC->GetSessionState() >= 3)
+			{
+				const FVector Loc = Pawn->GetActorLocation();
+				const int32 Map = UAoaOriginalMapLibrary::FindMapAtWorld(Loc);
+				int32 MX = -1, MY = -1;
+				if (Map >= 0 && UAoaOriginalMapLibrary::WorldToMuTile(Map, Loc, MX, MY) && (MX != LastMoveSyncX || MY != LastMoveSyncY))
+				{
+					if (GC->RequestMove(MX, MY)) { LastMoveSyncX = MX; LastMoveSyncY = MY; }
+				}
+			}
+		}
+		return;
+	}
 	const double Now = W->GetTimeSeconds();
 	UGameInstance* GI = W->GetGameInstance();
 	UAoaSelectCharFlowSubsystem* Flow = GI ? GI->GetSubsystem<UAoaSelectCharFlowSubsystem>() : nullptr;
@@ -228,6 +265,45 @@ FString AAoaGameMode::DevSetServerEquipment(const FString& CharName, int32 Row, 
 	UAoaGameServerSubsystem* GS = W ? W->GetSubsystem<UAoaGameServerSubsystem>() : nullptr;
 	if (!GS) { return TEXT("setequip=0 reason=gameserver_ausente"); }
 	return GS->SetEquipmentItemDev(CharName, Row, ItemId, Level);
+}
+
+bool AAoaGameMode::DevSetServerClassTier(const FString& CharName, int32 Tier)
+{
+	UWorld* W = GetWorld();
+	UAoaGameServerSubsystem* GS = W ? W->GetSubsystem<UAoaGameServerSubsystem>() : nullptr;
+	if (!GS) { return false; }
+	if (UAoaDataServerSubsystem* DS = W->GetSubsystem<UAoaDataServerSubsystem>())
+	{
+		// Persist the confirmed tier into DataServer Quest[7] so it survives reconnects and is the single source.
+		DS->DevSetConfirmedClassTier(CharName, Tier);
+	}
+	return GS->DevSetCharacterClassTier(CharName, Tier);
+}
+
+void AAoaGameMode::DevReturnToLobby()
+{
+	LogoutToLobby();
+}
+
+FString AAoaGameMode::DevQuestCommand(const FString& Command)
+{
+	UWorld* W = GetWorld();
+	UAoaOriginalQuestSubsystem* QS = W ? W->GetSubsystem<UAoaOriginalQuestSubsystem>() : nullptr;
+	if (!QS) { return TEXT("quest=0 reason=subsistema_ausente"); }
+	AAoaCharacter* P = Cast<AAoaCharacter>(UGameplayStatics::GetPlayerPawn(W, 0));
+	if (!P)
+	{
+		for (TActorIterator<AAoaCharacter> It(W); It; ++It) { P = *It; break; }
+	}
+	TArray<FString> T; Command.ParseIntoArray(T, TEXT(" "), true);
+	const FString Cmd = T.Num() > 0 ? T[0].ToLower() : FString();
+	if (Cmd == TEXT("status")) { return QS->GetStatus(); }
+	if (Cmd == TEXT("tier")) { return FString::Printf(TEXT("classTier=%d"), QS->GetClassChangeTier()); }
+	if (Cmd == TEXT("prepare") && T.Num() > 1) { return QS->PrepareQuestKit(FCString::Atoi(*T[1]), P); }
+	if (Cmd == TEXT("accept") && T.Num() > 1) { return QS->AcceptQuest(FCString::Atoi(*T[1]), P); }
+	if (Cmd == TEXT("turnin") && T.Num() > 1) { return QS->TurnInQuest(FCString::Atoi(*T[1]), P); }
+	if (Cmd == TEXT("progress") && T.Num() > 1) { return QS->GetProgressText(FCString::Atoi(*T[1]), P); }
+	return QS->GetStatus();
 }
 
 bool AAoaGameMode::IsLobbyOpen() const

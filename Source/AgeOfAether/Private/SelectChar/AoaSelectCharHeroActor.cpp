@@ -1,15 +1,23 @@
 #include "SelectChar/AoaSelectCharHeroActor.h"
+#include "Character/AoaVisualCatalog.h"
+#include "Character/AoaModularBody.h"
 #include "SelectChar/AoaSelectCharAssetCache.h"
 #include "SelectChar/AoaSelectCharFlowSubsystem.h"
 #include "Animation/AnimSequence.h"
 #include "Animation/AoaDragonBlendAnimInstance.h"
+#include "Components/MeshComponent.h"
+#include "Components/PoseableMeshComponent.h"
 #include "Components/SceneComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/GameInstance.h"
 #include "Engine/SkeletalMesh.h"
+#include "Animation/Skeleton.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/Texture.h"
 #include "Engine/World.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Materials/MaterialInterface.h"
 
 namespace
 {
@@ -75,12 +83,29 @@ void AAoaSelectCharHeroActor::ClearVisuals()
 		Comp->DestroyComponent();
 	}
 	DynamicComponents.Reset();
+	ModularPieces.Reset();
+	ModularPoseDriver = nullptr;
+	ModularIdleAnim = nullptr;
+	ModularSetId.Empty();
+	ModularIdleName.Empty();
+	ModularFallbackReason.Empty();
+	ModularPoseMode.Empty();
+	bModularActive = false;
+	bModularOpenHelm = false;
+	LobbyMatteMids.Reset();
+	LobbyMatteApplied = 0;
+	LobbyMatteKept = 0;
+	LobbyMatteKeptList.Empty();
 	BodyMesh = nullptr;
 	BasePieces.Reset();
 	EquipPieces.Reset();
 	RightHandVisual = nullptr;
 	LeftHandVisual = nullptr;
 	WingVisual = nullptr;
+	StaticWingVisual = nullptr;
+	NormalWingAnim = nullptr;
+	NeutralIdle = nullptr;
+	ClassTorso = nullptr;
 	DragonWingsVisual = nullptr;
 	DragonArmorVisuals.Reset();
 	DragonMaster = nullptr;
@@ -166,6 +191,19 @@ bool AAoaSelectCharHeroActor::ApplySeatVisual(const FAetherSeat& Seat)
 	if (!Cache->IsReady()) { return Fail(TEXT("cache de aparencia ainda carregando")); }
 	FAoaSelectCharPreviewData Data;
 	if (!Flow->GetPreviewDataById(SeatCharacterId, Data)) { return Fail(FString::Printf(TEXT("dados visuais ausentes para %s"), *SeatCharacterId)); }
+	// SC-01G: validate raw server class/tier before building any mesh (never show a hero of another family).
+	if (!AoaModularBody::IsValidClassIndex(Data.Class))
+	{
+		return Fail(FString::Printf(TEXT("classe bruta invalida (%d) na vaga %s; nenhum corpo sera exibido"), Data.Class, *SeatCharacterId));
+	}
+	if (AoaModularBody::IsModularVisualEnabled())
+	{
+		int32 DebugPromotions = 0; FString Why;
+		if (!AoaModularBody::Resolve(Data.Class, Data.ClassTier, &DebugPromotions, &Why))
+		{
+			return Fail(FString::Printf(TEXT("classe/evolucao sem aparencia ativa (%s) na vaga %s"), *Why, *SeatCharacterId));
+		}
+	}
 	Profile = AoaSelectCharRules::ResolvePresentationProfile(Data);
 	if (Profile.bResolutionError) { return Fail(Profile.ResolutionError); }
 
@@ -175,7 +213,23 @@ bool AAoaSelectCharHeroActor::ApplySeatVisual(const FAetherSeat& Seat)
 	BodyMesh->SetRelativeLocation(MeshBaseLocation);
 	BodyMesh->SetRelativeRotation(FRotator(0.f, -90.f, 0.f));
 	BodyMesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
-	BodyMesh->SetVisibility(!(Profile.bHasArmor || Profile.bDragonArmor), true);
+	BodyMesh->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+	NeutralIdle = AoaVisualCatalog::Action(Data.Class == 2 || Data.Class == 5 ? 1 : 0, BodyMesh);
+	bool bUseTorso = false;
+	if (auto* Torso = AoaVisualCatalog::Part(Data.Class, TEXT("Armor"), BodyMesh))
+	{
+		auto* Follower = NewSkeletal(TEXT("AoaPreviewTorso"), BodyMesh, UAoaSelectCharAssetCache::HeroAsset(TEXT("PlayerHero_BaseArmor")));
+		if (Follower)
+		{
+			ClassTorso = Follower;
+			Follower->EmptyOverrideMaterials();
+			Follower->SetSkeletalMeshAsset(Torso);
+			Follower->SetLeaderPoseComponent(BodyMesh, true);
+			Follower->SetVisibility(!Profile.bHasArmor && !Profile.bDragonArmor);
+			bUseTorso = true;
+		}
+	}
+	BodyMesh->SetVisibility(!bUseTorso && !Profile.bHasArmor && !Profile.bDragonArmor, false);
 
 	static const TCHAR* BaseNames[4] = { TEXT("PlayerHero_BaseHelm"), TEXT("PlayerHero_BaseGlove"), TEXT("PlayerHero_BasePant"), TEXT("PlayerHero_BaseBoot") };
 	static const TCHAR* BaseCompNames[4] = { TEXT("AoaPreviewBaseHelm"), TEXT("AoaPreviewBaseGlove"), TEXT("AoaPreviewBasePant"), TEXT("AoaPreviewBaseBoot") };
@@ -187,6 +241,12 @@ bool AAoaSelectCharHeroActor::ApplySeatVisual(const FAetherSeat& Seat)
 	{
 		USkeletalMeshComponent* Comp = NewSkeletal(BaseCompNames[I], BodyMesh, UAoaSelectCharAssetCache::HeroAsset(BaseNames[I]));
 		if (!Comp) { ClearVisuals(); return Fail(FString::Printf(TEXT("malha base %s ausente no cache"), BaseNames[I])); }
+		const TCHAR* Parts[] = { TEXT("Helm"), TEXT("Glove"), TEXT("Pant"), TEXT("Boot") };
+		if (auto* Piece = AoaVisualCatalog::Part(Data.Class, Parts[I], BodyMesh))
+		{
+			Comp->EmptyOverrideMaterials();
+			Comp->SetSkeletalMeshAsset(Piece);
+		}
 		Comp->SetLeaderPoseComponent(BodyMesh);
 		Comp->SetVisibility(bBaseVisible[I], true);
 		BasePieces[I] = Comp;
@@ -228,19 +288,15 @@ bool AAoaSelectCharHeroActor::ApplySeatVisual(const FAetherSeat& Seat)
 		}
 	}
 
-	// ---- Wings: real Wing02 (skeletal on Bone05) or DragonWings (SK_Asas_Dragon + 8 clips)
 	if (Profile.bHasWings && !Profile.bDragonWings)
 	{
-		WingVisual = NewSkeletal(TEXT("AoaPreviewWing"), BodyMesh, UAoaSelectCharAssetCache::EquipAsset(TEXT("Wing02"), TEXT("Wing02")));
-		if (!WingVisual) { ClearVisuals(); return Fail(TEXT("malha Wing02 ausente no cache")); }
-		WingVisual->AttachToComponent(BodyMesh, FAttachmentTransformRules::SnapToTargetNotIncludingScale, TEXT("Bone05"));
-		WingVisual->SetAnimationMode(EAnimationMode::AnimationSingleNode);
-		if (UAnimSequence* WingAnim = Cache->GetAnim(UAoaSelectCharAssetCache::EquipAsset(TEXT("Wing02"), TEXT("Wing02_Act00"))))
-		{
-			WingVisual->PlayAnimation(WingAnim, true);
-			WingVisual->SetPlayRate(1.0f);
-			ActiveWingClip = WingAnim->GetName();
-		}
+		const auto Mounted = AoaVisualCatalog::AttachWings(this, BodyMesh, FName(*Profile.WingsDefinitionId));
+		WingVisual = Mounted.Rig;
+		StaticWingVisual = Mounted.Static;
+		NormalWingAnim = Mounted.Idle;
+		if (Mounted.Rig) { DynamicComponents.Add(Mounted.Rig); }
+		if (Mounted.Static) { DynamicComponents.Add(Mounted.Static); }
+		if (Mounted.Idle) { ActiveWingClip = Mounted.Idle->GetName(); }
 	}
 	if (Profile.bDragonWings)
 	{
@@ -306,11 +362,251 @@ bool AAoaSelectCharHeroActor::ApplySeatVisual(const FAetherSeat& Seat)
 		bDragonArmorEquipped = true;
 	}
 
+	// SC-01G: modular body from the shared catalog (same resolver as the world). If modular assets are
+	// missing, the already-built legacy body stays visible for this seat only and the reason is logged.
+	if (AoaModularBody::IsModularVisualEnabled())
+	{
+		ApplyModularBody(Data);
+	}
+
+	// SC-01F (Edicao fosca): matte variant only on this lobby representation (component overrides).
+	// World character assets/materials are never modified.
+	ApplyLobbyMattePresentation();
+
 	// Initial state: reveal Idle (or the approved Dragon Vigilia) with wings resting.
 	SetPreviewPhase(FName(TEXT("Idle")));
 	bSeatVisualReady = true;
 	SeatVisualError.Empty();
 	return true;
+}
+
+void AAoaSelectCharHeroActor::ClearModularVisuals()
+{
+	for (TObjectPtr<UPoseableMeshComponent>& P : ModularPieces)
+	{
+		if (IsValid(P)) { DynamicComponents.Remove(P); P->DestroyComponent(); }
+	}
+	if (IsValid(ModularPoseDriver)) { DynamicComponents.Remove(ModularPoseDriver); ModularPoseDriver->DestroyComponent(); }
+	ModularPoseDriver = nullptr;
+	ModularPieces.Reset();
+	ModularIdleAnim = nullptr;
+	ModularSetId.Empty();
+	ModularIdleName.Empty();
+	ModularFallbackReason.Empty();
+	ModularPoseMode.Empty();
+	bModularActive = false;
+	bModularOpenHelm = false;
+}
+
+void AAoaSelectCharHeroActor::AttachModularAccessories()
+{
+	if (!bModularActive || ModularPieces.Num() != AoaModularBody::RegionCount || !BodyMesh) { return; }
+	// All ModularPH_02 pieces share PlayerHero_Skeleton with BodyMesh: keep the original PlayerHero bones
+	// (knife_gdf right hand, hand_bofdgne01 left hand, Bone05 wings) on the hidden leader, avoiding any
+	// second city transform or incompatible hierarchy.
+	if (RightHandVisual)
+	{
+		RightHandVisual->AttachToComponent(BodyMesh, FAttachmentTransformRules::SnapToTargetNotIncludingScale, FName(TEXT("knife_gdf")));
+		RightHandVisual->SetRelativeLocationAndRotation(FVector::ZeroVector, FRotator::ZeroRotator);
+	}
+	if (LeftHandVisual)
+	{
+		LeftHandVisual->AttachToComponent(BodyMesh, FAttachmentTransformRules::SnapToTargetNotIncludingScale, FName(TEXT("hand_bofdgne01")));
+		LeftHandVisual->SetRelativeLocationAndRotation(FVector::ZeroVector, FRotator::ZeroRotator);
+	}
+	auto MountWings = [this](USceneComponent* Wing)
+	{
+		if (!Wing) { return; }
+		Wing->AttachToComponent(BodyMesh, FAttachmentTransformRules::SnapToTargetNotIncludingScale, FName(TEXT("Bone05")));
+		Wing->SetRelativeLocationAndRotation(FVector::ZeroVector, FRotator::ZeroRotator);
+	};
+	MountWings(WingVisual);
+	MountWings(StaticWingVisual);
+}
+
+void AAoaSelectCharHeroActor::SuppressModularHair()
+{
+	static const TCHAR* HairBones[] = { TEXT("Bip01-Ponytail1"), TEXT("Bip01-Ponytail11"), TEXT("bip01-ponytail1"), TEXT("bip01-ponytail11"), TEXT("hair_01"), TEXT("hair_02"), TEXT("hair_03"), TEXT("hair_04") };
+	for (UPoseableMeshComponent* P : ModularPieces)
+	{
+		if (!P) { continue; }
+		for (const TCHAR* H : HairBones)
+		{
+			const FName Bone(H);
+			if (P->GetBoneIndex(Bone) == INDEX_NONE) { continue; }
+			FTransform T = P->GetBoneTransformByName(Bone, EBoneSpaces::ComponentSpace);
+			T.SetScale3D(FVector(0.001f));
+			P->SetBoneTransformByName(Bone, T, EBoneSpaces::ComponentSpace);
+		}
+	}
+}
+
+void AAoaSelectCharHeroActor::UpdateModularBodyPose()
+{
+	if (!bModularActive || ModularPieces.Num() != AoaModularBody::RegionCount || !BodyMesh) { return; }
+	// Single PlayerHero pose evaluation: BodyMesh (hidden leader) plays the modular Idle or the real
+	// Showcase/Salute/Depart clip; all five ModularPH_02 pieces copy its pose directly (same skeleton/bones).
+	const bool bModularIdleClip = ModularIdleAnim != nullptr && CurrentClipName.Equals(ModularIdleAnim->GetName(), ESearchCase::IgnoreCase);
+	ModularPoseMode = bModularIdleClip ? TEXT("modularIdle") : TEXT("bodyPoseCopy");
+	for (int32 R = 0; R < ModularPieces.Num(); ++R) { if (ModularPieces[R]) { ModularPieces[R]->SetRelativeLocation(MeshBaseLocation); } }
+	for (UPoseableMeshComponent* P : ModularPieces) { if (P) { P->CopyPoseFromSkeletalComponent(BodyMesh); } }
+	if (bModularOpenHelm) { SuppressModularHair(); }
+}
+
+bool AAoaSelectCharHeroActor::ApplyModularBody(const FAoaSelectCharPreviewData& Data)
+{
+	ClearModularVisuals();
+	const FAoaModularBodyEntry* Entry = AoaModularBody::Resolve(Data.Class, Data.ClassTier);
+	if (!Entry) { ModularFallbackReason = TEXT("sem entrada no catalogo"); return false; }
+	UAoaSelectCharAssetCache* Cache = GetCache();
+	USkeleton* NativeSkeleton = (BodyMesh && BodyMesh->GetSkeletalMeshAsset()) ? BodyMesh->GetSkeletalMeshAsset()->GetSkeleton() : nullptr;
+	USkeletalMesh* Meshes[AoaModularBody::RegionCount] = { nullptr, nullptr, nullptr, nullptr, nullptr };
+	bool bMissing = NativeSkeleton == nullptr || AoaModularBody::IsResourceSimulatedMissing(Entry->SetId);
+	for (int32 R = 0; R < AoaModularBody::RegionCount; ++R)
+	{
+		Meshes[R] = Cache ? Cache->GetSkeletalMesh(Entry->RegionPaths[R]) : nullptr;
+		if (!Meshes[R]) { Meshes[R] = LoadObject<USkeletalMesh>(nullptr, *Entry->RegionPaths[R], nullptr, LOAD_NoWarn); }
+		if (!Meshes[R] || Meshes[R]->GetSkeleton() != NativeSkeleton) { bMissing = true; Meshes[R] = nullptr; ModularFallbackReason += Entry->RegionPaths[R] + TEXT(" "); }
+	}
+	UAnimSequence* Idle = Cache ? Cache->GetAnim(Entry->IdlePath) : nullptr;
+	if (!Idle) { Idle = LoadObject<UAnimSequence>(nullptr, *Entry->IdlePath, nullptr, LOAD_NoWarn); }
+	if (Idle && (!AoaModularBody::IsIdleAllowedFor(Data.Class, Data.ClassTier, Idle->GetName()) || Idle->GetSkeleton() != NativeSkeleton)) { Idle = nullptr; }
+	if (!Idle) { bMissing = true; ModularFallbackReason += Entry->IdlePath + TEXT(" "); }
+	if (bMissing)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("AgeOfAether[SelectChar]: corpo modular %s indisponivel na vaga %s (%s); mantendo base legada apenas nesta vaga."), *Entry->SetId, *SeatCharacterId, *ModularFallbackReason);
+		return false;
+	}
+	// Single PlayerHero pose evaluation: BodyMesh (hidden leader) plays the modular Idle or native clips;
+	// the five poseable regional followers copy its pose directly (same PlayerHero_Skeleton).
+	ModularPoseDriver = nullptr;
+	static const TCHAR* CompNames[AoaModularBody::RegionCount] = { TEXT("AoaModularHelm"), TEXT("AoaModularArmor"), TEXT("AoaModularGloves"), TEXT("AoaModularPants"), TEXT("AoaModularBoots") };
+	ModularPieces.SetNum(AoaModularBody::RegionCount);
+	for (int32 R = 0; R < AoaModularBody::RegionCount; ++R)
+	{
+		const FName UniqueName = MakeUniqueObjectName(this, UPoseableMeshComponent::StaticClass(), FName(CompNames[R]));
+		UPoseableMeshComponent* Comp = NewObject<UPoseableMeshComponent>(this, UniqueName);
+		if (!Comp) { ClearModularVisuals(); ModularFallbackReason = TEXT("falha ao criar componente modular"); return false; }
+		Comp->SetMobility(EComponentMobility::Movable);
+		Comp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Comp->SetGenerateOverlapEvents(false);
+		Comp->SetCanEverAffectNavigation(false);
+		Comp->RegisterComponent();
+		Comp->AttachToComponent(SceneRoot, FAttachmentTransformRules::KeepRelativeTransform);
+		Comp->SetRelativeLocation(MeshBaseLocation);
+		Comp->SetRelativeRotation(FRotator(0.f, -90.f, 0.f));
+		Comp->SetRelativeScale3D(FVector(1.f));
+		Comp->SetSkinnedAssetAndUpdate(Meshes[R], true);
+		Comp->SetCastShadow(true);
+		DynamicComponents.Add(Comp);
+		ModularPieces[R] = Comp;
+	}
+	ModularIdleAnim = Idle;
+	ModularSetId = Entry->SetId;
+	ModularIdleName = Entry->IdleClipName;
+	bModularActive = true;
+	// Open-face helmet runtime variant: keep modular face/head, suppress only hair strands.
+	bModularOpenHelm = AoaModularBody::IsOpenHelmItemName(Profile.HelmDefinitionId, FString());
+	// Legacy body is never drawn under the 5 modular pieces; it stays ticking as the animation source (Showcase/Depart/Armed).
+	if (BodyMesh) { BodyMesh->SetVisibility(false, false); }
+	if (ClassTorso) { ClassTorso->SetVisibility(false, false); }
+	for (USkeletalMeshComponent* C : BasePieces) { if (C) { C->SetVisibility(false, false); } }
+	// Per-region: equipped compatible item appearance hides ONLY the base piece of that region.
+	for (int32 R = 0; R < AoaModularBody::RegionCount; ++R)
+	{
+		const bool bEquipVis = EquipPieces.IsValidIndex(R) && EquipPieces[R] && EquipPieces[R]->IsVisible() && EquipPieces[R]->GetSkeletalMeshAsset() != nullptr;
+		const bool bDragonVis = DragonArmorVisuals.IsValidIndex(R) && DragonArmorVisuals[R] && DragonArmorVisuals[R]->IsVisible() && DragonArmorVisuals[R]->GetSkeletalMeshAsset() != nullptr;
+		const bool bOpenHelmRegion = (R == AoaModularBody::Helm && bModularOpenHelm);
+		ModularPieces[R]->SetVisibility(!((bEquipVis || bDragonVis) && !bOpenHelmRegion), false);
+	}
+	AttachModularAccessories();
+	UpdateModularBodyPose();
+	UE_LOG(LogTemp, Log, TEXT("AgeOfAether[SelectChar]: corpo modular lobby id=%s set=%s idle=%s class=%d tier=%d pecas=5 openHelm=%d skeleton=PlayerHero_Skeleton"), *SeatCharacterId, *ModularSetId, *ModularIdleName, Data.Class, Data.ClassTier, bModularOpenHelm ? 1 : 0);
+	return true;
+}
+
+FString AAoaSelectCharHeroActor::GetModularSummary() const
+{
+	static const TCHAR* Regions[AoaModularBody::RegionCount] = { TEXT("Helm"), TEXT("Armor"), TEXT("Gloves"), TEXT("Pants"), TEXT("Boots") };
+	auto ParentInfo = [](const UActorComponent* Comp) -> FString
+	{
+		if (!Comp) { return TEXT("-"); }
+		const USceneComponent* Scene = Cast<USceneComponent>(Comp);
+		if (!Scene || !Scene->GetAttachParent()) { return TEXT("none"); }
+		return Scene->GetAttachParent()->GetName() + TEXT(":") + Scene->GetAttachSocketName().ToString();
+	};
+	UActorComponent* WingComp = nullptr;
+	if (IsValid(WingVisual)) { WingComp = WingVisual.Get(); }
+	else if (IsValid(StaticWingVisual)) { WingComp = StaticWingVisual.Get(); }
+	const bool bIdleNow = bModularActive && ModularIdleAnim && CurrentClipName.Equals(ModularIdleAnim->GetName(), ESearchCase::IgnoreCase);
+	FString Out = FString::Printf(TEXT("modular=%d set=%s idle=%s pose=%s openHelm=%d right=%s left=%s wings=%s fallback=%s"),
+		bModularActive ? 1 : 0, ModularSetId.IsEmpty() ? TEXT("-") : *ModularSetId, ModularIdleName.IsEmpty() ? TEXT("-") : *ModularIdleName,
+		bIdleNow ? TEXT("modularIdle") : (ModularPoseMode.IsEmpty() ? TEXT("-") : *ModularPoseMode), bModularOpenHelm ? 1 : 0,
+		*ParentInfo(RightHandVisual), *ParentInfo(LeftHandVisual), *ParentInfo(WingComp),
+		ModularFallbackReason.IsEmpty() ? TEXT("-") : *ModularFallbackReason);
+	for (int32 R = 0; R < ModularPieces.Num(); ++R)
+	{
+		UPoseableMeshComponent* P = ModularPieces[R];
+		Out += FString::Printf(TEXT(" %s=%s%s"), Regions[R], (P && P->GetSkinnedAsset()) ? *P->GetSkinnedAsset()->GetName() : TEXT("-"), (P && P->IsVisible()) ? TEXT("+") : TEXT("-"));
+	}
+	return Out;
+}
+
+void AAoaSelectCharHeroActor::ApplyLobbyMattePresentation()
+{
+	LobbyMatteMids.Reset();
+	LobbyMatteApplied = 0;
+	LobbyMatteKept = 0;
+	LobbyMatteKeptList.Empty();
+	for (UActorComponent* Comp : DynamicComponents)
+	{
+		UMeshComponent* MeshComp = Cast<UMeshComponent>(Comp);
+		if (!MeshComp) { continue; }
+		const int32 Num = MeshComp->GetNumMaterials();
+		for (int32 I = 0; I < Num; ++I)
+		{
+			UMaterialInterface* Src = MeshComp->GetMaterial(I);
+			if (!Src) { continue; }
+			TArray<FString> Notes;
+			if (UMaterialInstanceDynamic* MID = AAstrariumStage::CreateLobbyMatteInstance(this, Src, true, &Notes))
+			{
+				MeshComp->SetMaterial(I, MID);
+				LobbyMatteMids.Add(MID);
+				++LobbyMatteApplied;
+			}
+			else
+			{
+				++LobbyMatteKept;
+				const FString Note = Notes.Num() > 0 ? Notes[0] : Src->GetName();
+				if (!LobbyMatteKeptList.Contains(Note)) { LobbyMatteKeptList += Note + TEXT(" "); }
+			}
+		}
+	}
+	UE_LOG(LogTemp, Log, TEXT("AgeOfAether[SelectChar]: lobby matte id=%s aplicadas=%d mantidas=%d Metal=0 Aspereza=1 Especular=0 | %s"), *SeatCharacterId, LobbyMatteApplied, LobbyMatteKept, *GetMatteSummary());
+}
+
+FString AAoaSelectCharHeroActor::GetMatteSummary() const
+{
+	int32 Total = 0, Ok = 0, Dev = 0;
+	float MinM = 1e9f, MaxM = -1e9f, MinA = 1e9f, MaxA = -1e9f, MinS = 1e9f, MaxS = -1e9f;
+	for (UMaterialInstanceDynamic* MID : LobbyMatteMids)
+	{
+		if (!IsValid(MID)) { continue; }
+		++Total;
+		const float M = MID->K2_GetScalarParameterValue(FName(TEXT("Metal")));
+		const float A = MID->K2_GetScalarParameterValue(FName(TEXT("Aspereza")));
+		const float S = MID->K2_GetScalarParameterValue(FName(TEXT("Especular")));
+		MinM = FMath::Min(MinM, M); MaxM = FMath::Max(MaxM, M);
+		MinA = FMath::Min(MinA, A); MaxA = FMath::Max(MaxA, A);
+		MinS = FMath::Min(MinS, S); MaxS = FMath::Max(MaxS, S);
+		if (FMath::IsNearlyEqual(M, 0.f, 1e-3f) && FMath::IsNearlyEqual(A, 1.f, 1e-3f) && FMath::IsNearlyEqual(S, 0.f, 1e-3f)) { ++Ok; } else { ++Dev; }
+	}
+	if (Total == 0)
+	{
+		return FString::Printf(TEXT("matte_instances=0 matte_ok=0 matte_desvios=0 mantidas=%d"), LobbyMatteKept);
+	}
+	return FString::Printf(TEXT("matte_instances=%d matte_ok=%d matte_desvios=%d mantidas=%d metal=[%.3f,%.3f] aspereza=[%.3f,%.3f] especular=[%.3f,%.3f]"),
+		Total, Ok, Dev, LobbyMatteKept, MinM, MaxM, MinA, MaxA, MinS, MaxS);
 }
 
 void AAoaSelectCharHeroActor::PlayDragonClip(UAnimSequence* Clip, bool bLoop)
@@ -324,6 +620,12 @@ void AAoaSelectCharHeroActor::PlayDragonClip(UAnimSequence* Clip, bool bLoop)
 void AAoaSelectCharHeroActor::PlayBodyClip(const FString& AssetName, bool bLoop)
 {
 	UAnimSequence* Clip = HeroAnim(AssetName);
+	const bool bArmed = Profile.RightItem.bPresent || Profile.LeftItem.bPresent || Profile.LeftItem.bShield;
+	// Unarmed rest in the lobby uses the ModularPH_02 Idle on the shared PlayerHero_Skeleton; armed/Showcase/
+	// Depart/Return keep the game's native clips. Dragon partial/full avoids a second concurrent Idle.
+	const bool bUseModularIdle = bModularActive && ModularIdleAnim && AssetName == Profile.IdleClip && !bArmed && !bDragonArmorEquipped;
+	if (bUseModularIdle) { Clip = ModularIdleAnim; }
+	else if (NeutralIdle && AssetName == Profile.IdleClip && !bArmed) { Clip = NeutralIdle; }
 	if (!Clip) { return; }
 	if (BodyMesh)
 	{
@@ -331,7 +633,7 @@ void AAoaSelectCharHeroActor::PlayBodyClip(const FString& AssetName, bool bLoop)
 		BodyMesh->PlayAnimation(Clip, bLoop);
 		BodyMesh->SetPlayRate(1.0f);
 	}
-	CurrentClipName = AssetName;
+	CurrentClipName = Clip->GetName();
 	if (bDragonArmorEquipped)
 	{
 		// Dragon armor: only the approved AN_Vigilia Idle and the original Age of Aether locomotion
@@ -347,7 +649,7 @@ void AAoaSelectCharHeroActor::PlayNormalWingIdle()
 {
 	if (WingVisual)
 	{
-		if (UAnimSequence* WingAnim = GetCache() ? GetCache()->GetAnim(UAoaSelectCharAssetCache::EquipAsset(TEXT("Wing02"), TEXT("Wing02_Act00"))) : nullptr)
+		if (UAnimSequence* WingAnim = NormalWingAnim)
 		{
 			WingVisual->SetAnimationMode(EAnimationMode::AnimationSingleNode);
 			WingVisual->PlayAnimation(WingAnim, true);
@@ -380,6 +682,7 @@ void AAoaSelectCharHeroActor::SetPreviewPhase(FName Phase)
 		const bool bNeutral = bDragonArmorEquipped || Profile.ShowcaseClip.IsEmpty() || Profile.ShowcaseClip == Profile.IdleClip;
 		bShowcaseNeutral = bNeutral;
 		PlayBodyClip(bNeutral ? Profile.IdleClip : Profile.ShowcaseClip, bNeutral);
+		if (bNeutral) { CurrentPhase = FName(TEXT("Idle")); }
 		if (!bNeutral)
 		{
 			const double PrimaryLen = ClipDuration(HeroAnim(Profile.ShowcaseClip));
@@ -435,6 +738,91 @@ void AAoaSelectCharHeroActor::SetPreviewPhase(FName Phase)
 	else if (WingVisual) { PlayNormalWingIdle(); }
 }
 
+bool AAoaSelectCharHeroActor::PresentEquipmentSlot(int32 SlotIndex)
+{
+	if (!bSeatVisualReady) { return false; }
+	SlotIndex = FMath::Clamp(SlotIndex, 0, 7);
+	PresentedSlot = SlotIndex;
+	const double Now = NowSeconds();
+	SecondaryAt = ShowcaseEndAt = WingSwitchAt = -1.0; WingSwitchTo = -1;
+	// Slots: 0 Helm,1 Armor,2 Gloves,3 Pants,4 Boots,5 Weapon,6 Shield,7 Wings.
+	if (SlotIndex == 7 && Profile.bHasWings)
+	{
+		if (DragonWingsVisual)
+		{
+			SetPreviewPhase(FName(TEXT("Showcase"))); // Abrir -> Planar
+			LastPresentation = FString::Printf(TEXT("slot=7 wings dragon clip=%s"), *CurrentClipName);
+			return true;
+		}
+		if (WingVisual && HeroAnim(Profile.IdleClip))
+		{
+			PlayNormalWingIdle();
+			if (UAnimSequence* Clip = HeroAnim(Profile.ShowcaseClip))
+			{
+				PlayBodyClip(Profile.ShowcaseClip, false);
+				bShowcaseNeutral = false;
+				ShowcaseEndAt = Now + ClipDuration(Clip);
+			}
+			LastPresentation = FString::Printf(TEXT("slot=7 wings normal clip=%s"), *CurrentClipName);
+			return true;
+		}
+		return false;
+	}
+	if (bDragonArmorEquipped)
+	{
+		SetPreviewPhase(FName(TEXT("Idle")));
+		LastPresentation = FString::Printf(TEXT("slot=%d dragon clip=%s"), SlotIndex, *CurrentClipName);
+		return true;
+	}
+	// Prefer presentation clip for weapons/shield; armor pieces play a neutral salute/gesture.
+	if (SlotIndex == 5 || SlotIndex == 6)
+	{
+		SetPreviewPhase(FName(TEXT("Showcase")));
+		LastPresentation = FString::Printf(TEXT("slot=%d weapon clip=%s"), SlotIndex, *CurrentClipName);
+		return true;
+	}
+	const FString ClipName = TEXT("PlayerHero_Act218");
+	if (UAnimSequence* Clip = HeroAnim(ClipName))
+	{
+		PlayBodyClip(ClipName, false);
+		bShowcaseNeutral = false;
+		ShowcaseEndAt = Now + ClipDuration(Clip);
+		CurrentClipName = ClipName;
+		LastPresentation = FString::Printf(TEXT("slot=%d armor clip=%s"), SlotIndex, *CurrentClipName);
+		return true;
+	}
+	SetPreviewPhase(FName(TEXT("Showcase")));
+	LastPresentation = FString::Printf(TEXT("slot=%d fallback clip=%s"), SlotIndex, *CurrentClipName);
+	return true;
+}
+
+bool AAoaSelectCharHeroActor::Salute()
+{
+	if (!bSeatVisualReady) { return false; }
+	const double Now = NowSeconds();
+	SecondaryAt = ShowcaseEndAt = WingSwitchAt = -1.0; WingSwitchTo = -1;
+	PresentedSlot = -1;
+	if (bDragonArmorEquipped)
+	{
+		SetPreviewPhase(FName(TEXT("Idle")));
+		LastPresentation = FString::Printf(TEXT("saudacao dragon idle clip=%s"), *CurrentClipName);
+		return true;
+	}
+	const FString ClipName = TEXT("PlayerHero_Act218");
+	if (UAnimSequence* Clip = HeroAnim(ClipName))
+	{
+		PlayBodyClip(ClipName, false);
+		bShowcaseNeutral = false;
+		ShowcaseEndAt = Now + ClipDuration(Clip);
+		CurrentClipName = ClipName;
+		LastPresentation = FString::Printf(TEXT("saudacao clip=%s"), *CurrentClipName);
+		return true;
+	}
+	SetPreviewPhase(FName(TEXT("Showcase")));
+	LastPresentation = FString::Printf(TEXT("saudacao fallback clip=%s"), *CurrentClipName);
+	return true;
+}
+
 void AAoaSelectCharHeroActor::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
@@ -458,6 +846,7 @@ void AAoaSelectCharHeroActor::Tick(float DeltaSeconds)
 	if (ShowcaseEndAt >= 0.0 && Now >= ShowcaseEndAt && !bShowcaseNeutral)
 	{
 		ShowcaseEndAt = -1.0;
+		CurrentPhase = FName(TEXT("Idle"));
 		PlayBodyClip(Profile.IdleClip, true);
 	}
 	if (WingSwitchAt >= 0.0 && Now >= WingSwitchAt && WingSwitchTo >= 0)
@@ -466,11 +855,12 @@ void AAoaSelectCharHeroActor::Tick(float DeltaSeconds)
 		WingSwitchAt = -1.0; WingSwitchTo = -1;
 		PlayWingClip(To, true);
 	}
+	UpdateModularBodyPose();
 }
 
 bool AAoaSelectCharHeroActor::IsBodyVisible() const
 {
-	return BodyMesh && BodyMesh->IsVisible();
+	return (BodyMesh && BodyMesh->IsVisible()) || (ClassTorso && ClassTorso->IsVisible());
 }
 
 int32 AAoaSelectCharHeroActor::GetVisibleHandItemCount() const
@@ -483,7 +873,8 @@ int32 AAoaSelectCharHeroActor::GetVisibleHandItemCount() const
 
 bool AAoaSelectCharHeroActor::HasVisibleNormalWings() const
 {
-	return WingVisual && WingVisual->IsVisible() && WingVisual->GetSkeletalMeshAsset() != nullptr;
+	return (WingVisual && WingVisual->IsVisible() && WingVisual->GetSkeletalMeshAsset()) ||
+		(StaticWingVisual && StaticWingVisual->IsVisible() && StaticWingVisual->GetStaticMesh());
 }
 
 bool AAoaSelectCharHeroActor::HasVisibleDragonWings() const
@@ -522,5 +913,6 @@ FString AAoaSelectCharHeroActor::GetVisualSummary() const
 	return FString::Printf(TEXT("id=%s ready=%d phase=%s clip=%s body=%d base=[%s] equip=[%s] hands=%d right=%s left=%s dragonWings=%d normalWings=%d | %s | %s"),
 		*SeatCharacterId, bSeatVisualReady ? 1 : 0, *CurrentPhase.ToString(), *CurrentClipName, IsBodyVisible() ? 1 : 0, *BaseVis, *EquipVis, GetVisibleHandItemCount(),
 		Profile.RightItem.bPresent ? *Profile.RightItem.DefinitionId : TEXT("-"), Profile.LeftItem.bPresent ? *Profile.LeftItem.DefinitionId : TEXT("-"),
-		HasVisibleDragonWings() ? 1 : 0, HasVisibleNormalWings() ? 1 : 0, *Profile.Summary(), *GetDragonArmorSummary());
+		HasVisibleDragonWings() ? 1 : 0, HasVisibleNormalWings() ? 1 : 0, *Profile.Summary(), *GetDragonArmorSummary())
+		+ FString::Printf(TEXT(" | presentedSlot=%d last=%s | %s kept=[%s] | %s"), PresentedSlot, *LastPresentation, *GetMatteSummary(), *LobbyMatteKeptList.TrimEnd(), *GetModularSummary());
 }

@@ -24,6 +24,9 @@ struct FAoaChaosReward
 	GENERATED_BODY()
 
 	UPROPERTY(BlueprintReadOnly, Category = "ChaosMix") int32 ItemId = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "ChaosMix") int32 Quantity = 1;
+	UPROPERTY(BlueprintReadOnly, Category = "ChaosMix") int32 Weight = 1;
+	UPROPERTY(BlueprintReadOnly, Category = "ChaosMix") int32 Level = 0;
 	UPROPERTY(BlueprintReadOnly, Category = "ChaosMix") FString Label;
 };
 

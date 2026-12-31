@@ -6,6 +6,7 @@
 #include "Character/AoaCharacter.h"
 #include "Persistence/AoaSaveSubsystem.h"
 #include "Progression/AoaProgressionComponent.h"
+#include "Progression/AoaBalanceLibrary.h"
 #include "Items/AoaInventoryComponent.h"
 #include "Items/AoaEquipmentComponent.h"
 #include "Items/AoaWalletComponent.h"
@@ -93,7 +94,7 @@ bool FAoaU12RoundTrip::RunTest(const FString&)
 	A->GetWallet()->GrantInitial(410);
 	TestEqual(TEXT("A nivel 2"), A->GetProgression()->GetLevel(), 2);
 	TestEqual(TEXT("A xp no nivel 60"), A->GetProgression()->GetCurrentXP(), 60);
-	TestEqual(TEXT("A total xp 160"), A->GetProgression()->GetTotalXP(), 160);
+	TestEqual(TEXT("A total xp 160"), A->GetProgression()->GetTotalXP(), static_cast<int64>(160));
 	FGuid SwordId, ShieldId, FragId;
 	TestTrue(TEXT("add espada"), A->GetInventory()->TryAdd(TEXT("aoa.espada.aco"), 1, 2, 3, SwordId).bSuccess);
 	TestTrue(TEXT("add escudo"), A->GetInventory()->TryAdd(TEXT("aoa.escudo.aco"), 1, 6, 6, ShieldId).bSuccess);
@@ -119,7 +120,7 @@ bool FAoaU12RoundTrip::RunTest(const FString&)
 	TestEqual(TEXT("B nivel 2"), B->GetProgression()->GetLevel(), 2);
 	TestEqual(TEXT("B CharacterLevel 2"), B->GetCharacterLevel(), 2);
 	TestEqual(TEXT("B xp no nivel 60"), B->GetProgression()->GetCurrentXP(), 60);
-	TestEqual(TEXT("B total xp 160"), B->GetProgression()->GetTotalXP(), 160);
+	TestEqual(TEXT("B total xp 160"), B->GetProgression()->GetTotalXP(), static_cast<int64>(160));
 	TestEqual(TEXT("B ouro 410"), B->GetWallet()->GetBalance(), int64(410));
 	TestEqual(TEXT("B fragmentos 3"), B->GetInventory()->CountTotalQuantity(TEXT("aoa.frag.ardosia")), 3);
 	TestEqual(TEXT("B instancias no inventario = 1"), B->GetInventory()->GetInstanceCount(), 1);
@@ -169,7 +170,7 @@ bool FAoaU12Falhas::RunTest(const FString&)
 	Char->OnStateLoaded();
 	const int32 Lvl = Char->GetProgression()->GetLevel();
 	const int32 XPIn = Char->GetProgression()->GetCurrentXP();
-	const int32 TotXP = Char->GetProgression()->GetTotalXP();
+	const int64 TotXP = Char->GetProgression()->GetTotalXP();
 	const int32 InvCount = Char->GetInventory()->GetInstanceCount();
 	const int32 InvQty = Char->GetInventory()->CountTotalQuantity(TEXT("aoa.frag.ardosia"));
 	const int32 InvRev = Char->GetInventory()->GetRevision();
@@ -266,7 +267,7 @@ bool FAoaU12Migracao::RunTest(const FString&)
 	TestTrue(TEXT("migracao v0 ok"), R0.bSuccess && R0.Detail.Contains(TEXT("migrado de v0")));
 	TestEqual(TEXT("v0 nivel 3"), Char->GetProgression()->GetLevel(), 3);
 	TestEqual(TEXT("v0 CharacterLevel 3"), Char->GetCharacterLevel(), 3);
-	TestEqual(TEXT("v0 totalXP 250"), Char->GetProgression()->GetTotalXP(), 250);
+	TestEqual(TEXT("v0 totalXP 250"), Char->GetProgression()->GetTotalXP(), static_cast<int64>(250));
 	TestEqual(TEXT("v0 xpInLevel 0"), Char->GetProgression()->GetCurrentXP(), 0);
 	TestEqual(TEXT("v0 ouro 123"), Char->GetWallet()->GetBalance(), int64(123));
 	TestEqual(TEXT("v0 inventario limpo"), Char->GetInventory()->GetInstanceCount(), 0);
@@ -286,7 +287,7 @@ bool FAoaU12Migracao::RunTest(const FString&)
 	AAoaCharacter* Other = SpawnU12Char(World);
 	TestTrue(TEXT("carrega migrated sobrescrito"), Save->LoadCharacter(Other, TEXT("migrated")).bSuccess);
 	TestEqual(TEXT("ouro sobrescrito 222"), Other->GetWallet()->GetBalance(), int64(222));
-	TestEqual(TEXT("totalXP sobrescrito 290"), Other->GetProgression()->GetTotalXP(), 290);
+	TestEqual(TEXT("totalXP sobrescrito 290"), Other->GetProgression()->GetTotalXP(), static_cast<int64>(290));
 	TestTrue(TEXT("delete legacy"), Save->DeleteSave(TEXT("legacy")).bSuccess);
 	TestTrue(TEXT("delete migrated"), Save->DeleteSave(TEXT("migrated")).bSuccess);
 	EndU12World(World);
@@ -427,6 +428,33 @@ bool FAoaU12Ciclo2::RunTest(const FString&)
 	TestTrue(TEXT("sb continua existindo"), Save->DoesSaveExist(TEXT("sb")));
 	TestTrue(TEXT("delete sb"), Save->DeleteSave(TEXT("sb")).bSuccess);
 	TestTrue(TEXT("delete legacyv1"), Save->DeleteSave(TEXT("legacyv1")).bSuccess);
+	EndU12World(World);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAoaU12LargeXP, "AgeOfAether.U12.XP64Local",
+	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::ProductFilter)
+bool FAoaU12LargeXP::RunTest(const FString&)
+{
+	UWorld* World = MakeU12World(TEXT("AoaU12LargeXPWorld"));
+	if (!World) { return false; }
+	UAoaSaveSubsystem* Save = World->GetSubsystem<UAoaSaveSubsystem>();
+	AAoaCharacter* Char = SpawnU12Char(World);
+	if (!Save || !Char || !Char->GetProgression()) { EndU12World(World); return false; }
+	Save->SetSaveDirectoryOverride(TestDir());
+	const FString Slot(TEXT("xp64"));
+	Save->DeleteSave(Slot);
+	UAoaProgressionComponent* Prog = Char->GetProgression();
+	Prog->bUseAoA400 = true;
+	const int64 Total = UAoaBalanceLibrary::TotalXPForLevel(398) + 73;
+	Prog->RestoreProgress(399, 73, Total);
+	TestTrue(TEXT("grava XP acima de 32 bits"), Save->SaveCharacter(Char, Slot).bSuccess);
+	Prog->ResetProgression();
+	TestTrue(TEXT("rele o slot de teste"), Save->LoadCharacter(Char, Slot).bSuccess);
+	TestEqual(TEXT("nivel restaurado"), Prog->GetLevel(), 399);
+	TestEqual(TEXT("XP no nivel"), Prog->GetCurrentXP(), 73);
+	TestEqual(TEXT("XP acumulado intacto"), Prog->GetTotalXP(), Total);
+	Save->DeleteSave(Slot);
 	EndU12World(World);
 	return true;
 }

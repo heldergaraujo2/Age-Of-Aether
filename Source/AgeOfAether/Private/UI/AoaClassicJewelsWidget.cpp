@@ -1,4 +1,5 @@
 #include "UI/AoaClassicJewelsWidget.h"
+#include "AoaPanelRevision.h"
 #include "UI/AoaClientUiStyle.h"
 #include "Character/AoaCharacter.h"
 #include "Items/AoaInventoryComponent.h"
@@ -225,7 +226,10 @@ void UAoaClassicJewelsWidget::NativeTick(const FGeometry& InGeometry, float InDe
 {
 	Super::NativeTick(InGeometry, InDeltaTime);
 	TickAccum += InDeltaTime;
-	if (TickAccum >= 0.5f) { TickAccum = 0.f; RefreshFromModel(); }
+	if (TickAccum >= 0.5f) {
+		TickAccum = 0.f;
+		if (AoaPanelRevision::Changed(LastPanelRevision, OwnerCharacter)) { RefreshFromModel(); }
+	}
 }
 
 FReply UAoaClassicJewelsWidget::NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent)

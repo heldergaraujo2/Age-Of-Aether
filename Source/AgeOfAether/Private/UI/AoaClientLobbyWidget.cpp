@@ -430,7 +430,7 @@ bool UAoaClientLobbyWidget::DevLogin(const FString& InAccount, const FString& Pa
 
 int32 UAoaClientLobbyWidget::LobbyClassToServerClass(int32 LobbyClassIndex) const
 {
-	// Lobby: 0 Dark Knight, 1 Dark Wizard, 2 Fairy Elf, 3 MG, 4 DL, 5 Summoner
+	// Lobby: 0 Dark Knight, 1 Dark Wizard, 2 Fairy Elf, 3 MG, 4 DL, 5 Summoner, 6 RF
 	// Servidor (DefaultClassInfo): 0 DW, 1 DK, 2 FE, 3 MG, 4 DL, 5 SU, 6 RF
 	switch (LobbyClassIndex)
 	{
@@ -1055,9 +1055,9 @@ void UAoaClientLobbyWidget::BuildCreateCharacter()
 	{
 		const int32 Col = i % 2;
 		const int32 Row = i / 2;
-		const FVector2D BP(330.f + Col * 320.f, 276.f + Row * 56.f);
+		const FVector2D BP(330.f + Col * 320.f, 276.f + Row * 46.f);
 		const bool bSel = (i == SelectedClass);
-		AoaClientUi::AddButton(WidgetTree, RootCanvas, AoaClientUi::ClassDisplayName(i), BP, FVector2D(300.f, 44.f), [this, i]() { DevSetCreateClass(i); }, bSel ? TEXT("row_active") : TEXT("row"), 14, bSel ? KLobGold : AoaClientUi::ClassColor(i));
+		AoaClientUi::AddButton(WidgetTree, RootCanvas, AoaClientUi::ClassDisplayName(i), BP, FVector2D(300.f, 41.f), [this, i]() { DevSetCreateClass(i); }, bSel ? TEXT("row_active") : TEXT("row"), 14, bSel ? KLobGold : AoaClientUi::ClassColor(i));
 	}
 	const int32 ClsIdx = FMath::Clamp(SelectedClass, 0, AoaClientUi::ClassCount() - 1);
 	AoaClientUi::AddText(WidgetTree, RootCanvas, AoaClientUi::ClassDescription(ClsIdx), FVector2D(330.f, 462.f), FVector2D(620.f, 28.f), AoaClientUi::ClassColor(ClsIdx), 13, true, ETextJustify::Center);

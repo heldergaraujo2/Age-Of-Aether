@@ -53,6 +53,7 @@ protected:
 	FString Feedback;
 	bool bFeedbackError = false;
 	FString SummaryString;
+	FString LastPanelRevision;
 	float TickAccum = 0.f;
 
 	void BuildTree();

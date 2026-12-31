@@ -1,4 +1,5 @@
 #include "UI/AoaClassicWarehouseWidget.h"
+#include "AoaPanelRevision.h"
 #include "UI/AoaClientUiStyle.h"
 #include "Character/AoaCharacter.h"
 #include "Items/AoaEquipmentComponent.h"
@@ -56,6 +57,8 @@ void UAoaClassicWarehouseWidget::NativeOnInitialized()
 
 void UAoaClassicWarehouseWidget::NativeDestruct()
 {
+	ItemLayer.Clear();
+	PreviewMaterials.Reset();
 	if (Inventory) { Inventory->OnInventoryChanged.RemoveAll(this); }
 	Super::NativeDestruct();
 }
@@ -149,6 +152,8 @@ void UAoaClassicWarehouseWidget::SetFeedback(const FString& Msg, bool bError)
 void UAoaClassicWarehouseWidget::RebuildDynamic()
 {
 	if (!DynamicCanvas) { return; }
+	ItemLayer.Clear();
+	PreviewMaterials.Reset();
 	DynamicCanvas->ClearChildren();
 	if (!WhSys || !Inventory || !OwnerCharacter)
 	{
@@ -195,17 +200,23 @@ void UAoaClassicWarehouseWidget::RebuildDynamic()
 			const FVector2D P0(KWhGridX + AX * KWhCell, KWhGridY + DrawRow * KWhCell);
 			const FVector2D Sz(Info.Width * KWhCell - 1.f, DrawRows * KWhCell - 1.f);
 			const FAoaItemDefinition* Def = FAoaItemRegistry::Find(FName(*Info.DefinitionId));
-			UTexture2D* Icon = Def ? LoadTex(Def->IconTexture) : nullptr;
-			if (Icon)
+			const int32 PreviewIndex = Def
+				? ItemLayer.Add(WidgetTree, DynamicCanvas, P0 + FVector2D(1.f, 1.f), Sz - FVector2D(2.f, 2.f), *Def, Info.Enhancement, PreviewMaterials)
+				: INDEX_NONE;
+			if (PreviewIndex == INDEX_NONE)
 			{
-				UImage* Img = WidgetTree->ConstructWidget<UImage>(UImage::StaticClass());
-				Img->SetBrushFromTexture(Icon, false);
-				Img->SetVisibility(ESlateVisibility::HitTestInvisible);
-				if (UCanvasPanelSlot* CS = DynamicCanvas->AddChildToCanvas(Img)) { CS->SetPosition(P0 + FVector2D(1.f, 1.f)); CS->SetSize(Sz - FVector2D(2.f, 2.f)); }
-			}
-			else
-			{
-				AoaClientUi::AddText(WidgetTree, DynamicCanvas, Info.Name.Left(3), P0, Sz, KWhGold, 8, true, ETextJustify::Center);
+				UTexture2D* Icon = Def ? LoadTex(Def->IconTexture) : nullptr;
+				if (Icon)
+				{
+					UImage* Img = WidgetTree->ConstructWidget<UImage>(UImage::StaticClass());
+					Img->SetBrushFromTexture(Icon, false);
+					Img->SetVisibility(ESlateVisibility::HitTestInvisible);
+					if (UCanvasPanelSlot* CS = DynamicCanvas->AddChildToCanvas(Img)) { CS->SetPosition(P0 + FVector2D(1.f, 1.f)); CS->SetSize(Sz - FVector2D(2.f, 2.f)); }
+				}
+				else
+				{
+					AoaClientUi::AddText(WidgetTree, DynamicCanvas, Info.Name.Left(3), P0, Sz, KWhGold, 8, true, ETextJustify::Center);
+				}
 			}
 			if (Info.Quantity > 1)
 			{
@@ -225,7 +236,9 @@ void UAoaClassicWarehouseWidget::RebuildDynamic()
 					: FString::Printf(TEXT("S%d"), ActiveSockets);
 				AoaClientUi::AddText(WidgetTree, DynamicCanvas, Badge, P0 + FVector2D(2.f, Sz.Y - 14.f), FVector2D(Sz.X - 4.f, 12.f), FLinearColor(0.62f, 0.86f, 1.0f), 7, true, ETextJustify::Left);
 			}
-			AoaClientUi::AddButton(WidgetTree, DynamicCanvas, TEXT(""), P0, Sz, [this, S]() { DevSelectWarehouseSlot(S); }, TEXT("row"), 1);
+			UAoaClientButton* SlotBtn = AoaClientUi::AddButton(WidgetTree, DynamicCanvas, TEXT(""), P0, Sz, [this, S]() { DevSelectWarehouseSlot(S); }, TEXT("row"), 1);
+			if (SlotBtn) { SlotBtn->SetVisibility(ESlateVisibility::Visible); }
+			ItemLayer.Attach(PreviewIndex, SlotBtn);
 		}
 	}
 
@@ -244,11 +257,16 @@ void UAoaClassicWarehouseWidget::RebuildDynamic()
 		const FString EnhText = AoaItemRow::EnhancementText(Inst.Enhancement);
 		const FString Label = FString::Printf(TEXT("%s%s x%d  [%s]  (%dx%d)"), Def ? *Def->DisplayName.ToString() : *Inst.DefinitionId.ToString(), EnhText.IsEmpty() ? TEXT("") : *FString::Printf(TEXT(" %s"), *EnhText), Inst.Quantity, *Inst.DefinitionId.ToString(), Def ? Def->WidthCells : 1, Def ? Def->HeightCells : 1);
 		const bool bSel = (Inst.InstanceId == SelectedInvId);
-		AoaClientUi::AddButton(WidgetTree, DynamicCanvas, Label.Left(92), FVector2D(LX, LY + i * LH), FVector2D(KWhListW, LH - 2.f), [this, Id = Inst.InstanceId]()
+		const int32 RowPreview = Def
+			? ItemLayer.Add(WidgetTree, DynamicCanvas, FVector2D(LX + 1.f, LY + i * LH + 1.f), FVector2D(LH - 4.f, LH - 4.f), *Def, Inst.Enhancement, PreviewMaterials)
+			: INDEX_NONE;
+		UAoaClientButton* RowBtn = AoaClientUi::AddButton(WidgetTree, DynamicCanvas, Label.Left(92), FVector2D(LX + 26.f, LY + i * LH), FVector2D(KWhListW - 26.f, LH - 2.f), [this, Id = Inst.InstanceId]()
 		{
 			SelectedInvId = Id;
 			RefreshFromModel();
 		}, bSel ? TEXT("row_active") : TEXT("row"), 9, bSel ? KWhGold : KWhText);
+		if (RowBtn) { RowBtn->SetVisibility(ESlateVisibility::Visible); }
+		ItemLayer.Attach(RowPreview, RowBtn);
 	}
 	if (Total == 0)
 	{
@@ -341,8 +359,13 @@ void UAoaClassicWarehouseWidget::RefreshFromModel()
 void UAoaClassicWarehouseWidget::NativeTick(const FGeometry& InGeometry, float InDeltaTime)
 {
 	Super::NativeTick(InGeometry, InDeltaTime);
+	ItemLayer.Tick();
 	TickAccum += InDeltaTime;
-	if (TickAccum >= 0.5f) { TickAccum = 0.f; RefreshFromModel(); }
+	if (TickAccum >= 0.5f) {
+		TickAccum = 0.f;
+		// Nao reconstruir enquanto o mouse esta sobre um item: preserva a previa dinamica (rotacao) e o tooltip.
+		if (!ItemLayer.IsHovering() && AoaPanelRevision::Changed(LastPanelRevision, OwnerCharacter, WhSys ? WhSys->GetSummary(OwnerCharacter) : FString())) { RefreshFromModel(); }
+	}
 }
 
 FReply UAoaClassicWarehouseWidget::NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent)

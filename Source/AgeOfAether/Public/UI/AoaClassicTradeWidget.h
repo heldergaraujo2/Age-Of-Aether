@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
 #include "Items/AoaItemTypes.h"
+#include "UI/AoaClassicItemLayer.h"
 #include "AoaClassicTradeWidget.generated.h"
 
 class AAoaCharacter;
@@ -27,6 +28,7 @@ public:
 
 	virtual void NativeOnInitialized() override;
 	virtual void NativeDestruct() override;
+	virtual void NativeTick(const FGeometry& InGeometry, float InDeltaTime) override;
 	virtual FReply NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent) override;
 
 	void SetContext(AAoaCharacter* InOwner, UAoaTradeComponent* InTrade, UAoaInventoryComponent* InInventory, UAoaWalletComponent* InWallet);
@@ -66,6 +68,8 @@ protected:
 	FVector2D PartnerGridOrigin = FVector2D::ZeroVector;
 	FVector2D BagOrigin = FVector2D::ZeroVector;
 	float CellPx = 22.f;
+	FAoaClassicItemLayer ItemLayer;
+	UPROPERTY(Transient) TArray<TObjectPtr<UMaterialInstanceDynamic>> PreviewMaterials;
 
 	UTexture2D* LoadLegacy(const FString& Name);
 	UTexture2D* LoadCI(const FString& Name);

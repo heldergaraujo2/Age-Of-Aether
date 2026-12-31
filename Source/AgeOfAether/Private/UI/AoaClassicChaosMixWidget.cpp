@@ -1,4 +1,5 @@
 #include "UI/AoaClassicChaosMixWidget.h"
+#include "AoaPanelRevision.h"
 #include "UI/AoaClientUiStyle.h"
 #include "Character/AoaCharacter.h"
 #include "World/AoaChaosMixSubsystem.h"
@@ -39,6 +40,13 @@ void UAoaClassicChaosMixWidget::NativeOnInitialized()
 {
 	Super::NativeOnInitialized();
 	BuildTree();
+}
+
+void UAoaClassicChaosMixWidget::NativeDestruct()
+{
+	ItemLayer.Clear();
+	PreviewMaterials.Reset();
+	Super::NativeDestruct();
 }
 
 void UAoaClassicChaosMixWidget::BuildTree()
@@ -118,6 +126,8 @@ void UAoaClassicChaosMixWidget::RebuildDynamic()
 {
 	if (!DynamicCanvas) { return; }
 	if (bEnhanceMode) { RebuildEnhanceDynamic(); return; }
+	ItemLayer.Clear();
+	PreviewMaterials.Reset();
 	DynamicCanvas->ClearChildren();
 	ListedRecipes.Reset();
 	if (!MixSys)
@@ -173,17 +183,41 @@ void UAoaClassicChaosMixWidget::RebuildDynamic()
 	{
 		AoaClientUi::AddText(WidgetTree, DynamicCanvas, Sel.Name, FVector2D(PX + 12.f, PY + 8.f), FVector2D(PW - 24.f, 22.f), KCmGold, 12, true);
 		AoaClientUi::AddText(WidgetTree, DynamicCanvas, FString::Printf(TEXT("Taxa de sucesso: %.1f%%   |   Zen: %d"), MixSys->GetRecipeRate(Sel.Id), Sel.Zen), FVector2D(PX + 12.f, PY + 30.f), FVector2D(PW - 24.f, 18.f), KCmText, 9);
-		FString RewLabel = TEXT("");
-		if (Sel.Rewards.Num() > 0) { RewLabel = FString::Printf(TEXT("%s (mu.%d)"), *Sel.Rewards[0].Label, Sel.Rewards[0].ItemId); }
-		AoaClientUi::AddText(WidgetTree, DynamicCanvas, FString::Printf(TEXT("Resultado: %s"), *RewLabel), FVector2D(PX + 12.f, PY + 50.f), FVector2D(PW - 24.f, 18.f), KCmGold, 9, true);
+		int64 WeightSum = 0;
+		for (const auto& Reward : Sel.Rewards) { WeightSum += FMath::Max(0, Reward.Weight); }
+		TArray<FString> Results;
+		for (const auto& Reward : Sel.Rewards)
+		{
+			const FString Title = Reward.Label.IsEmpty() ? FString::Printf(TEXT("mu.%d"), Reward.ItemId) : Reward.Label;
+			const FString Plus = Reward.Level > 0 ? FString::Printf(TEXT(" +%d"), Reward.Level) : FString();
+			const double Percent = WeightSum > 0 ? 100.0 * Reward.Weight / WeightSum : 0.0;
+			Results.Add(FString::Printf(TEXT("%s%s x%d (%.2f%%)"), *Title, *Plus, Reward.Quantity, Percent));
+		}
+		const FString RewardLine = Results.Num() == 1 ? Results[0] :
+			FString::Printf(TEXT("%d resultados possiveis - passe o mouse"), Results.Num());
+		if (UTextBlock* RewardText = AoaClientUi::AddText(WidgetTree, DynamicCanvas, RewardLine,
+			FVector2D(PX + 12.f, PY + 50.f), FVector2D(PW - 24.f, 18.f), KCmGold, 9, true))
+		{
+			RewardText->SetVisibility(ESlateVisibility::Visible);
+			RewardText->SetToolTipText(FText::FromString(TEXT("Se a mistura der certo, recebe um destes resultados\\n") +
+				FString::Join(Results, TEXT("\\n"))));
+		}
 		AoaClientUi::AddText(WidgetTree, DynamicCanvas, TEXT("Ingredientes necessarios:"), FVector2D(PX + 12.f, PY + 76.f), FVector2D(PW - 24.f, 18.f), KCmGold, 9, true);
 		for (int32 k = 0; k < Sel.Ingredients.Num() && k < 6; ++k)
 		{
 			const FAoaChaosIngredient& Ing = Sel.Ingredients[k];
 			const int32 Have = CountIngredient(Ing.ItemId);
 			const bool bOk = Have >= Ing.Quantity;
-			const FString Line = FString::Printf(TEXT("%s (mu.%d)  x%d   -   tem %d"), *Ing.Label, Ing.ItemId, Ing.Quantity, Have);
-			AoaClientUi::AddText(WidgetTree, DynamicCanvas, Line, FVector2D(PX + 16.f, PY + 100.f + k * 26.f), FVector2D(PW - 32.f, 20.f), bOk ? KCmOk : KCmErr, 9);
+			const FVector2D IngPreviewPos(PX + 12.f, PY + 99.f + k * 26.f);
+			if (const FAoaItemDefinition* IngDef = FAoaItemRegistry::Find(FAoaItemRegistry::OriginalDefinitionId(Ing.ItemId)))
+			{
+				const int32 IngPreview = ItemLayer.Add(WidgetTree, DynamicCanvas, IngPreviewPos, FVector2D(22.f, 22.f), *IngDef, FAoaItemEnhancement(), PreviewMaterials);
+				UAoaClientButton* IngBtn = AoaClientUi::AddButton(WidgetTree, DynamicCanvas, TEXT(""), IngPreviewPos, FVector2D(22.f, 22.f), []() {}, TEXT("row"), 1);
+				if (IngBtn) { IngBtn->SetVisibility(ESlateVisibility::Visible); }
+				ItemLayer.Attach(IngPreview, IngBtn);
+			}
+			const FString Line = FString::Printf(TEXT("%s (mu.%d) x%d - tem %d"), *Ing.Label, Ing.ItemId, Ing.Quantity, Have);
+			AoaClientUi::AddText(WidgetTree, DynamicCanvas, Line, FVector2D(PX + 38.f, PY + 100.f + k * 26.f), FVector2D(PW - 48.f, 20.f), bOk ? KCmOk : KCmErr, 8);
 		}
 		FString Reason;
 		const bool bCan = MixSys->CanMix(Sel.Id, OwnerCharacter ? OwnerCharacter->GetInventory() : nullptr, OwnerCharacter ? OwnerCharacter->GetWallet() : nullptr, Reason);
@@ -202,8 +236,12 @@ void UAoaClassicChaosMixWidget::RefreshFromModel() { if (!bBuilt) { BuildTree();
 void UAoaClassicChaosMixWidget::NativeTick(const FGeometry& InGeometry, float InDeltaTime)
 {
 	Super::NativeTick(InGeometry, InDeltaTime);
+	ItemLayer.Tick();
 	TickAccum += InDeltaTime;
-	if (TickAccum >= 0.4f) { TickAccum = 0.f; RefreshFromModel(); }
+	if (TickAccum >= 0.4f) {
+		TickAccum = 0.f;
+		if (!ItemLayer.IsHovering() && AoaPanelRevision::Changed(LastPanelRevision, OwnerCharacter)) { RefreshFromModel(); }
+	}
 }
 
 FReply UAoaClassicChaosMixWidget::NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent)
@@ -460,25 +498,40 @@ void UAoaClassicChaosMixWidget::DrawBoxGrid(float X, float Y, float CellPx)
 		AoaClientUi::AddRect(WidgetTree, DynamicCanvas, FVector2D(X, Y + i * CellPx), FVector2D(W, 1.f), FLinearColor(0.36f, 0.31f, 0.22f, 0.55f));
 	}
 	// botoes invisiveis por celula (hover realce, clique remove peca sob a celula)
+	TMap<FIntPoint, UAoaClientButton*> CellButtons;
 	for (int32 CY = 0; CY < BoxSize; ++CY)
 	{
 		for (int32 CX = 0; CX < BoxSize; ++CX)
 		{
-			AoaClientUi::AddButton(WidgetTree, DynamicCanvas, TEXT(""), FVector2D(X + CX * CellPx, Y + CY * CellPx), FVector2D(CellPx, CellPx),
+			UAoaClientButton* CellBtn = AoaClientUi::AddButton(WidgetTree, DynamicCanvas, TEXT(""), FVector2D(X + CX * CellPx, Y + CY * CellPx), FVector2D(CellPx, CellPx),
 				[this, CX, CY]() { OnBoxCellClicked(CX, CY); }, TEXT("row"), 1, KCmText);
+			if (CellBtn) { CellBtn->SetVisibility(ESlateVisibility::Visible); CellButtons.Add(FIntPoint(CX, CY), CellBtn); }
 		}
 	}
-	// pecas ocupando suas celulas (HitTestInvisible: nao bloqueiam o clique)
+	// pecas ocupando suas celulas: previa 3D real do item (HitTestInvisible: nao bloqueiam o clique)
 	for (int32 i = 0; i < BoxPieces.Num(); ++i)
 	{
 		const FChaosBoxPiece& P = BoxPieces[i];
 		const FVector2D PP(X + P.X * CellPx + 2.f, Y + P.Y * CellPx + 2.f);
 		const FVector2D PS(P.W * CellPx - 4.f, P.H * CellPx - 4.f);
-		FLinearColor Col = (P.MuItemId == 6159) ? FLinearColor(0.72f, 0.42f, 0.16f, 0.92f) : FLinearColor(0.22f, 0.42f, 0.68f, 0.92f);
-		if (P.W >= 3 || P.H >= 3) { Col = FLinearColor(0.55f, 0.35f, 0.68f, 0.92f); }
-		AoaClientUi::AddRect(WidgetTree, DynamicCanvas, PP, PS, Col);
-		const FString Short = (P.Qty > 1) ? FString::Printf(TEXT("x%d"), P.Qty) : P.Label.Left(3);
-		AoaClientUi::AddText(WidgetTree, DynamicCanvas, Short, PP + FVector2D(1.f, 1.f), PS - FVector2D(2.f, 2.f), FLinearColor::White, 7, true, ETextJustify::Center);
+		const FAoaItemDefinition* Def = FAoaItemRegistry::Find(P.DefinitionId);
+		const int32 PreviewIndex = Def ? ItemLayer.Add(WidgetTree, DynamicCanvas, PP, PS, *Def, FAoaItemEnhancement(), PreviewMaterials) : INDEX_NONE;
+		if (PreviewIndex != INDEX_NONE)
+		{
+			if (UAoaClientButton** BtnPtr = CellButtons.Find(FIntPoint(P.X, P.Y))) { ItemLayer.Attach(PreviewIndex, *BtnPtr); }
+			if (P.Qty > 1)
+			{
+				AoaClientUi::AddText(WidgetTree, DynamicCanvas, FString::Printf(TEXT("x%d"), P.Qty), PP + FVector2D(PS.X - 20.f, 0.f), FVector2D(20.f, 12.f), FLinearColor::White, 7, true, ETextJustify::Right);
+			}
+		}
+		else
+		{
+			FLinearColor Col = (P.MuItemId == 6159) ? FLinearColor(0.72f, 0.42f, 0.16f, 0.92f) : FLinearColor(0.22f, 0.42f, 0.68f, 0.92f);
+			if (P.W >= 3 || P.H >= 3) { Col = FLinearColor(0.55f, 0.35f, 0.68f, 0.92f); }
+			AoaClientUi::AddRect(WidgetTree, DynamicCanvas, PP, PS, Col);
+			const FString Short = (P.Qty > 1) ? FString::Printf(TEXT("x%d"), P.Qty) : P.Label.Left(3);
+			AoaClientUi::AddText(WidgetTree, DynamicCanvas, Short, PP + FVector2D(1.f, 1.f), PS - FVector2D(2.f, 2.f), FLinearColor::White, 7, true, ETextJustify::Center);
+		}
 	}
 }
 
@@ -752,6 +805,8 @@ FString UAoaClassicChaosMixWidget::DevEnhanceOp(const FString& Op, int32 Seed)
 void UAoaClassicChaosMixWidget::RebuildEnhanceDynamic()
 {
 	if (!DynamicCanvas) { return; }
+	ItemLayer.Clear();
+	PreviewMaterials.Reset();
 	DynamicCanvas->ClearChildren();
 	if (PageText) { PageText->SetText(FText::FromString(TEXT("ENHANCE"))); }
 	UWorld* W = GetWorld();
@@ -780,12 +835,28 @@ void UAoaClassicChaosMixWidget::RebuildEnhanceDynamic()
 		const bool bSel = (Idx == EnhanceSelected);
 		FString Row = FString::Printf(TEXT("+%d %s"), It.Enhancement.UpgradeLevel, *Def->DisplayName.ToString());
 		if (It.Quantity > 1) { Row += FString::Printf(TEXT(" x%d"), It.Quantity); }
-		AoaClientUi::AddButton(WidgetTree, DynamicCanvas, Row.Left(28), FVector2D(KCmX + 24.f, KCmY + 80.f + i * 33.f), FVector2D(302.f, 31.f), [this, Index = Idx]() { EnhanceSelected = Index; Feedback.Empty(); RebuildDynamic(); }, bSel ? TEXT("row_active") : TEXT("row"), 9, bSel ? KCmGold : KCmText);
+		const int32 RowPreview = ItemLayer.Add(WidgetTree, DynamicCanvas, FVector2D(KCmX + 24.f, KCmY + 83.f + i * 33.f), FVector2D(24.f, 24.f), *Def, It.Enhancement, PreviewMaterials);
+		UAoaClientButton* RowBtn = AoaClientUi::AddButton(WidgetTree, DynamicCanvas, Row.Left(26), FVector2D(KCmX + 52.f, KCmY + 80.f + i * 33.f), FVector2D(274.f, 31.f), [this, Index = Idx]() { EnhanceSelected = Index; Feedback.Empty(); RebuildDynamic(); }, bSel ? TEXT("row_active") : TEXT("row"), 9, bSel ? KCmGold : KCmText);
+		if (RowBtn) { RowBtn->SetVisibility(ESlateVisibility::Visible); }
+		ItemLayer.Attach(RowPreview, RowBtn);
 	}
 	const float PX = KCmX + 340.f, PY = KCmY + 80.f, PW = 324.f;
 	AoaClientUi::AddRect(WidgetTree, DynamicCanvas, FVector2D(PX, PY), FVector2D(PW, 386.f), FLinearColor(0.045f, 0.045f, 0.06f, 0.92f));
 	const FString Detail = Snap.Items.IsValidIndex(EnhanceSelected) ? EH->DescribeInventoryItem(OwnerCharacter, EnhanceSelected) : FString(TEXT("Nenhum item no inventario."));
-	AoaClientUi::AddText(WidgetTree, DynamicCanvas, Detail.Left(430), FVector2D(PX + 10.f, PY + 6.f), FVector2D(PW - 20.f, 110.f), KCmText, 8, false, ETextJustify::Left, true);
+	const FAoaItemInstance* SelIt = Snap.Items.IsValidIndex(EnhanceSelected) ? &Snap.Items[EnhanceSelected] : nullptr;
+	const FAoaItemDefinition* SelDef = SelIt ? FAoaItemRegistry::Find(SelIt->DefinitionId) : nullptr;
+	if (SelDef)
+	{
+		const int32 SelPreview = ItemLayer.Add(WidgetTree, DynamicCanvas, FVector2D(PX + 10.f, PY + 6.f), FVector2D(54.f, 54.f), *SelDef, SelIt->Enhancement, PreviewMaterials);
+		UAoaClientButton* SelBtn = AoaClientUi::AddButton(WidgetTree, DynamicCanvas, TEXT(""), FVector2D(PX + 10.f, PY + 6.f), FVector2D(54.f, 54.f), []() {}, TEXT("row"), 1);
+		if (SelBtn) { SelBtn->SetVisibility(ESlateVisibility::Visible); }
+		ItemLayer.Attach(SelPreview, SelBtn);
+		AoaClientUi::AddText(WidgetTree, DynamicCanvas, Detail.Left(430), FVector2D(PX + 72.f, PY + 6.f), FVector2D(PW - 82.f, 110.f), KCmText, 8, false, ETextJustify::Left, true);
+	}
+	else
+	{
+		AoaClientUi::AddText(WidgetTree, DynamicCanvas, Detail.Left(430), FVector2D(PX + 10.f, PY + 6.f), FVector2D(PW - 20.f, 110.f), KCmText, 8, false, ETextJustify::Left, true);
+	}
 	// Botoes de operacao (2 colunas)
 	struct FOpBtn { const TCHAR* Label; const TCHAR* Op; };
 	static const FOpBtn Ops[] = {

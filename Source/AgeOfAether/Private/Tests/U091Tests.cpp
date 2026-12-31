@@ -218,7 +218,9 @@ bool FAoaU09103ClickMove::RunTest(const FString&)
 		MaxStep = FMath::Max(MaxStep, Step);
 		if (Step > 0.5f && Step < 40.f) { bMovedThroughInput = true; }
 		if (Char->GetAnimState() == EAoaAnimState::Move) { bSawMoveAnim = true; }
-		if (Char->GetCurrentClipName().Contains(TEXT("Act06")) || Char->GetCurrentClipName().Contains(TEXT("Act01"))) { bSawRunClip = true; }
+		// Revisao 03: fora da safe zone sem arma usa corrida neutra (Act025); em safe zone, caminhada ereta (Act015/016).
+		if (Char->GetCurrentClipName().Contains(TEXT("Act06")) || Char->GetCurrentClipName().Contains(TEXT("Act01")) ||
+			Char->GetCurrentClipName().Contains(TEXT("Act025")) || Char->GetCurrentClipName().Contains(TEXT("Act015")) || Char->GetCurrentClipName().Contains(TEXT("Act016"))) { bSawRunClip = true; }
 		Prev = Now;
 	}
 	const FVector End = Char->GetActorLocation();

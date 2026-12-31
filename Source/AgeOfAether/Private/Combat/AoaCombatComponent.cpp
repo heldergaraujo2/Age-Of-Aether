@@ -1,5 +1,8 @@
 #include "Combat/AoaCombatComponent.h"
 #include "Combat/AoaAttributeComponent.h"
+#include "Combat/AoaCombatVisibility.h"
+#include "Combat/AoaEnemyActor.h"
+#include "Data/AoaGameDataSubsystem.h"
 #include "Combat/AoaSkillEffectSubsystem.h"
 #include "Character/AoaCharacter.h"
 #include "World/AoaMasterSkillSubsystem.h"
@@ -18,6 +21,15 @@ UAoaAttributeComponent* UAoaCombatComponent::GetOwnerAttributes() const
 {
 	AActor* Owner = GetOwner();
 	return Owner ? Owner->FindComponentByClass<UAoaAttributeComponent>() : nullptr;
+}
+
+bool UAoaCombatComponent::IsSelfCast(FName SkillId) const
+{
+	const auto* Def = FindSkill(SkillId);
+	const auto* System = GetWorld() ? GetWorld()->GetSubsystem<UAoaSkillEffectSubsystem>() : nullptr;
+	const auto* Rule = System && Def ? System->MatchRule(*Def) : nullptr;
+	return Rule && Rule->bNoDamage &&
+		(Rule->Type == TEXT("buff_attack") || Rule->Type == TEXT("buff_defense") || Rule->Type == TEXT("heal_self"));
 }
 
 const FAoaSkillDef* UAoaCombatComponent::FindSkill(FName SkillId) const
@@ -138,7 +150,7 @@ FAoaCombatResult UAoaCombatComponent::ExecuteAttack(FName SkillId, AActor* Targe
 	if (TryReplayOp(OpId, Sig, Replay)) { return Replay; }
 
 	AActor* Owner = GetOwner();
-	if (!Owner || !Target || NowSeconds < 0.0)
+	if (!IsValid(Owner) || !IsValid(Target) || !FMath::IsFinite(NowSeconds) || NowSeconds < 0.0)
 	{
 		return FAoaCombatResult::MakeError(EAoaCombatOp::InvalidRequest, TEXT("atacante/alvo/relogio invalido"));
 	}
@@ -201,7 +213,8 @@ FAoaCombatResult UAoaCombatComponent::ExecuteAttack(FName SkillId, AActor* Targe
 		}
 	}
 	UAoaAttributeComponent* TargetAttrs = Target->FindComponentByClass<UAoaAttributeComponent>();
-	if (Target == Owner || !TargetAttrs)
+	const bool bSelfCast = Target == Owner && IsSelfCast(SkillId);
+	if ((Target == Owner && !bSelfCast) || !TargetAttrs)
 	{
 		return FAoaCombatResult::MakeError(EAoaCombatOp::InvalidTarget, TEXT("alvo invalido"));
 	}
@@ -222,15 +235,11 @@ FAoaCombatResult UAoaCombatComponent::ExecuteAttack(FName SkillId, AActor* Targe
 	{
 		const FVector Start = Owner->GetActorLocation() + FVector(0.f, 0.f, 50.f);
 		const FVector End = Target->GetActorLocation() + FVector(0.f, 0.f, 50.f);
-		FCollisionQueryParams QueryParams(SCENE_QUERY_STAT(AoaLineOfSight), false, Owner);
-		QueryParams.AddIgnoredActor(Target);
 		FHitResult Hit;
-		if (World->LineTraceSingleByChannel(Hit, Start, End, ECC_Visibility, QueryParams))
+		if (!bSelfCast && AoaCombatVisibility::IsBlocked(*World, Start, End, Owner, Target, Hit))
 		{
-			if (Hit.GetActor() && Hit.GetActor() != Owner && Hit.GetActor() != Target)
-			{
-				return FAoaCombatResult::MakeError(EAoaCombatOp::LineOfSightBlocked, FString::Printf(TEXT("linha de visao bloqueada por %s"), *Hit.GetActor()->GetName()));
-			}
+			return FAoaCombatResult::MakeError(EAoaCombatOp::LineOfSightBlocked,
+				FString::Printf(TEXT("linha de visao bloqueada por %s"), *GetNameSafe(Hit.GetActor())));
 		}
 	}
 
@@ -240,7 +249,7 @@ FAoaCombatResult UAoaCombatComponent::ExecuteAttack(FName SkillId, AActor* Targe
 		if (const AAoaCharacter* TargetChar = Cast<AAoaCharacter>(Target))
 		{
 			FString PvpBlockReason;
-			if (!AttackerChar->CanDealPvpDamageTo(TargetChar, &PvpBlockReason))
+			if (!bSelfCast && !AttackerChar->CanDealPvpDamageTo(TargetChar, &PvpBlockReason))
 			{
 				return FAoaCombatResult::MakeError(EAoaCombatOp::PvpBlocked, FString::Printf(TEXT("pvp bloqueado: %s"), *PvpBlockReason));
 			}
@@ -286,12 +295,27 @@ FAoaCombatResult UAoaCombatComponent::ExecuteAttack(FName SkillId, AActor* Targe
 	UWorld* OwnerWorld = Owner->GetWorld();
 	UAoaSkillEffectSubsystem* EffectSys = OwnerWorld ? OwnerWorld->GetSubsystem<UAoaSkillEffectSubsystem>() : nullptr;
 	const FAoaSkillEffectRule* EffectRule = EffectSys ? EffectSys->MatchRule(*Skill) : nullptr;
-	const bool bNoDamage = EffectRule && EffectRule->bNoDamage;
+	float ClassRate = 1.f;
+	if (const AAoaCharacter* Attacker = Cast<AAoaCharacter>(Owner))
+	{
+		const bool bPlayerTarget = Target->IsA<AAoaCharacter>();
+		if ((bPlayerTarget || Target->IsA<AAoaEnemyActor>()) && GetWorld())
+		{
+			if (const auto* Config = GetWorld()->GetSubsystem<UAoaGameDataSubsystem>())
+			{
+				const FString RateKey = AAoaCharacter::ClassCodeFromIndex(Attacker->GetCharacterClassIndex()) +
+					(bPlayerTarget ? TEXT("DamageRatePvP") : TEXT("DamageRatePvM"));
+				const FString Value = Config->GetServerConfigValue(TEXT("game_server.character"), TEXT("GameServerInfo"), RateKey, TEXT("100"));
+				if (Value.IsNumeric()) { ClassRate = FMath::Clamp(FCString::Atof(*Value), 0.f, 1000.f) / 100.f; }
+			}
+		}
+	}
+	const bool bNoDamage = ClassRate <= 0.f || (EffectRule && EffectRule->bNoDamage);
 
 	const int32 AttackPower = AttackerAttrs->GetEffectiveAttack();
 	const float SkillPct = MCE.GetSkillDamagePct(Skill->MuSkillId);
 	const float MasterMult = Skill->DamageMultiplier * (1.0f + FMath::Max(0.f, SkillPct) / 100.0f);
-	int32 Raw = bNoDamage ? 0 : AoaCombatFormulas::ComputeRawDamage(AttackPower, MasterMult);
+	int32 Raw = bNoDamage ? 0 : AoaCombatFormulas::ComputeRawDamage(AttackPower, MasterMult * ClassRate);
 	bool bCrit = false, bDouble = false, bExcellent = false, bIgnore = false;
 	// rolagem deterministica por ataque (revisao + skill + atacante + alvo): testes reproduziveis
 	const uint32 AttackSeed = static_cast<uint32>(HashCombine(HashCombine(GetTypeHash(SkillId), GetTypeHash(Owner->GetName())), HashCombine(GetTypeHash(Target->GetName()), static_cast<uint32>(Revision) * 7919u + 17u)));
@@ -315,11 +339,11 @@ FAoaCombatResult UAoaCombatComponent::ExecuteAttack(FName SkillId, AActor* Targe
 		if (bIgnore)
 		{
 			const int32 FinalNoDef = AoaCombatFormulas::ComputeFinalDamage(Raw, 0, Params.DefenseConstantK, Params.MinDamage);
-			Applied = TargetAttrs->ApplyFinalDamage(FinalNoDef);
+			Applied = TargetAttrs->ApplyFinalDamageFrom(FinalNoDef, Owner);
 		}
 		else
 		{
-			Applied = TargetAttrs->ApplyIncomingDamage(Raw, Params);
+			Applied = TargetAttrs->ApplyIncomingDamage(Raw, Params, Owner);
 		}
 	}
 	const bool bKilled = TargetHPBefore > 0 && !TargetAttrs->IsAlive();
@@ -361,7 +385,7 @@ FAoaCombatResult UAoaCombatComponent::ExecuteAttack(FName SkillId, AActor* Targe
 				if (TargetMCE.ReflectDamagePct >= 100.f - KINDA_SMALL_NUMBER || ReflectRoll < TargetMCE.ReflectDamagePct)
 				{
 					Result.bMasterReflectProc = true;
-					Result.MasterReflectDamage = AttackerAttrs->ApplyFinalDamage(Result.FinalDamage);
+					Result.MasterReflectDamage = AttackerAttrs->ApplyFinalDamageFrom(Result.FinalDamage, Target);
 				}
 			}
 		}

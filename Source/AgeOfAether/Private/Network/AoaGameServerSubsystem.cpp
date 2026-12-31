@@ -1,4 +1,6 @@
 #include "Network/AoaGameServerSubsystem.h"
+#include "Network/AoaCharacterMirror.h"
+#include "Network/AoaDataServerSubsystem.h"
 #include "Data/AoaGameDataSubsystem.h"
 #include "Items/AoaItemTypes.h"
 #include "Items/AoaItemRowCodec.h"
@@ -488,6 +490,11 @@ bool UAoaGameServerSubsystem::ReloadAccounts()
 				const FString InvHex = JStr(CO, TEXT("inventory_hex"));
 				if (!InvHex.IsEmpty()) { GsFromHex(InvHex, C.Inventory, 249 * 16); }
 				else { C.EnsureInventory(); }
+				// SC-01G: server-confirmed evolution tier projection (never inferred from level/items).
+				C.EnsureQuest();
+				const FString QuestHex = JStr(CO, TEXT("quest_hex"));
+				if (!QuestHex.IsEmpty()) { GsFromHex(QuestHex, C.Quest, 50); C.ClassTier = static_cast<int32>(C.Quest[7]); }
+				else { C.ClassTier = FMath::Clamp(JInt(CO, TEXT("class_tier"), 0), 0, 255); C.Quest[7] = static_cast<uint8>(C.ClassTier); }
 				Acc.Characters.Add(MoveTemp(C));
 			}
 		}
@@ -523,6 +530,9 @@ bool UAoaGameServerSubsystem::SaveAccounts()
 			CO->SetNumberField(TEXT("pk_time"), C.PKTime);
 			if (C.ExtInventory != 0) { CO->SetNumberField(TEXT("ext_inventory"), C.ExtInventory); }
 			if (GsHasAnyItemRow(C.Inventory)) { FString Hex; GsToHex(C.Inventory, Hex); CO->SetStringField(TEXT("inventory_hex"), Hex); }
+			// SC-01G: evolution tier projection (DataServer Quest[7] mirrored when present).
+			CO->SetNumberField(TEXT("class_tier"), C.ClassTier);
+			if (C.Quest.Num() == 50 && C.Quest.ContainsByPredicate([](uint8 B) { return B != 0; })) { FString QHex; GsToHex(C.Quest, QHex); CO->SetStringField(TEXT("quest_hex"), QHex); }
 			ChArr.Add(MakeShared<FJsonValueObject>(CO));
 		}
 		AO->SetArrayField(TEXT("characters"), ChArr);
@@ -1130,7 +1140,10 @@ void UAoaGameServerSubsystem::HandleCharList(FClientSession& Session)
 	if (!Acc) { SendReply(Session, 0xF3, 0x00, 4); return; }
 	const TArray<FCharRecord>& Chars = Acc->Characters;
 	const int32 EntrySize = 29;
-	const int32 TotalSize = 6 + EntrySize * Chars.Num();
+	// SC-01G: fixed entries keep offsets 0..; optional tail extension carries confirmed class tier:
+	// [0x54 'T'][version=1][count] + count * [slot(1) classTier(1)]. Old readers stop after the entries.
+	const int32 TailSize = 3 + Chars.Num() * 2;
+	const int32 TotalSize = 6 + EntrySize * Chars.Num() + TailSize;
 	TArray<uint8> R;
 	R.SetNumZeroed(TotalSize);
 	R[0] = 0xC2;
@@ -1151,6 +1164,16 @@ void UAoaGameServerSubsystem::HandleCharList(FClientSession& Session)
 		PutLE16(R, O + 7, static_cast<uint16>(FMath::Clamp(C.Y, 0, 255)));
 		PutLE32(R, O + 9, static_cast<uint32>(C.Zen));
 		PutFixedString(R, O + 13, 16, C.Name);
+	}
+	{
+		const int32 T = 6 + EntrySize * Chars.Num();
+		R[T] = 0x54; R[T + 1] = 1; R[T + 2] = static_cast<uint8>(FMath::Clamp(Chars.Num(), 0, 255));
+		for (int32 i = 0; i < Chars.Num(); ++i)
+		{
+			const int32 O = T + 3 + i * 2;
+			R[O] = static_cast<uint8>(Chars[i].Slot & 0xFF);
+			R[O + 1] = static_cast<uint8>(FMath::Clamp(GetProjectedClassTier(*Acc, Chars[i]), 0, 255));
+		}
 	}
 	SendPlainOrC4(Session, R);
 }
@@ -1221,9 +1244,10 @@ void UAoaGameServerSubsystem::HandleSelectChar(FClientSession& Session, const ui
 	}
 	if (!Found) { SendReply(Session, 0xF3, 0x03, 1); return; }
 	// resposta de entrada no mundo: C1 22 F3 03 result slot map x y level zen class name[16]
+	// SC-01G: byte 34 (after the 16-byte name) carries the confirmed evolution tier; offsets 0..33 unchanged.
 	TArray<uint8> R;
-	R.SetNumZeroed(34);
-	R[0] = 0xC1; R[1] = 0x22; R[2] = 0xF3; R[3] = 0x03;
+	R.SetNumZeroed(35);
+	R[0] = 0xC1; R[1] = 0x23; R[2] = 0xF3; R[3] = 0x03;
 	R[4] = 0; // result ok
 	R[5] = static_cast<uint8>(Found->Slot & 0xFF);
 	R[6] = static_cast<uint8>(Found->Map & 0xFF);
@@ -1233,6 +1257,7 @@ void UAoaGameServerSubsystem::HandleSelectChar(FClientSession& Session, const ui
 	PutLE32(R, 13, static_cast<uint32>(Found->Zen));
 	R[17] = static_cast<uint8>(Found->Class & 0xFF);
 	PutFixedString(R, 18, 16, Found->Name);
+	R[34] = static_cast<uint8>(FMath::Clamp(GetProjectedClassTier(*Acc, *Found), 0, 255));
 	SendPlainOrC4(Session, R);
 	Session.SelectedSlot = Slot;
 	Session.State = 2;
@@ -3718,6 +3743,21 @@ FString UAoaGameServerSubsystem::MasterClassCodeForRecord(const FCharRecord& Rec
 	return Codes[FMath::Clamp(Rec.Class, 0, 6)];
 }
 
+int32 UAoaGameServerSubsystem::GetProjectedClassTier(const FAccountRecord& Acc, const FCharRecord& C) const
+{
+	// The local architecture embeds DataServer in the same process; read the stored Quest[7] directly so the
+	// lobby projection never depends on asynchronous DataCharInfo timing. Falls back to the cached record.
+	if (UWorld* W = GetWorld())
+	{
+		if (const UAoaDataServerSubsystem* DS = W->GetSubsystem<UAoaDataServerSubsystem>())
+		{
+			const int32 Tier = DS->GetConfirmedClassTier(Acc.Account, C.Name);
+			if (Tier >= 0) { return Tier; }
+		}
+	}
+	return C.ClassTier;
+}
+
 void UAoaGameServerSubsystem::SendMasterSkillResultToClient(FClientSession& Session, uint8 Type, uint8 Flag, int32 MasterPoint)
 {
 	// PMSG_MASTER_SKILL_SEND original (C1 08 F3 52): type@4, flag@5, MasterPoint LE16@6 (GAMESERVER_UPDATE>=602)
@@ -4978,6 +5018,9 @@ void UAoaGameServerSubsystem::HandleShopBuy(FClientSession& Session, const uint8
 	const int32 DefValue = bDef ? Def.DamageMin : 0; // secao 14: items.json guarda ItemInfo.Value em damageMin
 	int64 Buy = 0, Sell = 0;
 	ComputeShopPrice(It.ItemId, It.Level, It.Level, It.Skill, It.Luck, It.Option, It.Excellent, 0, false, DefLevel, DefSlot, DefDur, DefValue, Buy, Sell);
+	const FIntPoint StockKey(Session.TargetShopId, Idx);
+	if (!bDef || (It.Stock >= 0 && ShopUnitsSold.FindRef(StockKey) >= It.Stock)) { Fail(TEXT("item_indisponivel")); return; }
+	if (It.Price > 0) { Buy = It.Price; }
 	const int64 Tax = (Buy * ShopTaxPercent) / 100;
 	const int64 Total = Buy + Tax;
 	if (Total <= 0) { Fail(TEXT("preco_invalido")); return; }
@@ -5000,6 +5043,7 @@ void UAoaGameServerSubsystem::HandleShopBuy(FClientSession& Session, const uint8
 	Enh.SocketBonus = 255;
 	AoaItemRow::Encode(CharRec->Inventory.GetData() + FreeSlot * 16, It.ItemId, 1, Enh);
 	CharRec->Zen -= Total;
+	if (It.Stock >= 0) { ++ShopUnitsSold.FindOrAdd(StockKey); }
 	++CounterShopBuys;
 	SaveAccounts();
 	SendServerZenToClient(Session, CharRec->Zen);
@@ -5045,9 +5089,25 @@ void UAoaGameServerSubsystem::HandleShopSell(FClientSession& Session, const uint
 	int64 Buy = 0, Sell = 0;
 	ComputeShopPrice(ItemId, Enh.UpgradeLevel, Enh.UpgradeLevel, Enh.Skill, Enh.Luck, Enh.AddOption, Enh.Excellent, Sockets, Enh.Is380(),
 		bDef ? Def.Level : 0, bDef ? Def.Slot : 0, bDef ? Def.Durability : 0, bDef ? Def.DamageMin : 0, Buy, Sell);
+	FAoaGameShopRecord ActiveShop;
+	if (!bDef) { Fail(TEXT("item_desconhecido")); return; }
+	if (GD->FindShop(Session.TargetShopId, ActiveShop))
+	{
+		for (const auto& Entry : ActiveShop.Items)
+		{
+			if (Entry.ItemId == ItemId && Entry.SellPrice >= 0 && Entry.Level == Enh.UpgradeLevel &&
+				Entry.Luck == Enh.Luck && Entry.Skill == Enh.Skill && Entry.Option == Enh.AddOption &&
+				Entry.Excellent == Enh.Excellent)
+			{
+				Sell = Entry.SellPrice;
+				break;
+			}
+		}
+	}
 	if (Sell <= 0) { Fail(TEXT("item_sem_valor_de_venda")); return; }
-	AoaItemRow::Clear(Rec);
 	const int64 MaxZen = 2000000000LL;
+	if (CharRec->Zen > MaxZen - Sell) { Fail(TEXT("limite_zen")); return; }
+	AoaItemRow::Clear(Rec);
 	CharRec->Zen = FMath::Min<int64>(MaxZen, CharRec->Zen + Sell);
 	++CounterShopSells;
 	SaveAccounts();
@@ -7051,6 +7111,8 @@ void UAoaGameServerSubsystem::HandleCharacterPreviews(FClientSession& Session)
 	// Only occupied equipment rows 0..11 are projected; every occupied character has an entry even with
 	// zero items, so the client can distinguish "confirmed unarmed" from "preview not loaded yet".
 	TArray<uint8> Body;
+	TArray<uint8> ExtSlots;
+	TArray<uint8> ExtTiers;
 	uint8 Result = 4;
 	int32 Count = 0;
 	const FAccountRecord* Acc = (Session.State >= 1) ? CurrentAccount(Session) : nullptr;
@@ -7095,7 +7157,17 @@ void UAoaGameServerSubsystem::HandleCharacterPreviews(FClientSession& Session)
 				Body[IO] = static_cast<uint8>(RowIdx[I] & 0xFF);
 				FMemory::Memcpy(Body.GetData() + IO + 1, Items[I], 16);
 			}
+			ExtSlots.Add(static_cast<uint8>(C->Slot & 0xFF));
+			ExtTiers.Add(static_cast<uint8>(FMath::Clamp(GetProjectedClassTier(*Acc, *C), 0, 255)));
 			++Count;
+		}
+		// SC-01G: optional tail extension after all entries; old readers stop at the last item.
+		if (Count > 0)
+		{
+			const int32 T = Body.Num();
+			Body.AddZeroed(3 + Count * 2);
+			Body[T] = 0x54; Body[T + 1] = 1; Body[T + 2] = static_cast<uint8>(Count);
+			for (int32 I = 0; I < Count; ++I) { Body[T + 3 + I * 2] = ExtSlots[I]; Body[T + 4 + I * 2] = ExtTiers[I]; }
 		}
 	}
 	const int32 Total = 7 + Body.Num();
@@ -7566,6 +7638,39 @@ void UAoaGameServerSubsystem::PollDataLink()
 	}
 }
 
+TArray<uint8> UAoaGameServerSubsystem::BuildCharacterMirror(const FAccountRecord& Acc, const FCharRecord& C)
+{
+	// O GameServer tem um espelho parcial. Nunca enviar um save completo preenchido com zeros.
+	TArray<uint8> P;
+	P.SetNumZeroed(AoaCharacterMirror::PacketSize);
+	P[0] = 0xC2;
+	P[1] = static_cast<uint8>((P.Num() >> 8) & 0xFF);
+	P[2] = static_cast<uint8>(P.Num() & 0xFF);
+	P[3] = AoaCharacterMirror::Head;
+	PutLE16(P, 4, static_cast<uint16>(C.Slot & 0xFFFF));
+	PutFixedString(P, 6, 11, Acc.Account);
+	PutFixedString(P, 17, 11, C.Name);
+	PutLE16(P, 28, static_cast<uint16>(FMath::Clamp(C.Level, 0, 65535)));
+	P[30] = static_cast<uint8>(C.Class & 0xFF);
+	PutLE32(P, 40, static_cast<uint32>(FMath::Max<int64>(0, C.Zen)));
+	// inventario 249 x 16 (vazio = 0xFF; linhas com codec AoaItemRow incluindo aprimoramento/sockets)
+	if (C.Inventory.Num() == AoaCharacterMirror::InventoryBytes)
+	{
+		P[AoaCharacterMirror::FlagsOffset] = AoaCharacterMirror::HasInventory;
+		FMemory::Memcpy(P.GetData() + 96, C.Inventory.GetData(), AoaCharacterMirror::InventoryBytes);
+	}
+	// UE-CP-101: PKCount/PKLevel/PKTime (SDHP_CHARACTER_INFO_SAVE, offsets 4264/4268/4272)
+	PutLE32(P, 4264, static_cast<uint32>(C.PKCount));
+	PutLE32(P, 4268, static_cast<uint32>(FMath::Clamp(C.PKLevel, 0, 255)));
+	PutLE32(P, 4272, static_cast<uint32>(FMath::Max(0, C.PKTime)));
+	P[4260] = static_cast<uint8>(C.Map & 0xFF);
+	P[4261] = static_cast<uint8>(FMath::Clamp(C.X, 0, 255));
+	P[4262] = static_cast<uint8>(FMath::Clamp(C.Y, 0, 255));
+	P[4746] = static_cast<uint8>(FMath::Clamp(C.ExtInventory, 0, 255));
+	P[4747] = static_cast<uint8>(FMath::Clamp(Acc.ExtWarehouse, 0, 255));
+	return P;
+}
+
 void UAoaGameServerSubsystem::PushCharactersToDataServer()
 {
 	if (!DataLink || !bDataRegistered) { return; }
@@ -7573,34 +7678,7 @@ void UAoaGameServerSubsystem::PushCharactersToDataServer()
 	{
 		for (const FCharRecord& C : Acc.Characters)
 		{
-			// SDHP_CHARACTER_INFO_SAVE_RECV (DataServer, layout MSVC): C2 30 (size 4748)
-			TArray<uint8> P;
-			P.SetNumZeroed(4748);
-			P[0] = 0xC2;
-			P[1] = static_cast<uint8>((4748 >> 8) & 0xFF);
-			P[2] = static_cast<uint8>(4748 & 0xFF);
-			P[3] = 0x30;
-			PutLE16(P, 4, static_cast<uint16>(C.Slot & 0xFFFF));
-			PutFixedString(P, 6, 11, Acc.Account);
-			PutFixedString(P, 17, 11, C.Name);
-			PutLE16(P, 28, static_cast<uint16>(FMath::Clamp(C.Level, 0, 65535)));
-			P[30] = static_cast<uint8>(C.Class & 0xFF);
-			PutLE32(P, 40, static_cast<uint32>(FMath::Max<int64>(0, C.Zen)));
-			// inventario 249 x 16 (vazio = 0xFF; linhas com codec AoaItemRow incluindo aprimoramento/sockets)
-			FMemory::Memset(P.GetData() + 96, 0xFF, 249 * 16);
-			if (C.Inventory.Num() == 249 * 16)
-			{
-				FMemory::Memcpy(P.GetData() + 96, C.Inventory.GetData(), 249 * 16);
-			}
-			// UE-CP-101: PKCount/PKLevel/PKTime (SDHP_CHARACTER_INFO_SAVE, offsets 4264/4268/4272)
-			PutLE32(P, 4264, static_cast<uint32>(C.PKCount));
-			PutLE32(P, 4268, static_cast<uint32>(FMath::Clamp(C.PKLevel, 0, 255)));
-			PutLE32(P, 4272, static_cast<uint32>(FMath::Max(0, C.PKTime)));
-			P[4260] = static_cast<uint8>(C.Map & 0xFF);
-			P[4261] = static_cast<uint8>(FMath::Clamp(C.X, 0, 255));
-			P[4262] = static_cast<uint8>(FMath::Clamp(C.Y, 0, 255));
-			P[4746] = static_cast<uint8>(FMath::Clamp(C.ExtInventory, 0, 255));
-			P[4747] = static_cast<uint8>(FMath::Clamp(Acc.ExtWarehouse, 0, 255));
+			const TArray<uint8> P = BuildCharacterMirror(Acc, C);
 			if (SendToDataServer(P)) { ++CounterDataPushes; }
 		}
 	}
@@ -7801,7 +7879,28 @@ void UAoaGameServerSubsystem::HandleDataCharInfo(const uint8* P, int32 Size)
 	FMemory::Memcpy(C->Inventory.GetData(), P + 96, 249 * 16);
 	C->ExtInventory = P[4748];
 	Acc->ExtWarehouse = P[4749];
+	// SC-01G: DataServer Quest[50] at offset 4277 (CtlCode at 4276); Quest[7] is the server-confirmed class tier.
+	if (Size >= 4277 + 50) { C->SetQuestBytes(P + 4277, 50); }
 	++CounterDataPullChars;
+}
+
+bool UAoaGameServerSubsystem::DevSetCharacterClassTier(const FString& CharName, int32 Tier)
+{
+	for (FAccountRecord& Acc : Accounts)
+	{
+		for (FCharRecord& C : Acc.Characters)
+		{
+			if (C.Name.Equals(CharName, ESearchCase::IgnoreCase))
+			{
+				C.EnsureQuest();
+				C.Quest[7] = static_cast<uint8>(FMath::Clamp(Tier, 0, 255));
+				C.ClassTier = static_cast<int32>(C.Quest[7]);
+				UE_LOG(LogTemp, Log, TEXT("AgeOfAether[GameServer]: class_tier confirmado (dev) char=%s conta=%s tier=%d"), *C.Name, *Acc.Account, C.ClassTier);
+				return true;
+			}
+		}
+	}
+	return false;
 }
 
 void UAoaGameServerSubsystem::RequestDataPull()

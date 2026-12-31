@@ -6,10 +6,12 @@
 #include "AoaSelectCharHeroActor.generated.h"
 
 class UAnimSequence;
+class UPoseableMeshComponent;
 class USkeletalMeshComponent;
 class UStaticMeshComponent;
 class UAoaDragonBlendAnimInstance;
 class UAoaSelectCharAssetCache;
+class UMaterialInstanceDynamic;
 
 /**
  * Lightweight local presentation actor used on the Astrarium pedestals.
@@ -27,7 +29,10 @@ public:
 
 	virtual bool ApplySeatVisual(const FAetherSeat& Seat) override;
 	virtual void SetPreviewPhase(FName Phase) override;
+	virtual bool PresentEquipmentSlot(int32 SlotIndex) override;
+	virtual bool Salute() override;
 	virtual FString GetVisualSummary() const override;
+	virtual FString GetMatteSummary() const override;
 	virtual void Tick(float DeltaSeconds) override;
 
 	const FAoaSelectCharPresentationProfile& GetProfile() const { return Profile; }
@@ -54,6 +59,10 @@ private:
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> RightHandVisual;
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> LeftHandVisual;
 	UPROPERTY() TObjectPtr<USkeletalMeshComponent> WingVisual;
+	UPROPERTY() TObjectPtr<UStaticMeshComponent> StaticWingVisual;
+	UPROPERTY() TObjectPtr<UAnimSequence> NormalWingAnim;
+	UPROPERTY() TObjectPtr<UAnimSequence> NeutralIdle;
+	UPROPERTY() TObjectPtr<USkeletalMeshComponent> ClassTorso;
 	UPROPERTY() TObjectPtr<USkeletalMeshComponent> DragonWingsVisual;
 	UPROPERTY() TArray<TObjectPtr<USkeletalMeshComponent>> DragonArmorVisuals; // indexed 0 helm,1 armor,2 gloves,3 pants,4 boots
 	UPROPERTY() TObjectPtr<USkeletalMeshComponent> DragonMaster;
@@ -65,6 +74,20 @@ private:
 	UPROPERTY() TObjectPtr<UAnimSequence> DragonCurrentSequence;
 	UPROPERTY() TArray<TObjectPtr<UAnimSequence>> DragonWingAnims;
 	UPROPERTY() TArray<TObjectPtr<UActorComponent>> DynamicComponents;
+	// SC-01G: corpo modular do lobby (5 regioes + Idle modular da aparencia resolvida)
+	UPROPERTY() TArray<TObjectPtr<UPoseableMeshComponent>> ModularPieces; // 0 Helm,1 Armor,2 Gloves,3 Pants,4 Boots
+	UPROPERTY() TObjectPtr<USkeletalMeshComponent> ModularPoseDriver = nullptr;
+	UPROPERTY() TObjectPtr<UAnimSequence> ModularIdleAnim = nullptr;
+	FString ModularSetId;
+	FString ModularIdleName;
+	FString ModularFallbackReason;
+	FString ModularPoseMode;
+	bool bModularActive = false;
+	bool bModularOpenHelm = false;
+	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> LobbyMatteMids;
+	int32 LobbyMatteApplied = 0;
+	int32 LobbyMatteKept = 0;
+	FString LobbyMatteKeptList;
 
 	FAoaSelectCharPresentationProfile Profile;
 	FString SeatCharacterId;
@@ -77,6 +100,8 @@ private:
 	int32 WingSwitchTo = -1;
 	FString ActiveWingClip;
 	bool bShowcaseNeutral = false;
+	FString LastPresentation;
+	int32 PresentedSlot = -1;
 
 	UAoaSelectCharAssetCache* GetCache() const;
 	void ClearVisuals();
@@ -90,4 +115,11 @@ private:
 	void PlayDragonClip(UAnimSequence* Clip, bool bLoop);
 	void PlayWingClip(int32 Index, bool bLoop);
 	void PlayNormalWingIdle();
+	void ApplyLobbyMattePresentation();
+	void ClearModularVisuals();
+	bool ApplyModularBody(const FAoaSelectCharPreviewData& Data);
+	void UpdateModularBodyPose();
+	void SuppressModularHair();
+	void AttachModularAccessories();
+	FString GetModularSummary() const;
 };

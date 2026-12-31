@@ -49,6 +49,8 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Attributes")
 	FAoaPrimaryAttrs GetEffectivePrimary() const;
+	const FAoaPrimaryAttrs& GetAssignedPoints() const { return AssignedPoints; }
+	void SetAssignedPoints(const FAoaPrimaryAttrs& InPoints);
 
 	UFUNCTION(BlueprintCallable, Category = "Attributes")
 	int32 GetEffectiveStrength() const { return GetEffectivePrimary().Strength; }
@@ -79,6 +81,11 @@ public:
 		E.MaxMana = FMath::Max(0, E.MaxMana + MasterMods.MaxMana);
 		E.Attack = FMath::Max(0, E.Attack + MasterMods.Attack);
 		E.Defense = FMath::Max(0, E.Defense + MasterMods.Defense);
+		// Conversao local de pontos adicionais. Nao conta a base ou a arvore Master duas vezes.
+		E.Attack += AssignedPoints.Strength;
+		E.Defense += AssignedPoints.Dexterity;
+		E.MaxHP += 2 * AssignedPoints.Vitality;
+		E.MaxMana += 2 * AssignedPoints.Energy;
 		E.Attack = FMath::Max(0, E.Attack + TempAttackBonus);
 		E.Defense = FMath::Max(0, E.Defense + TempDefenseBonus);
 		return E;
@@ -129,7 +136,12 @@ public:
 	 * Aplica dano bruto com mitigacao pela defesa efetiva e clamp em [0, MaxHP].
 	 * Retorno = dano efetivamente aplicado (HP perdido). Em morte: OnDeath emitido UMA vez.
 	 */
-	int32 ApplyIncomingDamage(int32 RawDamage, const FAoaCombatParams& Params = FAoaCombatParams());
+	int32 ApplyIncomingDamage(int32 RawDamage, const FAoaCombatParams& Params = FAoaCombatParams(),
+		TWeakObjectPtr<AActor> Source = {});
+
+	/** Preserva o autor do golpe mesmo quando a morte e notificada dentro da aplicacao do dano. */
+	int32 ApplyFinalDamageFrom(int32 FinalDamage, TWeakObjectPtr<AActor> Source);
+	TWeakObjectPtr<AActor> GetKillingSource() const { return KillingSource; }
 
 	/** Aplica dano ja mitigado (ex.: ataque com Ignore Defense da Arvore Master) com o mesmo tratamento de vida/morte. */
 	UFUNCTION(BlueprintCallable, Category = "Attributes")
@@ -172,10 +184,12 @@ protected:
 	FAoaAttrMods MasterMods;
 	FAoaPrimaryAttrs BasePrimary;
 	FAoaPrimaryAttrs MasterPrimary;
+	FAoaPrimaryAttrs AssignedPoints;
 	int32 CurrentHP = 100;
 	int32 CurrentMana = 60;
 	bool bAlive = true;
 	int32 LastOverkill = 0;
+	TWeakObjectPtr<AActor> KillingSource;
 	int32 TempAttackBonus = 0;
 	int32 TempDefenseBonus = 0;
 };

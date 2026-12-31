@@ -72,6 +72,7 @@ private:
 	struct FActiveEffect
 	{
 		TWeakObjectPtr<AActor> Target;
+		TWeakObjectPtr<AActor> Source;
 		FString Type;
 		FString RuleId;
 		FString Label;

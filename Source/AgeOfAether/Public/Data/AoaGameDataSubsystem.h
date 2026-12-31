@@ -103,6 +103,10 @@ struct FAoaGameShopItemRecord
 	UPROPERTY(BlueprintReadOnly, Category = "GameData") int32 Luck = 0;
 	UPROPERTY(BlueprintReadOnly, Category = "GameData") int32 Option = 0;
 	UPROPERTY(BlueprintReadOnly, Category = "GameData") int32 Excellent = 0;
+	// Valores ausentes mantem a formula e o estoque padrao.
+	UPROPERTY(BlueprintReadOnly, Category = "GameData") int32 Price = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "GameData") int32 Stock = -1;
+	UPROPERTY(BlueprintReadOnly, Category = "GameData") int32 SellPrice = -1;
 };
 
 USTRUCT(BlueprintType)
@@ -114,6 +118,7 @@ struct FAoaGameShopRecord
 	UPROPERTY(BlueprintReadOnly, Category = "GameData") FString Name;
 	UPROPERTY(BlueprintReadOnly, Category = "GameData") FString File;
 	UPROPERTY(BlueprintReadOnly, Category = "GameData") TArray<FAoaGameShopItemRecord> Items;
+	UPROPERTY(BlueprintReadOnly, Category = "GameData") bool bIncludeDragon = true;
 };
 
 /** Skill original (skills.json, Data/Skill/Skill.txt). */

@@ -1,4 +1,5 @@
 #include "World/AoaItemEnhanceSubsystem.h"
+#include "AoaMixTransaction.h"
 #include "Data/AoaGameDataSubsystem.h"
 #include "Character/AoaCharacter.h"
 #include "Items/AoaInventoryComponent.h"
@@ -873,7 +874,7 @@ FString UAoaItemEnhanceSubsystem::UseJewel(AAoaCharacter* Player, int32 TargetIn
 FString UAoaItemEnhanceSubsystem::PlusMix(AAoaCharacter* Player, int32 TargetIndex, int32 MixType, int32 Seed)
 {
 	if (!Player || !Player->GetInventory()) { return TEXT("op=plus result=error detail=no_player"); }
-	if (MixType < 0 || MixType >= PlusMixTypes) { return FString::Printf(TEXT("op=plus type=%d result=error detail=invalid_type(0..%d)"), MixType, PlusMixTypes - 1); }
+	if (MixType < 0 || MixType >= PlusMixTypes || MixType > 5) { return FString::Printf(TEXT("op=plus type=%d result=error detail=invalid_type(0..%d)"), MixType, PlusMixTypes - 1); }
 	UAoaInventoryComponent* Inv = Player->GetInventory();
 	UAoaWalletComponent* Wallet = Player->GetWallet();
 	const FAoaInventorySnapshot Snap = Inv->QuerySnapshot();
@@ -882,6 +883,11 @@ FString UAoaItemEnhanceSubsystem::PlusMix(AAoaCharacter* Player, int32 TargetInd
 	const FAoaItemDefinition* Def = FAoaItemRegistry::Find(Target.DefinitionId);
 	if (!Def) { return TEXT("op=plus result=error detail=target_def_missing"); }
 	const int32 NeedLevel = 9 + MixType;
+	if (NeedLevel >= MaxUpgradeLevel || Target.Quantity != 1 || Def->IsStackable() ||
+		Def->MuItemId == IdBless || Def->MuItemId == IdSoul || Def->MuItemId == IdChaos)
+	{
+		return TEXT("op=plus result=error detail=target_ineligible");
+	}
 	FString Prefix = FString::Printf(TEXT("op=plus type=%d target=mu.%d"), MixType, Def->MuItemId);
 	if (Target.Enhancement.UpgradeLevel != NeedLevel)
 	{
@@ -901,32 +907,35 @@ FString UAoaItemEnhanceSubsystem::PlusMix(AAoaCharacter* Player, int32 TargetInd
 	{
 		return Prefix + FString::Printf(TEXT(" result=error detail=missing_jewels chaos=%d/%d bless=%d/%d soul=%d/%d"), HaveChaos, 1, HaveBless, NeedJewels, HaveSoul, NeedJewels);
 	}
-	const int32 ZenNeed = PlusMixZenPerType * (MixType + 1);
+	const int64 ZenNeed = static_cast<int64>(PlusMixZenPerType) * (MixType + 1);
 	if (!Wallet || Wallet->GetBalance() < ZenNeed)
 	{
-		return Prefix + FString::Printf(TEXT(" result=error detail=zen_insufficient need=%d have=%lld"), ZenNeed, Wallet ? Wallet->GetBalance() : int64(0));
+		return Prefix + FString::Printf(TEXT(" result=error detail=zen_insufficient need=%lld have=%lld"), ZenNeed, Wallet ? Wallet->GetBalance() : int64(0));
 	}
 	float Rate = GetRate(FString::Printf(TEXT("PlusItemLevelMixRate%d"), MixType + 1), true, 50.f);
 	if (Target.Enhancement.Luck > 0) { Rate += GetRate(TEXT("AddLuckSuccessRate2"), false, 20.f); }
 	Rate = FMath::Min(Rate, 100.f);
 	int32 UseSeed = Seed;
 	const int32 Roll = RollChance(Rate, UseSeed);
-	Wallet->TryDebit(ZenNeed);
-	HarvestJewel(Inv, IdChaos);
-	for (int32 i = 0; i < NeedJewels; ++i) { HarvestJewel(Inv, IdBless); HarvestJewel(Inv, IdSoul); }
+	UAoaInventoryComponent* Draft = AoaMixTransaction::Draft(*Inv);
+	if (!HarvestJewel(Draft, IdChaos)) { return Prefix + TEXT(" result=error detail=chaos"); }
+	for (int32 i = 0; i < NeedJewels; ++i)
+	{
+		if (!HarvestJewel(Draft, IdBless) || !HarvestJewel(Draft, IdSoul)) { return Prefix + TEXT(" result=error detail=jewels"); }
+	}
 	FString ItemResult;
 	if (Roll)
 	{
 		const int32 Before = Target.Enhancement.UpgradeLevel;
 		Target.Enhancement.UpgradeLevel = FMath::Min(MaxUpgradeLevel, Before + 1);
-		Inv->UpdateEnhancement(Target.InstanceId, Target.Enhancement);
+		if (!Draft->UpdateEnhancement(Target.InstanceId, Target.Enhancement)) { return Prefix + TEXT(" result=error detail=target"); }
 		ItemResult = FString::Printf(TEXT("level=%d->%d item_kept=1 reward=mu.%d"), Before, Target.Enhancement.UpgradeLevel, Def->MuItemId);
 	}
 	else
 	{
 		if (bFailureConsumesItemPlus)
 		{
-			Inv->TryRemove(Target.InstanceId, Target.Quantity);
+			if (!Draft->TryRemove(Target.InstanceId, Target.Quantity).bSuccess) { return Prefix + TEXT(" result=error detail=target"); }
 			ItemResult = FString::Printf(TEXT("level=%d item_kept=0 item_destroyed=mu.%d"), NeedLevel, Def->MuItemId);
 		}
 		else
@@ -934,7 +943,8 @@ FString UAoaItemEnhanceSubsystem::PlusMix(AAoaCharacter* Player, int32 TargetInd
 			ItemResult = FString::Printf(TEXT("level=%d item_kept=1"), NeedLevel);
 		}
 	}
-	return FString::Printf(TEXT("%s result=%s rate=%.1f luck=%d roll=%d seed=%d zenSpent=%d wallet=%lld consumed=chaos1+bless%d+soul%d %s"),
+	if (!AoaMixTransaction::Commit(*Inv, *Draft, Wallet, ZenNeed)) { return Prefix + TEXT(" result=error detail=zen"); }
+	return FString::Printf(TEXT("%s result=%s rate=%.1f luck=%d roll=%d seed=%d zenSpent=%lld wallet=%lld consumed=chaos1+bless%d+soul%d %s"),
 		*Prefix, Roll ? TEXT("success") : TEXT("failed"), Rate, Target.Enhancement.Luck, Roll, UseSeed, ZenNeed, Wallet->GetBalance(), NeedJewels, NeedJewels, *ItemResult);
 }
 

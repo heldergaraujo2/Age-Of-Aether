@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
 #include "Items/AoaItemTypes.h"
+#include "UI/AoaClassicItemLayer.h"
 #include "AoaClassicShopWidget.generated.h"
 
 class AAoaCharacter;
@@ -24,6 +25,7 @@ public:
 	static constexpr float DesignHeight = 720.f;
 	virtual void NativeOnInitialized() override;
 	virtual void NativeDestruct() override;
+	virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override;
 	virtual FReply NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent) override;
 	void SetContext(AAoaCharacter* InOwner, UAoaInventoryComponent* InInventory, UAoaWalletComponent* InWallet);
 	void RefreshFromModel();
@@ -44,6 +46,8 @@ protected:
 	UPROPERTY() TObjectPtr<UAoaWalletComponent> Wallet = nullptr;
 	UPROPERTY() TObjectPtr<UCanvasPanel> RootCanvas = nullptr;
 	UPROPERTY() TObjectPtr<UCanvasPanel> DynamicCanvas = nullptr;
+	FAoaClassicItemLayer ItemLayer;
+	UPROPERTY(Transient) TArray<TObjectPtr<UMaterialInstanceDynamic>> PreviewMaterials;
 	UPROPERTY() TArray<TObjectPtr<UTexture2D>> LoadedTextures;
 	UPROPERTY() TObjectPtr<UTextBlock> InfoText = nullptr;
 	UPROPERTY() TObjectPtr<UTextBlock> FeedbackText = nullptr;

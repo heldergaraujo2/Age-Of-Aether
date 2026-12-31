@@ -119,9 +119,116 @@ def author(m,tex):
     except Exception:
         ue.log_error('Material incompleto em '+DEST+'/'+key+'. Corrija a causa antes de refazer a importacao.')
         raise
+def author_matte():
+    """Variante fosca da Vigilia (Edicao fosca): Metal=0, Especular=0, Aspereza=1.
+    M_VigiliaFosca (opaca) cobre as superficies solidas do lobby; M_VigiliaFosca_Masked
+    preserva recortes (asas/cabelo) usando o alfa de 'Cor' como mascara."""
+    for name,masked in (('M_VigiliaFosca',False),('M_VigiliaFosca_Masked',True)):
+        if fetch(DEST+'/'+name):
+            continue
+        default = EL.load_asset('/Engine/EngineResources/WhiteSquareTexture.WhiteSquareTexture')
+        if default is None:
+            default = EL.load_asset('/Engine/EngineResources/DefaultTexture.DefaultTexture')
+        if default is None:
+            raise RuntimeError('Textura branca do motor indisponivel')
+        mat=Tools.create_asset(name,DEST,ue.Material,ue.MaterialFactoryNew())
+        if not mat: raise RuntimeError(name)
+        try:
+            mat.set_editor_property('two_sided',True)
+            if masked:
+                mat.set_editor_property('blend_mode',ue.BlendMode.BLEND_MASKED)
+            for flag in ('used_with_skeletal_mesh','used_with_static_mesh','used_with_procedural_mesh','used_with_instanced_static_meshes'):
+                try: mat.set_editor_property(flag,True)
+                except Exception: pass
+            def make(typ,x,y,**opts):
+                e=ML.create_material_expression(mat,getattr(ue,'MaterialExpression'+typ),x,y)
+                for k,v in opts.items():e.set_editor_property(k,v)
+                return e
+            cor=make('TextureSampleParameter2D',-770,-320,parameter_name='Cor',texture=default)
+            tint=make('VectorParameter',-770,-20,parameter_name='Tinta',default_value=ue.LinearColor(1.,1.,1.,1.))
+            base=make('Multiply',-420,-200)
+            if not ML.connect_material_expressions(cor,'',base,'A') or not ML.connect_material_expressions(tint,'',base,'B'):
+                raise RuntimeError('Falha na ligacao Cor x Tinta de '+name)
+            if not ML.connect_material_property(base,'',MP.MP_BASE_COLOR): raise RuntimeError('BaseColor '+name)
+            metal=make('ScalarParameter',-460,120,parameter_name='Metal',default_value=0.0)
+            rough=make('ScalarParameter',-460,230,parameter_name='Aspereza',default_value=1.0)
+            spec=make('ScalarParameter',-460,340,parameter_name='Especular',default_value=0.0)
+            if not ML.connect_material_property(metal,'',MP.MP_METALLIC): raise RuntimeError('Metal '+name)
+            if not ML.connect_material_property(rough,'',MP.MP_ROUGHNESS): raise RuntimeError('Aspereza '+name)
+            if not ML.connect_material_property(spec,'',MP.MP_SPECULAR): raise RuntimeError('Especular '+name)
+            if masked:
+                if not ML.connect_material_property(cor,'A',MP.MP_OPACITY_MASK): raise RuntimeError('OpacityMask '+name)
+            ML.layout_material_expressions(mat)
+            ML.recompile_material(mat)
+            if not EL.save_loaded_asset(mat,False): raise RuntimeError('Falha ao salvar '+name)
+            ue.log('Vigilia fosca | material pronto '+DEST+'/'+name)
+        except Exception:
+            ue.log_error('Material fosco incompleto em '+DEST+'/'+name+'. Corrija a causa antes de refazer.')
+            raise
+def author_cena():
+    """Materiais da cena Vigilia das Cinzas portada do ZIP SelectChar-Fosco-UE5.9.
+    M_VigiliaCena: superficies solidas/recortadas com VertexColor x Textura, Metal=0, Aspereza=1, Especular=0.
+    M_LumeCena: ceu, portal e chamas (Unlit/Translucent) com Luz escalar."""
+    for name, luminous in (('M_VigiliaCena', False), ('M_LumeCena', True)):
+        if fetch(DEST+'/'+name):
+            continue
+        default = EL.load_asset('/Engine/EngineResources/WhiteSquareTexture.WhiteSquareTexture')
+        if default is None:
+            default = EL.load_asset('/Engine/EngineResources/DefaultTexture.DefaultTexture')
+        if default is None:
+            raise RuntimeError('Textura branca do motor indisponivel')
+        mat=Tools.create_asset(name,DEST,ue.Material,ue.MaterialFactoryNew())
+        if not mat: raise RuntimeError(name)
+        try:
+            mat.set_editor_property('two_sided',True)
+            for flag in ('used_with_procedural_mesh','used_with_skeletal_mesh','used_with_static_mesh','used_with_instanced_static_meshes'):
+                try: mat.set_editor_property(flag,True)
+                except Exception: pass
+            if luminous:
+                mat.set_editor_property('blend_mode',ue.BlendMode.BLEND_TRANSLUCENT)
+                mat.set_editor_property('shading_model',ue.MaterialShadingModel.MSM_UNLIT)
+            else:
+                mat.set_editor_property('blend_mode',ue.BlendMode.BLEND_MASKED)
+            def make(typ,x,y,**opts):
+                e=ML.create_material_expression(mat,getattr(ue,'MaterialExpression'+typ),x,y)
+                for k,v in opts.items():e.set_editor_property(k,v)
+                return e
+            def con(a,b,p,q=''):
+                if ML.connect_material_expressions(a,q,b,p):return
+                if p=='UVs' and ML.connect_material_expressions(a,q,b,''):return
+                raise RuntimeError(('conexao',name,p,q))
+            def prop(a,p,channel=''):
+                if not ML.connect_material_property(a,channel,p):raise RuntimeError(('saida',name,str(p)))
+            cor=make('TextureSampleParameter2D',-820,-360,parameter_name='Cor',texture=default)
+            vert=make('VertexColor',-730,-40)
+            base=make('Multiply',-470,-220)
+            con(cor,base,'A','')
+            con(vert,base,'B','')
+            if luminous:
+                luz=make('ScalarParameter',-470,190,parameter_name='Luz',default_value=1.0)
+                out=make('Multiply',-220,20)
+                con(base,out,'A','')
+                con(luz,out,'B','')
+                prop(out,MP.MP_EMISSIVE_COLOR)
+                prop(cor,MP.MP_OPACITY,'A')
+            else:
+                prop(base,MP.MP_BASE_COLOR)
+                prop(cor,MP.MP_OPACITY_MASK,'A')
+                prop(make('ScalarParameter',-460,130,parameter_name='Metal',default_value=0.0),MP.MP_METALLIC)
+                prop(make('ScalarParameter',-460,240,parameter_name='Aspereza',default_value=1.0),MP.MP_ROUGHNESS)
+                prop(make('ScalarParameter',-460,350,parameter_name='Especular',default_value=0.0),MP.MP_SPECULAR)
+            ML.layout_material_expressions(mat)
+            ML.recompile_material(mat)
+            if not EL.save_loaded_asset(mat,False): raise RuntimeError('Falha ao salvar '+name)
+            ue.log('Vigilia cena | material pronto '+DEST+'/'+name)
+        except Exception:
+            ue.log_error('Material da cena incompleto em '+DEST+'/'+name+'. Corrija a causa antes de refazer.')
+            raise
 def run():
     data=json.loads((ROOT/'Chamber.json').read_text(encoding='utf8'))
     if not EL.does_directory_exist(DEST):EL.make_directory(DEST)
+    author_matte()
+    author_cena()
     files={m['texture'] for m in data['materials'] if m['texture']}
     files.update(f.name for f in ROOT.glob('UI_*.png'))
     tex={n:active_texture(ROOT/n) for n in sorted(files)}

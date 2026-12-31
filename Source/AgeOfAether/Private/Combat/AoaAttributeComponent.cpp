@@ -16,6 +16,7 @@ void UAoaAttributeComponent::SetBaseAttributes(const FAoaAttrSet& InBase, bool b
 	Base.Defense = FMath::Max(0, Base.Defense);
 	if (bRefillVitals)
 	{
+		KillingSource.Reset();
 		bAlive = true;
 		CurrentHP = GetMaxHP();
 		CurrentMana = GetMaxMana();
@@ -75,14 +76,22 @@ void UAoaAttributeComponent::SetBasePrimary(const FAoaPrimaryAttrs& InBase)
 	OnAttributesChanged.Broadcast();
 }
 
+void UAoaAttributeComponent::SetAssignedPoints(const FAoaPrimaryAttrs& InPoints)
+{
+	AssignedPoints = InPoints;
+	CurrentHP = FMath::Min(CurrentHP, GetMaxHP());
+	CurrentMana = FMath::Min(CurrentMana, GetMaxMana());
+	OnAttributesChanged.Broadcast();
+}
+
 FAoaPrimaryAttrs UAoaAttributeComponent::GetEffectivePrimary() const
 {
 	FAoaPrimaryAttrs P;
-	P.Strength = FMath::Max(0, BasePrimary.Strength + MasterPrimary.Strength);
-	P.Dexterity = FMath::Max(0, BasePrimary.Dexterity + MasterPrimary.Dexterity);
-	P.Vitality = FMath::Max(0, BasePrimary.Vitality + MasterPrimary.Vitality);
-	P.Energy = FMath::Max(0, BasePrimary.Energy + MasterPrimary.Energy);
-	P.Leadership = FMath::Max(0, BasePrimary.Leadership + MasterPrimary.Leadership);
+	P.Strength = FMath::Max(0, BasePrimary.Strength + MasterPrimary.Strength + AssignedPoints.Strength);
+	P.Dexterity = FMath::Max(0, BasePrimary.Dexterity + MasterPrimary.Dexterity + AssignedPoints.Dexterity);
+	P.Vitality = FMath::Max(0, BasePrimary.Vitality + MasterPrimary.Vitality + AssignedPoints.Vitality);
+	P.Energy = FMath::Max(0, BasePrimary.Energy + MasterPrimary.Energy + AssignedPoints.Energy);
+	P.Leadership = FMath::Max(0, BasePrimary.Leadership + MasterPrimary.Leadership + AssignedPoints.Leadership);
 	return P;
 }
 
@@ -105,20 +114,26 @@ int32 UAoaAttributeComponent::PreviewIncomingDamage(int32 RawDamage, const FAoaC
 	return AoaCombatFormulas::ComputeFinalDamage(RawDamage, GetEffectiveAttributes().Defense, Params.DefenseConstantK, Params.MinDamage);
 }
 
-int32 UAoaAttributeComponent::ApplyIncomingDamage(int32 RawDamage, const FAoaCombatParams& Params)
+int32 UAoaAttributeComponent::ApplyIncomingDamage(int32 RawDamage, const FAoaCombatParams& Params, TWeakObjectPtr<AActor> Source)
 {
 	if (!bAlive || RawDamage <= 0) { return 0; }
 	const int32 Final = PreviewIncomingDamage(RawDamage, Params);
 	if (Final <= 0) { return 0; }
-	return ApplyFinalDamage(Final);
+	return ApplyFinalDamageFrom(Final, Source);
 }
 
 int32 UAoaAttributeComponent::ApplyFinalDamage(int32 FinalDamage)
+{
+	return ApplyFinalDamageFrom(FinalDamage, {});
+}
+
+int32 UAoaAttributeComponent::ApplyFinalDamageFrom(int32 FinalDamage, TWeakObjectPtr<AActor> Source)
 {
 	if (!bAlive || FinalDamage <= 0) { return 0; }
 	const int32 Applied = FMath::Min(FinalDamage, CurrentHP);
 	LastOverkill = FMath::Max(0, FinalDamage - CurrentHP);
 	CurrentHP -= Applied;
+	if (CurrentHP == 0) { KillingSource = Source; }
 	OnDamaged.Broadcast(Applied, CurrentHP);
 	OnAttributesChanged.Broadcast();
 	if (CurrentHP <= 0 && bAlive)
@@ -171,6 +186,7 @@ void UAoaAttributeComponent::RefillVitals()
 
 void UAoaAttributeComponent::ReviveFull()
 {
+	KillingSource.Reset();
 	bAlive = true;
 	CurrentHP = GetMaxHP();
 	CurrentMana = GetMaxMana();
@@ -181,6 +197,7 @@ void UAoaAttributeComponent::ReviveFull()
 void UAoaAttributeComponent::ForceKill()
 {
 	if (!bAlive) { return; }
+	KillingSource.Reset();
 	const int32 Applied = CurrentHP;
 	CurrentHP = 0;
 	LastOverkill = 0;

@@ -50,9 +50,17 @@ void UAoaClassicTradeWidget::NativeOnInitialized()
 
 void UAoaClassicTradeWidget::NativeDestruct()
 {
+	ItemLayer.Clear();
+	PreviewMaterials.Reset();
 	if (Trade) { Trade->OnTradeChanged.RemoveAll(this); }
 	if (Inventory) { Inventory->OnInventoryChanged.RemoveAll(this); }
 	Super::NativeDestruct();
+}
+
+void UAoaClassicTradeWidget::NativeTick(const FGeometry& InGeometry, float InDeltaTime)
+{
+	Super::NativeTick(InGeometry, InDeltaTime);
+	ItemLayer.Tick();
 }
 
 void UAoaClassicTradeWidget::BuildTree()
@@ -166,10 +174,13 @@ void UAoaClassicTradeWidget::SetFeedback(const FString& Msg, bool bError)
 void UAoaClassicTradeWidget::RebuildDynamic()
 {
 	if (!DynamicCanvas) { return; }
+	ItemLayer.Clear();
+	PreviewMaterials.Reset();
 	DynamicCanvas->ClearChildren();
 	if (!Trade) { return; }
 	const FAoaSecureTradeView V = Trade->GetView();
-	auto DrawIcon = [this](UCanvasPanel* C, const FVector2D& P0, const FVector2D& Sz, const FAoaItemDefinition* Def)
+	// Fallback 2D apenas quando o item nao tem modelo 3D renderizavel.
+	auto DrawFallbackIcon = [this](const FVector2D& P0, const FVector2D& Sz, const FAoaItemDefinition* Def)
 	{
 		if (!Def || Def->IconTexture.IsEmpty()) { return; }
 		if (UTexture2D* Icon = LoadObject<UTexture2D>(nullptr, *Def->IconTexture))
@@ -178,24 +189,39 @@ void UAoaClassicTradeWidget::RebuildDynamic()
 			UImage* Img = WidgetTree->ConstructWidget<UImage>(UImage::StaticClass());
 			Img->SetBrushFromTexture(Icon, false);
 			Img->SetVisibility(ESlateVisibility::HitTestInvisible);
-			if (UCanvasPanelSlot* CS = C->AddChildToCanvas(Img)) { CS->SetPosition(P0 + FVector2D(1.f, 1.f)); CS->SetSize(Sz - FVector2D(2.f, 2.f)); }
+			if (UCanvasPanelSlot* CS = DynamicCanvas->AddChildToCanvas(Img)) { CS->SetPosition(P0 + FVector2D(1.f, 1.f)); CS->SetSize(Sz - FVector2D(2.f, 2.f)); }
 		}
+	};
+	auto AddCellPreview = [this, &DrawFallbackIcon](const FVector2D& P0, const FAoaItemDefinition* Def, const FAoaItemEnhancement& Enh) -> int32
+	{
+		const FVector2D CellSize(CellPx, CellPx);
+		const int32 PreviewIndex = Def
+			? ItemLayer.Add(WidgetTree, DynamicCanvas, P0 + FVector2D(1.f, 1.f), CellSize - FVector2D(2.f, 2.f), *Def, Enh, PreviewMaterials)
+			: INDEX_NONE;
+		if (PreviewIndex == INDEX_NONE) { DrawFallbackIcon(P0, CellSize, Def); }
+		return PreviewIndex;
 	};
 	// Minha oferta
 	for (int32 i = 0; i < V.MyItems.Num() && i < 64; ++i)
 	{
 		const FAoaSecureTradeOfferItem& It = V.MyItems[i];
 		const FVector2D P0(MyGridOrigin.X + (i % 8) * CellPx, MyGridOrigin.Y + (i / 8) * CellPx);
-		DrawIcon(DynamicCanvas, P0, FVector2D(CellPx, CellPx), FAoaItemRegistry::Find(It.DefinitionId));
+		FAoaItemEnhancement Enh;
+		if (Inventory) { if (const FAoaItemInstance* Inst = Inventory->FindById(It.InstanceId)) { Enh = Inst->Enhancement; } }
+		const int32 PreviewIndex = AddCellPreview(P0, FAoaItemRegistry::Find(It.DefinitionId), Enh);
 		UAoaClientButton* B = AoaClientUi::AddButton(WidgetTree, DynamicCanvas, TEXT(""), P0, FVector2D(CellPx, CellPx), [this, Id = It.InstanceId]() { if (Trade) { const FAoaSecureTradeResult R = Trade->RemoveMyItem(Id); SetFeedback(R.bSuccess ? R.Detail : FString::Printf(TEXT("Falha: %s"), *R.Detail), !R.bSuccess); } RefreshFromModel(); }, TEXT("row"), 1);
 		if (B) { B->SetVisibility(ESlateVisibility::Visible); }
+		ItemLayer.Attach(PreviewIndex, B);
 	}
-	// Oferta do parceiro
+	// Oferta do parceiro (botao transparente apenas para hover/tooltip da previa 3D)
 	for (int32 i = 0; i < V.PartnerItems.Num() && i < 64; ++i)
 	{
 		const FAoaSecurePartnerItem& It = V.PartnerItems[i];
 		const FVector2D P0(PartnerGridOrigin.X + (i % 8) * CellPx, PartnerGridOrigin.Y + (i / 8) * CellPx);
-		DrawIcon(DynamicCanvas, P0, FVector2D(CellPx, CellPx), FAoaItemRegistry::Find(It.DefinitionId));
+		const int32 PreviewIndex = AddCellPreview(P0, FAoaItemRegistry::Find(It.DefinitionId), FAoaItemEnhancement());
+		UAoaClientButton* PB = AoaClientUi::AddButton(WidgetTree, DynamicCanvas, TEXT(""), P0, FVector2D(CellPx, CellPx), []() {}, TEXT("row"), 1);
+		if (PB) { PB->SetVisibility(ESlateVisibility::Visible); }
+		ItemLayer.Attach(PreviewIndex, PB);
 	}
 	// Mochila: itens do inventario (faixa 8x2)
 	int32 BagIdx = 0;
@@ -208,9 +234,10 @@ void UAoaClassicTradeWidget::RebuildDynamic()
 			const FVector2D P0(BagOrigin.X + (BagIdx % 8) * CellPx, BagOrigin.Y + (BagIdx / 8) * CellPx);
 			const FAoaItemDefinition* Def = FAoaItemRegistry::Find(Inst.DefinitionId);
 			if (UTexture2D* Box = LoadLegacy(TEXT("newui_item_box"))) { AoaClientUi::AddImage(WidgetTree, DynamicCanvas, Box, P0, FVector2D(CellPx, CellPx)); }
-			DrawIcon(DynamicCanvas, P0, FVector2D(CellPx, CellPx), Def);
+			const int32 PreviewIndex = AddCellPreview(P0, Def, Inst.Enhancement);
 			UAoaClientButton* B = AoaClientUi::AddButton(WidgetTree, DynamicCanvas, TEXT(""), P0, FVector2D(CellPx, CellPx), [this, Id = Inst.InstanceId]() { if (Trade) { const FAoaSecureTradeResult R = Trade->AddMyItem(Id, 1); SetFeedback(R.bSuccess ? R.Detail : FString::Printf(TEXT("Falha: %s"), *R.Detail), !R.bSuccess); } RefreshFromModel(); }, TEXT("row"), 1);
 			if (B) { B->SetVisibility(ESlateVisibility::Visible); }
+			ItemLayer.Attach(PreviewIndex, B);
 			++BagIdx;
 		}
 	}

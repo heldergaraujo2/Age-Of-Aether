@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
 #include "Items/AoaItemTypes.h"
+#include "UI/AoaClassicItemLayer.h"
 #include "AoaClassicExpandedInventoryWidget.generated.h"
 
 class AAoaCharacter;
@@ -66,9 +67,12 @@ protected:
 	FString Feedback;
 	bool bFeedbackError = false;
 	FString SummaryString;
+	FString LastPanelRevision;
 	float TickAccum = 0.f;
 	FGuid SelectedInstanceId;
 	int32 LastRows = -1;
+	FAoaClassicItemLayer ItemLayer;
+	UPROPERTY(Transient) TArray<TObjectPtr<UMaterialInstanceDynamic>> PreviewMaterials;
 
 	UTexture2D* LoadTex(const FString& Path);
 	void BuildTree();

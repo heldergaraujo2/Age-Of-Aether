@@ -65,9 +65,13 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "SelectChar|Dev") void DevRetry();
 	UFUNCTION(BlueprintCallable, Category = "SelectChar|Dev") void DevBackToLogin();
 	UFUNCTION(BlueprintCallable, Category = "SelectChar|Dev") void DevSimulateDisconnect();
+	/** SC-01: fecha apenas o socket TCP real do GameClient (sem chamar HandleClientEvent) para testar queda real de rede. */
+	UFUNCTION(BlueprintCallable, Category = "SelectChar|Dev") void DevForceSocketDisconnect();
 	/** Dev/test: same action as the "Tentar novamente" button of the entry failure dialog. */
 	UFUNCTION(BlueprintCallable, Category = "SelectChar|Dev") void DevCloseModalAndRetryEntry();
 	UFUNCTION(BlueprintCallable, Category = "SelectChar|Dev") void DevSetFault(const FString& Fault);
+	/** SC-01G dev/test: confirms a class evolution tier on the in-process GameServer/DataServer projection. */
+	UFUNCTION(BlueprintCallable, Category = "SelectChar|Dev") bool DevSetServerClassTier(const FString& CharName, int32 Tier);
 	UFUNCTION(BlueprintCallable, Category = "SelectChar|Dev") void DevOpenCreate(int32 SeatIndex);
 	UFUNCTION(BlueprintCallable, Category = "SelectChar|Dev") void DevSubmitCreate(const FString& Name, int32 LobbyClass);
 	UFUNCTION(BlueprintCallable, Category = "SelectChar|Dev") void DevCancelCreate();
@@ -78,6 +82,12 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "SelectChar|Dev") bool DevIsSeatActorVisible(int32 SeatIndex) const;
 	UFUNCTION(BlueprintCallable, Category = "SelectChar|Dev") FString DevGetModalSummary() const;
 	UFUNCTION(BlueprintCallable, Category = "SelectChar|Dev") FString DevRotate(float Degrees);
+	UFUNCTION(BlueprintCallable, Category = "SelectChar|Dev") void DevPresentSlot(int32 SlotIndex);
+	UFUNCTION(BlueprintCallable, Category = "SelectChar|Dev") void DevSalute();
+	UFUNCTION(BlueprintCallable, Category = "SelectChar|Dev") void DevSpin360();
+	UFUNCTION(BlueprintCallable, Category = "SelectChar|Dev") void DevSetHoverRotation(bool bEnabled);
+	UFUNCTION(BlueprintCallable, Category = "SelectChar|Dev") FString DevGetPresentationSummary() const;
+	UFUNCTION(BlueprintCallable, Category = "SelectChar|Dev") FString DevGetMatteSummary() const;
 
 protected:
 	UPROPERTY() TObjectPtr<AAstrariumStage> Stage = nullptr;
@@ -96,6 +106,10 @@ protected:
 	bool bListReceived = false;
 	bool bPreviewsReceived = false;
 	bool bSkipPreviewsFault = false;
+	// SC-01G: asynchronous load of only the modular sets referenced by the current roster.
+	bool bWaitingModularAssets = false;
+	int32 PendingModularGeneration = -1;
+	TArray<FString> PendingModularPaths;
 	// Dev/test command-line automation for packaged T27/PIE validation (inactive without -AoaSelectAuto)
 	bool bAutoFlow = false;
 	int32 AutoSeat = 0;
@@ -108,6 +122,13 @@ protected:
 	double AutoConfirmStageTime = 0.0;
 	FString AutoCreateName;
 	int32 AutoCreateClass = 0;
+	// SC-01: captura automática de tela (dev/test) em qualquer resolução, ex.: -AoaSelectAutoShot=C:\...\shot.png [-AoaSelectAutoShotSeat=2]
+	FString AutoShotPath;
+	int32 AutoShotSeat = -1;
+	double AutoShotReadyAt = -1.0;
+	double AutoShotAt = -1.0;
+	bool bAutoShotSelectDone = false;
+	bool bAutoShotRequested = false;
 	uint8 LastLoggedAutoState = 255;
 	bool bWidgetInspectActive = false;
 	FString bWidgetInspectName;

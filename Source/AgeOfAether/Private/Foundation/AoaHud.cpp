@@ -1,4 +1,8 @@
 #include "Foundation/AoaHud.h"
+#include "Engine/Canvas.h"
+#include "EngineUtils.h"
+#include "Loot/AoaLootEntity.h"
+#include "InputCoreTypes.h"
 #include "Character/AoaCharacter.h"
 #include "Combat/AoaAttributeComponent.h"
 #include "Combat/AoaCombatComponent.h"
@@ -28,11 +32,30 @@ struct FAoaHudRegionNode
 
 // 26 nucleos originais do mundo aberto 10x10 km (centros do planejamento REV02, em cm; 1 km = 100.000 cm).
 const FAoaHudRegionNode GAoaHudRegions[] = {
-	// Aglomerado Aether (UE-CP-061): Lorencia + Devias + Noria + Dungeon + Tarkan encostados.
+	// X201-Fronteiras: 23 regioes de 25.600 cm em grade 5x5 (Lorencia em 500000,240000).
+	{ TEXT("Lorencia"), 500000.f, 240000.f },
+	{ TEXT("Dungeon"), 474400.f, 214400.f },
+	{ TEXT("Devias"), 500000.f, 214400.f },
 	{ TEXT("Noria"), 474400.f, 240000.f },
-	{ TEXT("Devias"), 500000.f, 265600.f },
-	{ TEXT("Dungeon"), 474400.f, 265600.f },
-	{ TEXT("Tarkan"), 525600.f, 240000.f },
+	{ TEXT("Lost Tower"), 525600.f, 214400.f },
+	{ TEXT("World6"), 474400.f, 291200.f },
+	{ TEXT("Arena"), 500000.f, 265600.f },
+	{ TEXT("Atlans"), 525600.f, 240000.f },
+	{ TEXT("Tarkan"), 551200.f, 240000.f },
+	{ TEXT("Devil Square"), 474400.f, 265600.f },
+	{ TEXT("Icarus"), 551200.f, 214400.f },
+	{ TEXT("Blood Castle"), 500000.f, 188800.f },
+	{ TEXT("Chaos Castle"), 525600.f, 291200.f },
+	{ TEXT("Kalima"), 525600.f, 265600.f },
+	{ TEXT("Valley of Loren"), 448800.f, 240000.f },
+	{ TEXT("Land of Trials"), 448800.f, 265600.f },
+	{ TEXT("Aida"), 448800.f, 214400.f },
+	{ TEXT("Crywolf"), 474400.f, 188800.f },
+	{ TEXT("Kanturu Ruinas"), 551200.f, 265600.f },
+	{ TEXT("Kanturu Reliquias"), 500000.f, 291200.f },
+	{ TEXT("Kanturu Camara"), 551200.f, 188800.f },
+	{ TEXT("World55"), 448800.f, 188800.f },
+	{ TEXT("World56"), 525600.f, 188800.f },
 	// Coordenadas legadas do planejamento REV02 (mantidas para compatibilidade de testes/HUD).
 	{ TEXT("Lorencia"), 500000.f, 240000.f },
 	{ TEXT("Noria"), 350000.f, 190000.f },
@@ -342,4 +365,38 @@ void AAoaHud::Tick(float DeltaSeconds)
 
 	LastSummary = FString::Printf(TEXT("%s | %s | %s | %s | %s | %s | %s | %s"), *Vitals, *Stats, *WalletLine, *ProgressLine, *TargetLine, *CombatStateLine, *PosLine, *SkillsLine);
 	++HudUpdateCount;
+}
+
+void AAoaHud::DrawHUD()
+{
+	Super::DrawHUD();
+	APlayerController* PC = GetOwningPlayerController();
+	if (!Canvas || !PC || !PC->GetPawn() || !GetWorld() || !PC->IsInputKeyDown(EKeys::LeftAlt)) { return; }
+	const FVector From = PC->GetPawn()->GetActorLocation();
+	TArray<FBox2D> Labels;
+	for (TActorIterator<AAoaLootEntity> It(GetWorld()); It && Labels.Num() < 32; ++It)
+	{
+		const FVector Pos = It->GetActorLocation();
+		if (It->bCollected || It->IsHidden() || It->ExpireAtSeconds <= GetWorld()->GetTimeSeconds() ||
+			FVector::DistSquared(From, Pos) > 1600.0 * 1600.0) { continue; }
+		FVector2D At;
+		if (!PC->ProjectWorldLocationToScreen(Pos + FVector(0., 0., 60.), At, true)) { continue; }
+		const FString Label = It->GetLootSummary();
+		float W = 0.f, H = 0.f;
+		GetTextSize(Label, W, H, nullptr, 1.f);
+		W += 14.f; H = FMath::Max(20.f, H + 6.f);
+		const float X = static_cast<float>(At.X) - W * 0.5f;
+		float Y = static_cast<float>(At.Y) - H;
+		if (X < 0.f || X + W > Canvas->SizeX || Y > Canvas->SizeY) { continue; }
+		for (int32 Row = 0; Row < 6 && Y > 0.f; ++Row, Y -= H + 2.f)
+		{
+			const FBox2D Rect(FVector2D(X, Y), FVector2D(X + W, Y + H));
+			if (Labels.ContainsByPredicate([&Rect](const FBox2D& B) { return B.Intersect(Rect); })) { continue; }
+			Labels.Add(Rect);
+			DrawRect(FLinearColor(0.006f, 0.008f, 0.012f, 0.86f), X, Y, W, H);
+			DrawText(Label, It->Enhancement.HasExcellent() ? FLinearColor(0.35f, 1.f, 0.65f) :
+				FLinearColor(1.f, 0.83f, 0.48f), X + 7.f, Y + 3.f);
+			break;
+		}
+	}
 }

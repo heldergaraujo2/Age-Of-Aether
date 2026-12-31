@@ -44,6 +44,12 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Lobby") bool IsEntryBootstrapActive() const { return bEntryBootstrap; }
 	/** Dev/test: changes an equipment row on the in-process GameServer to validate the map->selection equipment refresh. */
 	UFUNCTION(BlueprintCallable, Category = "Lobby") FString DevSetServerEquipment(const FString& CharName, int32 Row, int32 ItemId, int32 Level);
+	/** SC-01G dev/test: confirms a class evolution tier (0..3) on the in-process GameServer/DataServer projection. */
+	UFUNCTION(BlueprintCallable, Category = "Lobby") bool DevSetServerClassTier(const FString& CharName, int32 Tier);
+	/** SC-01G dev/test: triggers the real return-to-lobby flow from the world (save + Astrarium reload). */
+	UFUNCTION(BlueprintCallable, Category = "Lobby") void DevReturnToLobby();
+	/** Dev/test: forwards original quest commands (status/tier/prepare/accept/turnin/progress) to the world quest subsystem. */
+	UFUNCTION(BlueprintCallable, Category = "Lobby") FString DevQuestCommand(const FString& Command);
 
 protected:
 	bool bDemoKitAttempted = false;
@@ -58,6 +64,10 @@ protected:
 	int32 EntryAttempts = 0;
 	FString EntryFailure;
 	FString EntryBootstrapSummary;
+	// SC-01: movimento do pawn em jogo sincronizado com o GameServer (F3 13) quando a tile MU muda.
+	double NextMoveSyncTime = 0.0;
+	int32 LastMoveSyncX = -1;
+	int32 LastMoveSyncY = -1;
 
 	void StartPendingWorldEntry();
 	void HandleEntryClientEvent(EAoaGameClientEvent Event, int32 Result);

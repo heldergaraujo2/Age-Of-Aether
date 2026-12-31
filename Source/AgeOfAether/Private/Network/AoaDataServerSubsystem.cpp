@@ -1,4 +1,5 @@
 #include "Network/AoaDataServerSubsystem.h"
+#include "Network/AoaCharacterMirror.h"
 #include "Data/AoaGameDataSubsystem.h"
 #include "Items/AoaItemTypes.h"
 #include "Items/AoaItemRowCodec.h"
@@ -1334,7 +1335,11 @@ void UAoaDataServerSubsystem::HandlePacket(FTcpClient& Client, const uint8* P, i
 	case 0x0B: HandleNameChange(Client, P, Size); break;
 	case 0x1E: HandleCrywolfSync(Client, P, Size); break;
 	case 0x1F: HandleCrywolfInfo(Client, P, Size); break;
-	case 0x30: HandleCharInfoSave(P, Size); break;
+	case 0x30: HandleCharInfoSave(P, Size, false); break;
+	case AoaCharacterMirror::Head:
+		if (!Client.bServerRegistered || !AoaCharacterMirror::IsValidPacket(P, Size)) { ++CounterInvalid; break; }
+		HandleCharInfoSave(P, Size, true);
+		break;
 	case 0x31: HandleInventorySave(P, Size); break;
 	case 0x33: HandleOptionSave(P, Size); break;
 	case 0x34: HandleQuestGet(Client, P, Size); break;
@@ -1735,9 +1740,9 @@ void UAoaDataServerSubsystem::HandleNameChange(FTcpClient& Client, const uint8* 
 	++CounterNameChanges;
 }
 
-void UAoaDataServerSubsystem::HandleCharInfoSave(const uint8* P, int32 Size)
+void UAoaDataServerSubsystem::HandleCharInfoSave(const uint8* P, int32 Size, bool bMirror)
 {
-	if (Size < 4748) { ++CounterInvalid; return; }
+	if (Size < AoaCharacterMirror::PacketSize) { ++CounterInvalid; return; }
 	const FString AccountName = DsReadFixed(P + 6, 11);
 	const FString Name = DsReadFixed(P + 17, 11);
 	if (AccountName.IsEmpty() || Name.IsEmpty()) { ++CounterInvalid; return; }
@@ -1753,44 +1758,60 @@ void UAoaDataServerSubsystem::HandleCharInfoSave(const uint8* P, int32 Size)
 		NewC.Name = Name;
 		C = &Acc.Characters[Acc.Characters.Add(MoveTemp(NewC))];
 	}
-	C->Level = static_cast<int32>(DsReadLE16(P + 28));
-	C->Class = P[30];
-	C->LevelUpPoint = DsReadLE32(P + 32);
-	C->Experience = DsReadLE32(P + 36);
-	C->Money = DsReadLE32(P + 40);
-	C->Strength = static_cast<int32>(DsReadLE32(P + 44));
-	C->Dexterity = static_cast<int32>(DsReadLE32(P + 48));
-	C->Vitality = static_cast<int32>(DsReadLE32(P + 52));
-	C->Energy = static_cast<int32>(DsReadLE32(P + 56));
-	C->Leadership = static_cast<int32>(DsReadLE32(P + 60));
-	C->Life = DsReadLE32(P + 64);
-	C->MaxLife = DsReadLE32(P + 68);
-	C->Mana = DsReadLE32(P + 72);
-	C->MaxMana = DsReadLE32(P + 76);
-	C->BP = DsReadLE32(P + 80);
-	C->MaxBP = DsReadLE32(P + 84);
-	C->Shield = DsReadLE32(P + 88);
-	C->MaxShield = DsReadLE32(P + 92);
-	DsCopyBytes(C->Inventory, P, 96, DsInvSize);
-	DsCopyBytes(C->Skill, P, 4080, DsSkillSize);
-	C->Map = P[4260]; C->X = P[4261]; C->Y = P[4262]; C->Dir = P[4263];
-	C->PKCount = DsReadLE32(P + 4264);
-	C->PKLevel = DsReadLE32(P + 4268);
-	C->PKTime = DsReadLE32(P + 4272);
-	// Quest[50]: o espelho do GameServer nao carrega os bytes de quest; preserva o valor salvo quando o pacote vier zerado
-	bool bIncomingQuestAny = false;
-	for (int32 i = 0; i < DsQuestSize; ++i) { if (P[4276 + i] != 0) { bIncomingQuestAny = true; break; } }
-	if (bIncomingQuestAny || !bHadChar)
-	{
-		DsCopyBytes(C->Quest, P, 4276, DsQuestSize);
-	}
-	C->FruitAdd = DsReadLE16(P + 4326);
-	C->FruitSub = DsReadLE16(P + 4328);
-	DsCopyBytes(C->Effect, P, 4330, DsEffectSize);
-	C->ExtInventory = P[4746];
-	Acc.ExtWarehouse = P[4747];
+	ApplyCharacterFields(Acc, *C, P, bHadChar, bMirror);
 	SaveStore();
 	++CounterInfoSaves;
+}
+
+void UAoaDataServerSubsystem::ApplyCharacterFields(FDataAccount& Acc, FDataCharacter& C, const uint8* P, bool bHadChar, bool bMirror)
+{
+	C.Level = static_cast<int32>(DsReadLE16(P + 28));
+	C.Class = P[30];
+	C.Money = DsReadLE32(P + 40);
+	C.Map = P[4260]; C.X = P[4261]; C.Y = P[4262];
+	C.PKCount = DsReadLE32(P + 4264);
+	C.PKLevel = DsReadLE32(P + 4268);
+	C.PKTime = DsReadLE32(P + 4272);
+	if (!bMirror || (P[AoaCharacterMirror::FlagsOffset] & AoaCharacterMirror::HasInventory) != 0)
+	{
+		DsCopyBytes(C.Inventory, P, 96, DsInvSize);
+	}
+	else if (!bHadChar)
+	{
+		C.Inventory.Init(0xFF, DsInvSize);
+	}
+	if (!bMirror)
+	{
+		C.LevelUpPoint = DsReadLE32(P + 32);
+		C.Experience = DsReadLE32(P + 36);
+		C.Strength = static_cast<int32>(DsReadLE32(P + 44));
+		C.Dexterity = static_cast<int32>(DsReadLE32(P + 48));
+		C.Vitality = static_cast<int32>(DsReadLE32(P + 52));
+		C.Energy = static_cast<int32>(DsReadLE32(P + 56));
+		C.Leadership = static_cast<int32>(DsReadLE32(P + 60));
+		C.Life = DsReadLE32(P + 64);
+		C.MaxLife = DsReadLE32(P + 68);
+		C.Mana = DsReadLE32(P + 72);
+		C.MaxMana = DsReadLE32(P + 76);
+		C.BP = DsReadLE32(P + 80);
+		C.MaxBP = DsReadLE32(P + 84);
+		C.Shield = DsReadLE32(P + 88);
+		C.MaxShield = DsReadLE32(P + 92);
+		DsCopyBytes(C.Skill, P, 4080, DsSkillSize);
+		C.Dir = P[4263];
+		// Compatibilidade com o tratamento das quests nos saves completos anteriores.
+		bool bIncomingQuestAny = false;
+		for (int32 i = 0; i < DsQuestSize; ++i) { if (P[4276 + i] != 0) { bIncomingQuestAny = true; break; } }
+		if (bIncomingQuestAny || !bHadChar)
+		{
+			DsCopyBytes(C.Quest, P, 4276, DsQuestSize);
+		}
+		C.FruitAdd = DsReadLE16(P + 4326);
+		C.FruitSub = DsReadLE16(P + 4328);
+		DsCopyBytes(C.Effect, P, 4330, DsEffectSize);
+	}
+	C.ExtInventory = P[4746];
+	Acc.ExtWarehouse = P[4747];
 }
 
 void UAoaDataServerSubsystem::HandleInventorySave(const uint8* P, int32 Size)
@@ -2012,6 +2033,33 @@ FString UAoaDataServerSubsystem::GetQuestSummary(const FString& Account, const F
 	return FString::Printf(TEXT("quest account=%s char=%s questHex=%s | states=[%d,%d,%d,%d,%d,%d,%d] tier=%d hero=%d combo=%d points=%u kills={409:%d 410:%d 411:%d 412:%d}"),
 		*Account, *Name, *DsToHex(Q), S0, S1, S2, S3, S4, S5, S6, Tier, Hero, Combo, Points,
 		Q.Num() > 14 ? Q[14] : 0, Q.Num() > 15 ? Q[15] : 0, Q.Num() > 16 ? Q[16] : 0, Q.Num() > 17 ? Q[17] : 0);
+}
+
+int32 UAoaDataServerSubsystem::GetConfirmedClassTier(const FString& Account, const FString& Name) const
+{
+	const FDataAccount* Acc = FindAccount(Account);
+	const FDataCharacter* C = Acc ? FindCharacter(*Acc, Name) : nullptr;
+	if (!C || C->Quest.Num() <= 7) { return -1; }
+	return static_cast<int32>(C->Quest[7]);
+}
+
+bool UAoaDataServerSubsystem::DevSetConfirmedClassTier(const FString& CharName, int32 Tier)
+{
+	for (FDataAccount& Acc : Accounts)
+	{
+		for (FDataCharacter& C : Acc.Characters)
+		{
+			if (C.Name.Equals(CharName, ESearchCase::IgnoreCase))
+			{
+				if (C.Quest.Num() < 8) { C.Quest.Init(0, 50); }
+				C.Quest[7] = static_cast<uint8>(FMath::Clamp(Tier, 0, 255));
+				SaveStore();
+				UE_LOG(LogTemp, Log, TEXT("AgeOfAether[DataServer]: class_tier confirmado (dev) char=%s conta=%s tier=%d"), *C.Name, *Acc.Account, C.Quest[7]);
+				return true;
+			}
+		}
+	}
+	return false;
 }
 
 FString UAoaDataServerSubsystem::GetInventorySummary(const FString& Account, const FString& Name) const

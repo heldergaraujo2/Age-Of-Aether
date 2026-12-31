@@ -147,6 +147,8 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Rewards")
 	void GrantRewardsOnce();
 
+	AAoaCharacter* GetRewardPlayer() const;
+
 	/** Evento de morte (para U08 gerar loot e U09 conceder XP uma unica vez). */
 	FOnAoaEnemyDied OnEnemyDied;
 
@@ -305,6 +307,8 @@ protected:
 
 	// ---- Helpers IA
 	AAoaCharacter* FindPlayer() const;
+	AAoaCharacter* ResolveRewardPlayer() const;
+	TWeakObjectPtr<AAoaCharacter> RewardPlayer;
 	void SetAIState(EAoaAIState NewState);
 	void TickAI(float DeltaSeconds);
 	void StartAttack(AActor* Target);

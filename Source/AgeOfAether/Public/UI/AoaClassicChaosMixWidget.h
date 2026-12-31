@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
+#include "UI/AoaClassicItemLayer.h"
 #include "AoaClassicChaosMixWidget.generated.h"
 
 class AAoaCharacter;
@@ -22,6 +23,7 @@ public:
 	static constexpr float DesignHeight = 720.f;
 
 	virtual void NativeOnInitialized() override;
+	virtual void NativeDestruct() override;
 	virtual void NativeTick(const FGeometry& InGeometry, float InDeltaTime) override;
 	virtual FReply NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent) override;
 
@@ -79,7 +81,10 @@ protected:
 	FString EnhanceSummaryString;
 	bool bEnhanceMode = false;
 	int32 EnhanceSelected = 0;
+	FString LastPanelRevision;
 	float TickAccum = 0.f;
+	FAoaClassicItemLayer ItemLayer;
+	UPROPERTY(Transient) TArray<TObjectPtr<UMaterialInstanceDynamic>> PreviewMaterials;
 
 	static constexpr int32 PerPage = 6;
 	static constexpr int32 MaxBoxSize = 8;

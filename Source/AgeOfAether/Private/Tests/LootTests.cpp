@@ -15,6 +15,10 @@
 #include "Items/AoaItemTypes.h"
 #include "Loot/AoaLootEntity.h"
 #include "Loot/AoaLootManager.h"
+#include "World/AoaMonsterSpawner.h"
+#include "World/AoaMonsterDefinition.h"
+#include "World/AoaMixTransaction.h"
+#include "Progression/AoaProgressionComponent.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
 
@@ -37,10 +41,11 @@ namespace
 			World->AddToRoot();
 			World->InitializeActorsForPlay(FURL());
 			World->GetWorldSettings()->NotifyBeginPlay();
-			Manager = World->SpawnActor<AAoaLootManager>(FVector::ZeroVector, FRotator::ZeroRotator);
+			Manager = AAoaLootManager::EnsureForWorld(World);
 			Player = World->SpawnActor<AAoaCharacter>(FVector(0.f, 0.f, 0.f), FRotator::ZeroRotator);
 			Enemy = World->SpawnActor<AAoaEnemyActor>(FVector(150.f, 0.f, 0.f), FRotator::ZeroRotator);
-			if (Manager) { Manager->bAutoCleanup = false; }
+			// Estes testes usam GenerateLootForEnemy explicitamente e um relogio sintetico.
+			if (Manager) { Manager->bAutoCleanup = false; Manager->bAutoLootOnEnemyDeath = false; }
 			OwnerId = Player ? Player->GetPlayerId() : FGuid::NewGuid();
 			if (!OwnerId.IsValid()) { OwnerId = FGuid::NewGuid(); }
 		}
@@ -559,6 +564,180 @@ bool FAoaLoot10Cycle::RunTest(const FString&)
 
 	AddInfo(TEXT("LOOT-10 resumo: saldo=235 ouro; ATQ=18 DEF=9 MaxHP=115; mana=") + FString::FromInt(Attr->GetCurrentMana()) + TEXT("/60; loot ativo=") + FString::FromInt(F.Manager->GetActiveLootCount()));
 	AddInfo(FString::Printf(TEXT("LOOT-10 inventario final: %s"), *Inv->DebugDump().Replace(TEXT("\n"), TEXT(" | "))));
+	F.End();
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAoaLoot11Credit, "AgeOfAether.Loot.LOOT11_KillingSource",
+	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::ProductFilter)
+bool FAoaLoot11Credit::RunTest(const FString&)
+{
+	FLootFixture F;
+	if (!F.Player || !F.Manager || !F.Enemy || !F.GetInv()) { F.End(); return false; }
+	TestTrue(TEXT("reutiliza o gerenciador existente"), AAoaLootManager::EnsureForWorld(F.World) == F.Manager);
+	F.Manager->bAutoLootOnEnemyDeath = true;
+	AAoaCharacter* Killer = F.World->SpawnActor<AAoaCharacter>(FVector(600.f, 0.f, 0.f), FRotator::ZeroRotator);
+	if (!Killer || !Killer->GetInventory()) { F.End(); return false; }
+
+	// O primeiro personagem esta mais proximo, mas o segundo acertou o golpe letal.
+	F.Enemy->GetAttributes()->ApplyIncomingDamage(100000, FAoaCombatParams(), Killer);
+	TestTrue(TEXT("credito do golpe e do atacante"), F.Enemy->GetRewardPlayer() == Killer);
+	const int32 Drops = F.Manager->GetActiveLootCount();
+	TestTrue(TEXT("spawn e morte no mesmo frame geram loot"), Drops > 0);
+	F.Enemy->OnEnemyDied.Broadcast(F.Enemy);
+	TestEqual(TEXT("evento repetido nao duplica loot"), F.Manager->GetActiveLootCount(), Drops);
+	if (Drops > 0)
+	{
+		AAoaLootEntity* Item = F.Manager->GetActiveLoot()[0].Get();
+		TestTrue(TEXT("loot atribuido ao atacante"), Item->OwnerId == Killer->GetPlayerId());
+		const FVector Here = Item->GetActorLocation();
+		const double Now = F.World->GetTimeSeconds();
+		TestNull(TEXT("F12 do outro jogador ignora o loot"), F.Manager->FindForCollection(Here, F.OwnerId, Now, *F.GetInv()));
+		TestFalse(TEXT("dono vazio nao libera o loot"), F.Manager->TryCollect(Item, F.GetInv(), Here, FGuid(), Now).bSuccess);
+		TestFalse(TEXT("inventario de outro dono nao pode receber"), F.Manager->TryCollect(Item, F.GetInv(), Here, Killer->GetPlayerId(), Now).bSuccess);
+		Killer->SetActorLocation(Here);
+		TestTrue(TEXT("dono recebe o item"), F.Manager->TryCollect(Item, Killer->GetInventory(), Here, Killer->GetPlayerId(), Now).bSuccess);
+		F.Manager->CleanupExpired(Item->ExpireAtSeconds + 61.0);
+		TestFalse(TEXT("ator coletado liberado depois da janela de replay"), IsValid(Item));
+	}
+	AAoaEnemyActor* Next = F.SpawnEnemy(FVector(0.f, 450.f, 0.f));
+	if (!Next) { F.End(); return false; }
+	Next->GetAttributes()->ApplyFinalDamageFrom(100000, F.Player);
+	TestTrue(TEXT("dano direto tambem registra o autor"), Next->GetRewardPlayer() == F.Player);
+	F.End();
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAoaLoot12Filter, "AgeOfAether.Loot.LOOT12_PickupFilter",
+	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::ProductFilter)
+bool FAoaLoot12Filter::RunTest(const FString&)
+{
+	FLootFixture F;
+	if (!F.Player || !F.Manager || !F.Enemy || !F.GetInv()) { F.End(); return false; }
+	const FVector Here = F.Player->GetActorLocation();
+	F.Kill(F.Enemy);
+	const auto Foreign = F.Manager->GenerateLootForEnemy(F.Enemy, FGuid::NewGuid(), 1.0);
+	AAoaEnemyActor* Other = F.SpawnEnemy(FVector(0.f, 400.f, 0.f));
+	if (!Other || Foreign.Num() == 0) { F.End(); return false; }
+	F.Kill(Other);
+	const auto Own = F.Manager->GenerateLootForEnemy(Other, F.OwnerId, 2.0);
+	if (Own.Num() == 0) { F.End(); return false; }
+	for (AAoaLootEntity* E : Foreign) { E->SetActorLocation(Here); }
+	for (AAoaLootEntity* E : Own) { E->SetActorLocation(Here + FVector(100.f, 0.f, 0.f)); }
+	auto Find = [&](double Time) { return F.Manager->FindForCollection(Here, F.OwnerId, Time, *F.GetInv()); };
+	TestTrue(TEXT("item alheio mais perto nao oculta o proprio"), Own.Contains(Find(3.0)));
+	TestNull(TEXT("expirado ignorado antes da limpeza"), Find(Own[0]->ExpireAtSeconds));
+	for (AAoaLootEntity* E : Own) { E->SetActorLocation(Here + FVector(1000.f, 0.f, 0.f)); }
+	TestNull(TEXT("item fora de alcance ignorado"), Find(4.0));
+	F.End();
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAoaLoot13Spawn, "AgeOfAether.Loot.LOOT13_RespawnLifecycle",
+	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::ProductFilter)
+bool FAoaLoot13Spawn::RunTest(const FString&)
+{
+	FLootFixture F;
+	if (!F.Player || !F.Manager || !F.Player->GetProgression()) { F.End(); return false; }
+	AAoaMonsterSpawner* Spawner = F.World->SpawnActor<AAoaMonsterSpawner>(FVector(800.f, 0.f, 0.f), FRotator::ZeroRotator);
+	if (!Spawner) { F.End(); return false; }
+	Spawner->MonsterDefinition = NewObject<UAoaMonsterDefinition>(Spawner);
+	Spawner->MonsterDefinition->XP = 15;
+	Spawner->Tags.AddUnique(TEXT("AoaOrigSpawn"));
+	Spawner->SpawnSeed = 9876;
+	Spawner->MaxAlive = 1;
+	AAoaEnemyActor* First = Spawner->SpawnOne();
+	if (!First) { F.End(); return false; }
+	const int64 XP = F.Player->GetProgression()->GetTotalXP();
+	First->GetAttributes()->ApplyFinalDamageFrom(100000, F.Player);
+	const int64 Earned = F.Player->GetProgression()->GetTotalXP();
+	TestTrue(TEXT("abatimento concede XP"), Earned > XP);
+	First->OnEnemyDied.Broadcast(First);
+	First->GrantRewardsOnce();
+	TestEqual(TEXT("XP uma vez"), F.Player->GetProgression()->GetTotalXP(), Earned);
+	TestEqual(TEXT("uma vaga de respawn"), Spawner->GetPendingRespawns(), 1);
+	TestTrue(TEXT("cadaver agenda a propria remocao"), First->GetLifeSpan() > 0.f);
+	AAoaEnemyActor* Second = Spawner->SpawnOne();
+	if (!Second) { F.End(); return false; }
+	TestTrue(TEXT("novo inimigo herda tag usada no warp"), Second->ActorHasTag(TEXT("AoaOrigSpawn")));
+	TestTrue(TEXT("novo nascimento muda a seed do loot"), Second->LootSeed != First->LootSeed);
+	F.End();
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAoaLoot14Options, "AgeOfAether.Loot.LOOT14_EnhancedDrop",
+	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::ProductFilter)
+bool FAoaLoot14Options::RunTest(const FString&)
+{
+	FLootFixture F;
+	if (!F.Player || !F.Manager || !F.GetInv()) { F.End(); return false; }
+	FGuid Sword;
+	FAoaItemEnhancement Mods;
+	Mods.UpgradeLevel = 13;
+	Mods.Luck = 1;
+	Mods.Excellent = 3;
+	Mods.EnsureSockets();
+	Mods.SocketOptions[2] = 12;
+	const FVector Here = F.Player->GetActorLocation();
+	TestTrue(TEXT("adiciona espada +13"), F.GetInv()->TryAddEx(TEXT("aoa.espada.aco"), Mods, -1, -1, &Sword).bSuccess);
+	const auto Drop = F.Manager->TryDiscard(F.GetInv(), Sword, 1, Here, F.OwnerId, 2.0);
+	TestTrue(TEXT("descarta"), Drop.bSuccess);
+	AAoaLootEntity* Entity = nullptr;
+	for (AAoaLootEntity* Candidate : F.Manager->GetActiveLoot())
+	{
+		if (Candidate && Candidate->LootId == Drop.LootId) { Entity = Candidate; break; }
+	}
+	if (!Entity) { F.End(); return false; }
+	const auto Pick = F.Manager->TryCollect(Entity, F.GetInv(), Here, F.OwnerId, 3.0);
+	TestTrue(TEXT("coleta"), Pick.bSuccess);
+	const auto* Item = Pick.InstanceIds.Num() == 1 ? F.GetInv()->FindById(Pick.InstanceIds[0]) : nullptr;
+	TestTrue(TEXT("preserva opcoes e socket"), Item && Item->Enhancement.UpgradeLevel == 13 &&
+		Item->Enhancement.Luck == 1 && Item->Enhancement.Excellent == 3 && Item->Enhancement.GetSocket(2) == 12);
+	F.End();
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAoaMixAtomic, "AgeOfAether.Economy.MixDraft",
+	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::ProductFilter)
+bool FAoaMixAtomic::RunTest(const FString&)
+{
+	FLootFixture F;
+	if (!F.Player || !F.GetInv() || !F.Player->GetWallet()) { F.End(); return false; }
+	auto* Inv = F.GetInv();
+	auto* Wallet = F.Player->GetWallet();
+	TestTrue(TEXT("carteira"), Wallet->TryCredit(20));
+	const int64 Start = Wallet->GetBalance();
+	FGuid Piece;
+	TestTrue(TEXT("ingrediente"), Inv->TryAdd(TEXT("aoa.frag.ardosia"), 1, 0, 0, Piece).bSuccess);
+	auto* Draft = AoaMixTransaction::Draft(*Inv);
+	TestTrue(TEXT("consome no rascunho"), Draft->TryRemove(Piece, 1).bSuccess);
+	TestFalse(TEXT("recusa sem saldo"), AoaMixTransaction::Commit(*Inv, *Draft, Wallet, Start + 1));
+	TestTrue(TEXT("inventario e saldo intactos"), Inv->FindById(Piece) && Wallet->GetBalance() == Start);
+	TestTrue(TEXT("confirma"), AoaMixTransaction::Commit(*Inv, *Draft, Wallet, 20));
+	TestTrue(TEXT("debita uma vez"), !Inv->FindById(Piece) && Wallet->GetBalance() == Start - 20);
+	F.End();
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAoaAssignedStats, "AgeOfAether.Progression.AssignedStats",
+	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::ProductFilter)
+bool FAoaAssignedStats::RunTest(const FString&)
+{
+	FLootFixture F;
+	if (!F.Player || !F.Player->GetAttributes()) { F.End(); return false; }
+	F.Player->SetCharacterClassIndex(1);
+	F.Player->RestoreCharacterLevel(1);
+	TestFalse(TEXT("sem saldo"), F.Player->SpendLevelPoint(0));
+	F.Player->RestoreCharacterLevel(2);
+	const int32 Budget = F.Player->GetLevelPointBudget();
+	const int32 Base = F.Player->GetEffectivePrimaryStats().Strength;
+	TestFalse(TEXT("comando exclusivo de DL"), F.Player->SpendLevelPoint(4));
+	for (int32 Index = 0; Index < Budget; ++Index) { TestTrue(TEXT("gasta um ponto"), F.Player->SpendLevelPoint(0)); }
+	TestFalse(TEXT("nao excede saldo"), F.Player->SpendLevelPoint(1));
+	TestEqual(TEXT("forca efetiva"), F.Player->GetEffectivePrimaryStats().Strength, Base + Budget);
+	F.Player->SetCharacterClassIndex(6);
+	TestEqual(TEXT("RF"), F.Player->GetCharacterClassCode(), FString(TEXT("RF")));
+	TestEqual(TEXT("limpa ao mudar de classe"), F.Player->GetAvailableLevelPoints(), F.Player->GetLevelPointBudget());
 	F.End();
 	return true;
 }

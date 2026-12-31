@@ -50,6 +50,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Network|DataServer") FString GetAccountDetail(const FString& Account) const;
 	UFUNCTION(BlueprintCallable, Category = "Network|DataServer") FString GetWarehouseSummary(const FString& Account) const;
 	UFUNCTION(BlueprintCallable, Category = "Network|DataServer") FString GetQuestSummary(const FString& Account, const FString& Name) const;
+	/** SC-01G: server-confirmed evolution tier stored in Quest[7] (raw 0..255), or -1 when the character is absent. */
+	UFUNCTION(BlueprintCallable, Category = "Network|DataServer") int32 GetConfirmedClassTier(const FString& Account, const FString& Name) const;
+	/** SC-01G dev/test: sets Quest[7] for a character found by name (local validation only). */
+	UFUNCTION(BlueprintCallable, Category = "Network|DataServer") bool DevSetConfirmedClassTier(const FString& CharName, int32 Tier);
 	UFUNCTION(BlueprintCallable, Category = "Network|DataServer") FString GetInventorySummary(const FString& Account, const FString& Name) const;
 	UFUNCTION(BlueprintCallable, Category = "Network|DataServer") FString GetWarehouseItemsSummary(const FString& Account, int32 Number) const;
 	UFUNCTION(BlueprintCallable, Category = "Network|DataServer") FString GetTradeXSummary(const FString& Account) const;
@@ -182,7 +186,9 @@ private:
 	void HandlePetItemInfo(FTcpClient& Client, const uint8* P, int32 Size);
 	void HandleNameCheck(FTcpClient& Client, const uint8* P, int32 Size);
 	void HandleNameChange(FTcpClient& Client, const uint8* P, int32 Size);
-	void HandleCharInfoSave(const uint8* P, int32 Size);
+	friend class FAoaCharacterMirrorTest;
+	static void ApplyCharacterFields(FDataAccount& Acc, FDataCharacter& C, const uint8* P, bool bHadChar, bool bMirror);
+	void HandleCharInfoSave(const uint8* P, int32 Size, bool bMirror);
 	void HandleInventorySave(const uint8* P, int32 Size);
 	void HandleOptionSave(const uint8* P, int32 Size);
 	void HandleWarehouseGet(FTcpClient& Client, const uint8* P, int32 Size);

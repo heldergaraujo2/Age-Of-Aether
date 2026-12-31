@@ -76,15 +76,15 @@ namespace AoaClientUi
 		{
 			// linha de lista: normal transparente, hover linha_selecao, pressed linha_selecionada
 			FSlateBrush None; None.DrawAs = ESlateBrushDrawType::NoDrawType;
-			FSlateBrush Hover = MakeBrush(LoadCI(TEXT("linha_selecao")), FVector2D(303.f, 83.f), FLinearColor(1.f, 1.f, 1.f, 0.92f));
-			FSlateBrush Pressed = MakeBrush(LoadCI(TEXT("linha_selecionada")), FVector2D(532.f, 114.f));
+			FSlateColorBrush Hover(FLinearColor(0.17f,0.125f,0.054f,0.42f));
+			FSlateColorBrush Pressed(FLinearColor(0.25f,0.19f,0.08f,0.68f));
 			Style.SetNormal(None); Style.SetHovered(Hover); Style.SetPressed(Pressed); Style.SetDisabled(None);
 			Style.SetNormalPadding(FMargin(0.f)); Style.SetPressedPadding(FMargin(0.f));
 		}
 		else if (Kind == TEXT("row_active"))
 		{
-			FSlateBrush Selected = MakeBrush(LoadCI(TEXT("linha_selecionada")), FVector2D(532.f, 114.f));
-			FSlateBrush Hover = MakeBrush(LoadCI(TEXT("linha_selecao")), FVector2D(303.f, 83.f));
+			FSlateColorBrush Selected(FLinearColor(0.17f,0.11f,0.036f,0.8f));
+			FSlateColorBrush Hover(FLinearColor(0.17f,0.125f,0.054f,0.42f));
 			Style.SetNormal(Selected); Style.SetHovered(Hover); Style.SetPressed(Selected); Style.SetDisabled(Selected);
 			Style.SetNormalPadding(FMargin(0.f)); Style.SetPressedPadding(FMargin(0.f));
 		}
@@ -110,7 +110,7 @@ namespace AoaClientUi
 			Style.SetHovered(MakeBrush(LoadCI(TEXT("aba_hover")), FVector2D(354.f, 90.f)));
 			Style.SetPressed(MakeBrush(LoadCI(TEXT("aba_pressionado")), FVector2D(354.f, 90.f)));
 			Style.SetDisabled(MakeBrush(LoadCI(TEXT("aba_desabilitado")), FVector2D(354.f, 90.f)));
-			Style.SetNormalPadding(FMargin(0.f)); Style.SetPressedPadding(FMargin(1.f, 1.f));
+			Style.SetNormalPadding(FMargin(0.f)); Style.SetPressedPadding(FMargin(0.f));
 		}
 		Btn->SetStyle(Style);
 		Btn->SetBackgroundColor(FLinearColor::White);
@@ -151,7 +151,8 @@ namespace AoaClientUi
 		T->SetColorAndOpacity(FSlateColor(Color));
 		T->SetFont(FCoreStyle::GetDefaultFontStyle(bBold ? TEXT("Bold") : TEXT("Regular"), FontSize));
 		T->SetJustification(Align);
-		T->SetAutoWrapText(bWrap);
+		T->SetAutoWrapText(false);
+		if (bWrap) { T->SetWrapTextAt(static_cast<float>(Size.X)); }
 		if (bShadow)
 		{
 			T->SetShadowOffset(FVector2D(1.5f, 1.5f));
@@ -253,6 +254,7 @@ namespace AoaClientUi
 		case 2: return TEXT("Fairy Elf");
 		case 3: return TEXT("Magic Gladiator");
 		case 4: return TEXT("Dark Lord");
+		case 6: return TEXT("Rage Fighter");
 		default: return TEXT("Summoner");
 		}
 	}
@@ -266,6 +268,7 @@ namespace AoaClientUi
 		case 2: return TEXT("Arqueira agil, precisa e abencoada pela natureza.");
 		case 3: return TEXT("Combatente hibrido que usa espada e magia.");
 		case 4: return TEXT("Lider de guilda com forca e comandos de grupo.");
+		case 6: return TEXT("Lutador de curta distancia, especialista em ataques fisicos.");
 		default: return TEXT("Invocadora que domina espiritos e maldicoes.");
 		}
 	}
@@ -283,5 +286,5 @@ namespace AoaClientUi
 		}
 	}
 
-	int32 ClassCount() { return 6; }
+	int32 ClassCount() { return 7; }
 }

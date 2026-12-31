@@ -158,8 +158,8 @@ bool FAoaCons02MonsterNpcLoot::RunTest(const FString&)
 		TestNotNull(TEXT("estoque do comerciante"), Merchant->GetMerchant());
 		if (Merchant->GetMerchant())
 		{
-			TestTrue(TEXT("loja vende peitoral 102"), Merchant->GetMerchant()->GetStock(TEXT("aoa.set102.peitoral")) > 0);
-			TestTrue(TEXT("loja vende asas 102"), Merchant->GetMerchant()->GetStock(TEXT("aoa.set102.asas")) > 0);
+			TestTrue(TEXT("loja vende peitoral 102"), Merchant->GetMerchant()->GetStock(TEXT("aoa.set102.peitoral")) == -1);
+			TestTrue(TEXT("loja vende asas 102"), Merchant->GetMerchant()->GetStock(TEXT("aoa.set102.asas")) == -1);
 		}
 	}
 

@@ -18,6 +18,9 @@ class UAoaProgressionComponent : public UActorComponent
 	GENERATED_BODY()
 
 public:
+	// Mesmo intervalo de inteiros exatos aceito pelo leitor de JSON local.
+	static constexpr int64 MaxStoredXP = 9000000000000000LL;
+
 	UAoaProgressionComponent();
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Progression")
@@ -53,7 +56,7 @@ public:
 	int32 GetCurrentXP() const { return XPInLevel; }
 
 	UFUNCTION(BlueprintCallable, Category = "Progression")
-	int32 GetTotalXP() const { return TotalXP; }
+	int64 GetTotalXP() const { return TotalXP; }
 
 	UFUNCTION(BlueprintCallable, Category = "Progression")
 	int32 GetXPToNext() const { return GetXPForLevel(Level); }
@@ -83,7 +86,7 @@ public:
 	void ResetProgression();
 
 	/** U12: restaura progresso persistido exatamente (sem disparar OnLevelUp). */
-	void RestoreProgress(int32 InLevel, int32 InXPInLevel, int32 InTotalXP);
+	void RestoreProgress(int32 InLevel, int32 InXPInLevel, int64 InTotalXP);
 
 	FOnAoaLevelUp OnLevelUp;
 	FOnAoaXPChanged OnXPChanged;
@@ -91,5 +94,6 @@ public:
 protected:
 	int32 Level = 1;
 	int32 XPInLevel = 0;
-	int32 TotalXP = 0;
+	int64 TotalXP = 0;
+	int32 EffectiveLevelCap() const;
 };

@@ -1,4 +1,6 @@
 #include "SelectChar/AoaSelectCharWidget.h"
+#include "Character/AoaVisualCatalog.h"
+#include "Engine/Texture2D.h"
 #include "UI/AoaClientUiStyle.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/CanvasPanel.h"
@@ -12,11 +14,14 @@
 
 namespace
 {
-	const FLinearColor KGold(0.97f, 0.82f, 0.48f, 1.f);
-	const FLinearColor KIvory(0.93f, 0.90f, 0.82f, 1.f);
-	const FLinearColor KLabel(0.72f, 0.69f, 0.62f, 1.f);
-	const FLinearColor KErr(1.0f, 0.48f, 0.34f, 1.f);
-	const FLinearColor KOk(0.52f, 0.92f, 0.58f, 1.f);
+	// SC-01F (Edicao fosca): carvao, linho e vinho (sem dourado cromado) apenas no SelectChar.
+	const FLinearColor KGold(0.61f, 0.55f, 0.456f, 1.f);      // Linho (destaque fosco)
+	const FLinearColor KIvory(0.84f, 0.81f, 0.74f, 1.f);      // Marfim fosco
+	const FLinearColor KLabel(0.56f, 0.53f, 0.48f, 1.f);
+	const FLinearColor KErr(0.82f, 0.38f, 0.34f, 1.f);        // Vinho claro legivel
+	const FLinearColor KOk(0.52f, 0.74f, 0.56f, 1.f);
+	const FLinearColor KCharcoal(0.006f, 0.009f, 0.012f, 1.f);
+	const FLinearColor KWine(0.16f, 0.037f, 0.034f, 1.f);
 
 	static FString LobbyClassName(int32 LobbyClassIndex)
 	{
@@ -27,8 +32,24 @@ namespace
 		case 2: return TEXT("Fairy Elf");
 		case 3: return TEXT("Magic Gladiator");
 		case 4: return TEXT("Dark Lord");
+		case 6: return TEXT("Rage Fighter");
 		default: return TEXT("Summoner");
 		}
+	}
+
+	// SC-01F: modal SelectChar fosco (carvao/linho/vinho) sem alterar o estilo compartilhado do restante do jogo.
+	static void AddMattePanel(UWidgetTree* Tree, UCanvasPanel* Canvas, const FVector2D& Pos, const FVector2D& Size)
+	{
+		AoaClientUi::AddRect(Tree, Canvas, Pos - FVector2D(2.f, 2.f), Size + FVector2D(4.f, 4.f), FLinearColor(0.246f, 0.256f, 0.24f, 0.9f));
+		AoaClientUi::AddRect(Tree, Canvas, Pos, Size, FLinearColor(0.006f, 0.009f, 0.012f, 0.96f));
+		AoaClientUi::AddRect(Tree, Canvas, Pos, FVector2D(Size.X, 2.f), FLinearColor(0.61f, 0.55f, 0.456f, 0.75f));
+		AoaClientUi::AddRect(Tree, Canvas, Pos + FVector2D(0.f, Size.Y - 2.f), FVector2D(Size.X, 2.f), FLinearColor(0.16f, 0.037f, 0.034f, 0.95f));
+	}
+	static UAoaClientButton* AddMatteButton(UWidgetTree* Tree, UCanvasPanel* Canvas, const FString& Label, const FVector2D& Pos, const FVector2D& Size, TFunction<void()> Action, int32 FontSize, const FLinearColor& TextColor)
+	{
+		UAoaClientButton* Btn = AoaClientUi::AddButton(Tree, Canvas, Label, Pos, Size, MoveTemp(Action), TEXT("aba"), FontSize, TextColor);
+		if (Btn) { Btn->SetBackgroundColor(FLinearColor(0.45f, 0.22f, 0.30f, 1.f)); }
+		return Btn;
 	}
 
 	static int32 LobbyToServerClass(int32 LobbyClassIndex)
@@ -93,8 +114,8 @@ void UAoaSelectCharWidget::BuildRoot()
 	ModalLayer = AddLayer(TEXT("SelectModalLayer"));
 
 	AccountText = AoaClientUi::AddText(WidgetTree, PersistentLayer, FString(), FVector2D(180.f, 16.f), FVector2D(420.f, 26.f), KLabel, 12, false, ETextJustify::Left, false);
-	PersistentBackButton = AoaClientUi::AddButton(WidgetTree, PersistentLayer, TEXT("< Voltar ao login"), FVector2D(20.f, 14.f), FVector2D(150.f, 34.f), [this]() { if (BackCallback) { BackCallback(); } }, TEXT("aba"), 12, KIvory);
-	PersistentDeleteButton = AoaClientUi::AddButton(WidgetTree, PersistentLayer, TEXT("Excluir"), FVector2D(1090.f, 14.f), FVector2D(160.f, 34.f), [this]() { if (DeleteCallback) { DeleteCallback(); } }, TEXT("aba"), 12, KErr);
+	PersistentBackButton = AddMatteButton(WidgetTree, PersistentLayer, TEXT("< Voltar ao login"), FVector2D(20.f, 14.f), FVector2D(150.f, 34.f), [this]() { if (BackCallback) { BackCallback(); } }, 12, KIvory);
+	PersistentDeleteButton = AddMatteButton(WidgetTree, PersistentLayer, TEXT("Excluir"), FVector2D(20.f, 56.f), FVector2D(150.f, 34.f), [this]() { if (DeleteCallback) { DeleteCallback(); } }, 12, KErr);
 	PersistentDeleteButton->SetVisibility(ESlateVisibility::Collapsed);
 	bBuilt = true;
 }
@@ -152,7 +173,7 @@ void UAoaSelectCharWidget::ShowLoading(const FString& Message)
 	ModalMode = EModalMode::Loading;
 	ModalSummary = FString::Printf(TEXT("mode=Loading msg=%s"), *Message);
 	AddModalDim(0.18f);
-	AoaClientUi::AddPanel(WidgetTree, ModalLayer, FVector2D(440.f, 620.f), FVector2D(400.f, 64.f), true, 0.82f);
+	AddMattePanel(WidgetTree, ModalLayer, FVector2D(440.f, 620.f), FVector2D(400.f, 64.f));
 	AoaClientUi::AddText(WidgetTree, ModalLayer, Message.IsEmpty() ? TEXT("Carregando personagens...") : Message, FVector2D(456.f, 638.f), FVector2D(368.f, 26.f), KIvory, 14, true, ETextJustify::Center);
 	UpdatePersistentVisibility();
 }
@@ -165,18 +186,18 @@ void UAoaSelectCharWidget::ShowError(const FString& Title, const FString& Messag
 	RetryCallback = MoveTemp(InRetry);
 	ModalSummary = FString::Printf(TEXT("mode=Error title=%s msg=%s retry=%d"), *Title, *Message, RetryCallback ? 1 : 0);
 	AddModalDim(0.55f);
-	AoaClientUi::AddPanel(WidgetTree, ModalLayer, FVector2D(360.f, 220.f), FVector2D(560.f, 280.f), true, 0.96f);
+	AddMattePanel(WidgetTree, ModalLayer, FVector2D(360.f, 220.f), FVector2D(560.f, 280.f));
 	AoaClientUi::AddText(WidgetTree, ModalLayer, Title, FVector2D(380.f, 236.f), FVector2D(520.f, 32.f), KErr, 18, true, ETextJustify::Center);
 	ModalMessageText = AoaClientUi::AddText(WidgetTree, ModalLayer, Message, FVector2D(396.f, 286.f), FVector2D(488.f, 96.f), KIvory, 12, false, ETextJustify::Center, true);
 	const bool bRetry = static_cast<bool>(RetryCallback != nullptr);
 	if (bRetry)
 	{
-		AoaClientUi::AddButton(WidgetTree, ModalLayer, TEXT("Tentar novamente"), FVector2D(436.f, 426.f), FVector2D(176.f, 44.f), [this]() { if (RetryCallback) { TFunction<void()> Cb = RetryCallback; Cb(); } }, TEXT("aba"), 13, KGold);
-		AoaClientUi::AddButton(WidgetTree, ModalLayer, TEXT("Voltar ao login"), FVector2D(628.f, 426.f), FVector2D(176.f, 44.f), [this]() { if (BackCallback) { BackCallback(); } }, TEXT("aba"), 13, KIvory);
+		AddMatteButton(WidgetTree, ModalLayer, TEXT("Tentar novamente"), FVector2D(436.f, 426.f), FVector2D(176.f, 44.f), [this]() { if (RetryCallback) { TFunction<void()> Cb = RetryCallback; Cb(); } }, 13, KGold);
+		AddMatteButton(WidgetTree, ModalLayer, TEXT("Voltar ao login"), FVector2D(628.f, 426.f), FVector2D(176.f, 44.f), [this]() { if (BackCallback) { BackCallback(); } }, 13, KIvory);
 	}
 	else
 	{
-		AoaClientUi::AddButton(WidgetTree, ModalLayer, TEXT("Voltar ao login"), FVector2D(542.f, 426.f), FVector2D(196.f, 44.f), [this]() { if (BackCallback) { BackCallback(); } }, TEXT("aba"), 13, KGold);
+		AddMatteButton(WidgetTree, ModalLayer, TEXT("Voltar ao login"), FVector2D(542.f, 426.f), FVector2D(196.f, 44.f), [this]() { if (BackCallback) { BackCallback(); } }, 13, KGold);
 	}
 	UpdatePersistentVisibility();
 }
@@ -201,22 +222,30 @@ void UAoaSelectCharWidget::RebuildCreatePanel()
 	ModalMode = EModalMode::Create;
 	ModalSummary = FString::Printf(TEXT("mode=Create seat=%d class=%s busy=%d error=%s"), CreateSeatIndex, *LobbyClassName(SelectedClass), bCreateBusy ? 1 : 0, CreateError.IsEmpty() ? TEXT("-") : *CreateError);
 	AddModalDim(0.52f);
-	AoaClientUi::AddPanel(WidgetTree, ModalLayer, FVector2D(270.f, 110.f), FVector2D(740.f, 520.f), true, 0.95f);
-	AoaClientUi::AddText(WidgetTree, ModalLayer, CreateSeatIndex >= 0 ? FString::Printf(TEXT("CRIAR PERSONAGEM  -  VAGA %d"), CreateSeatIndex + 1) : TEXT("CRIAR PERSONAGEM"), FVector2D(290.f, 128.f), FVector2D(700.f, 34.f), KGold, 20, true, ETextJustify::Center);
-	AoaClientUi::AddText(WidgetTree, ModalLayer, TEXT("Nome do personagem (2 a 14 letras/numeros, sem espacos):"), FVector2D(330.f, 186.f), FVector2D(620.f, 22.f), KLabel, 12);
-	CreateNameInput = AoaClientUi::AddInput(WidgetTree, ModalLayer, FVector2D(330.f, 212.f), FVector2D(330.f, 34.f), TEXT("ex.: Aventureiro"), CreateNameCache, false);
+	AddMattePanel(WidgetTree, ModalLayer, FVector2D(164.f, 90.f), FVector2D(952.f, 544.f));
+	AoaClientUi::AddText(WidgetTree, ModalLayer, CreateSeatIndex >= 0 ? FString::Printf(TEXT("CRIAR PERSONAGEM  -  VAGA %d"), CreateSeatIndex + 1) : TEXT("CRIAR PERSONAGEM"), FVector2D(290.f, 110.f), FVector2D(700.f, 34.f), KGold, 20, true, ETextJustify::Center);
+	const FString Portrait = AoaVisualCatalog::Path(AoaVisualCatalog::ClassKey(LobbyToServerClass(SelectedClass), TEXT("portrait")));
+	AoaClientUi::AddRect(WidgetTree, ModalLayer, FVector2D(194,160), FVector2D(315,423), KWine);
+	AoaClientUi::AddRect(WidgetTree, ModalLayer, FVector2D(196,162), FVector2D(311,419), KCharcoal);
+	if (auto* Tex = Portrait.IsEmpty() ? nullptr : LoadObject<UTexture2D>(nullptr, *Portrait))
+	{
+		AoaClientUi::AddImage(WidgetTree, ModalLayer, Tex, FVector2D(207,163), FVector2D(288,384));
+	}
+	AoaClientUi::AddText(WidgetTree, ModalLayer, LobbyClassName(SelectedClass), FVector2D(197,545), FVector2D(309,26), KGold, 15, true, ETextJustify::Center);
+	AoaClientUi::AddText(WidgetTree, ModalLayer, TEXT("Nome do personagem (2 a 14 letras ou numeros)"), FVector2D(540,172), FVector2D(522,24), KLabel, 12);
+	CreateNameInput = AoaClientUi::AddInput(WidgetTree, ModalLayer, FVector2D(540.f, 202.f), FVector2D(330.f, 34.f), TEXT("ex.: Aventureiro"), CreateNameCache, false);
 	if (CreateNameInput)
 	{
 		CreateNameInput->OnTextCommitted.AddDynamic(this, &UAoaSelectCharWidget::HandleCreateTextCommitted);
 		if (bCreateBusy) { CreateNameInput->SetIsEnabled(false); }
 	}
-	AoaClientUi::AddText(WidgetTree, ModalLayer, TEXT("Escolha a classe:"), FVector2D(330.f, 264.f), FVector2D(620.f, 22.f), KLabel, 12);
+	AoaClientUi::AddText(WidgetTree, ModalLayer, TEXT("Escolha a classe:"), FVector2D(540.f, 253.f), FVector2D(522.f, 22.f), KLabel, 12);
 	for (int32 I = 0; I < AoaClientUi::ClassCount(); ++I)
 	{
 		const int32 Col = I % 2; const int32 Row = I / 2;
-		const FVector2D BP(330.f + Col * 330.f, 292.f + Row * 54.f);
+		const FVector2D BP(540.f + Col * 268.f, 282.f + Row * 42.f);
 		const bool bSel = I == SelectedClass;
-		UAoaClientButton* Btn = AoaClientUi::AddButton(WidgetTree, ModalLayer, AoaClientUi::ClassDisplayName(I), BP, FVector2D(310.f, 42.f), [this, I]()
+		UAoaClientButton* Btn = AoaClientUi::AddButton(WidgetTree, ModalLayer, AoaClientUi::ClassDisplayName(I), BP, FVector2D(252.f, 38.f), [this, I]()
 		{
 			if (bCreateBusy) { return; }
 			CreateNameCache = GetCreateName();
@@ -226,21 +255,21 @@ void UAoaSelectCharWidget::RebuildCreatePanel()
 		}, bSel ? TEXT("row_active") : TEXT("row"), 14, bSel ? KGold : AoaClientUi::ClassColor(I));
 		if (Btn && bCreateBusy) { Btn->SetIsEnabled(false); }
 	}
-	AoaClientUi::AddText(WidgetTree, ModalLayer, AoaClientUi::ClassDescription(SelectedClass), FVector2D(330.f, 466.f), FVector2D(620.f, 24.f), AoaClientUi::ClassColor(SelectedClass), 12, true, ETextJustify::Center);
-	CreateFeedbackText = AoaClientUi::AddText(WidgetTree, ModalLayer, CreateError, FVector2D(330.f, 500.f), FVector2D(620.f, 26.f), KErr, 12, false, ETextJustify::Center);
-	CreateOkButton = AoaClientUi::AddButton(WidgetTree, ModalLayer, bCreateBusy ? TEXT("Criando...") : TEXT("Criar"), FVector2D(460.f, 556.f), FVector2D(150.f, 44.f), [this]()
+	AoaClientUi::AddText(WidgetTree, ModalLayer, AoaClientUi::ClassDescription(SelectedClass), FVector2D(540.f, 461.f), FVector2D(522.f, 40.f), AoaClientUi::ClassColor(SelectedClass), 11, true, ETextJustify::Center, true);
+	CreateFeedbackText = AoaClientUi::AddText(WidgetTree, ModalLayer, CreateError, FVector2D(540.f, 507.f), FVector2D(522.f, 38.f), KErr, 12, false, ETextJustify::Center);
+	CreateOkButton = AddMatteButton(WidgetTree, ModalLayer, bCreateBusy ? TEXT("Criando...") : TEXT("Criar"), FVector2D(632.f, 554.f), FVector2D(150.f, 44.f), [this]()
 	{
 		if (bCreateBusy) { return; }
 		CreateNameCache = GetCreateName();
 		CreateError.Empty();
 		if (CreateConfirmCallback) { CreateConfirmCallback(CreateNameCache.TrimStartAndEnd(), SelectedClass); }
-	}, TEXT("aba"), 14, KGold);
-	CreateCancelButton = AoaClientUi::AddButton(WidgetTree, ModalLayer, TEXT("Cancelar"), FVector2D(670.f, 556.f), FVector2D(150.f, 44.f), [this]()
+	}, 14, KGold);
+	CreateCancelButton = AddMatteButton(WidgetTree, ModalLayer, TEXT("Cancelar"), FVector2D(829.f, 554.f), FVector2D(150.f, 44.f), [this]()
 	{
 		if (bCreateBusy) { return; }
 		const int32 Seat = CreateSeatIndex;
 		if (CreateCancelCallback) { CreateCancelCallback(Seat); }
-	}, TEXT("aba"), 14, KIvory);
+	}, 14, KIvory);
 	if (CreateOkButton && bCreateBusy) { CreateOkButton->SetIsEnabled(false); }
 	if (CreateCancelButton && bCreateBusy) { CreateCancelButton->SetIsEnabled(false); }
 	UpdatePersistentVisibility();
@@ -277,12 +306,12 @@ void UAoaSelectCharWidget::ShowDeleteConfirm(const FString& CharName, TFunction<
 	DeleteCancelCallback = MoveTemp(InCancel);
 	ModalSummary = FString::Printf(TEXT("mode=DeleteConfirm char=%s"), *CharName);
 	AddModalDim(0.55f);
-	AoaClientUi::AddPanel(WidgetTree, ModalLayer, FVector2D(400.f, 240.f), FVector2D(480.f, 240.f), true, 0.96f);
+	AddMattePanel(WidgetTree, ModalLayer, FVector2D(400.f, 240.f), FVector2D(480.f, 240.f));
 	AoaClientUi::AddText(WidgetTree, ModalLayer, TEXT("EXCLUIR PERSONAGEM"), FVector2D(420.f, 254.f), FVector2D(440.f, 30.f), KGold, 18, true, ETextJustify::Center);
 	AoaClientUi::AddText(WidgetTree, ModalLayer, FString::Printf(TEXT("Deseja realmente excluir '%s'?"), *CharName), FVector2D(420.f, 302.f), FVector2D(440.f, 44.f), KIvory, 13, false, ETextJustify::Center, true);
 	AoaClientUi::AddText(WidgetTree, ModalLayer, TEXT("O personagem sera removido no GameServer/DataServer."), FVector2D(420.f, 350.f), FVector2D(440.f, 22.f), KErr, 11, false, ETextJustify::Center);
-	AoaClientUi::AddButton(WidgetTree, ModalLayer, TEXT("Sim, excluir"), FVector2D(472.f, 396.f), FVector2D(150.f, 44.f), [this]() { if (DeleteConfirmCallback) { DeleteConfirmCallback(); } }, TEXT("aba"), 13, KErr);
-	AoaClientUi::AddButton(WidgetTree, ModalLayer, TEXT("Cancelar"), FVector2D(660.f, 396.f), FVector2D(130.f, 44.f), [this]() { if (DeleteCancelCallback) { DeleteCancelCallback(); } }, TEXT("aba"), 13, KIvory);
+	AddMatteButton(WidgetTree, ModalLayer, TEXT("Sim, excluir"), FVector2D(472.f, 396.f), FVector2D(150.f, 44.f), [this]() { if (DeleteConfirmCallback) { DeleteConfirmCallback(); } }, 13, KErr);
+	AddMatteButton(WidgetTree, ModalLayer, TEXT("Cancelar"), FVector2D(660.f, 396.f), FVector2D(130.f, 44.f), [this]() { if (DeleteCancelCallback) { DeleteCancelCallback(); } }, 13, KIvory);
 	UpdatePersistentVisibility();
 }
 

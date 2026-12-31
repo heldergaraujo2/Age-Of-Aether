@@ -25,6 +25,8 @@ struct FAoaSelectCharRosterEntry
 
 	UPROPERTY(BlueprintReadOnly, Category = "SelectChar") int32 Slot = 0;
 	UPROPERTY(BlueprintReadOnly, Category = "SelectChar") int32 Class = 0;
+	/** Raw server-confirmed evolution state (DataServer Quest[7] / class_tier); never inferred from level/items. */
+	UPROPERTY(BlueprintReadOnly, Category = "SelectChar") int32 ClassTier = 0;
 	UPROPERTY(BlueprintReadOnly, Category = "SelectChar") int32 Level = 1;
 	UPROPERTY(BlueprintReadOnly, Category = "SelectChar") int32 Map = 0;
 	UPROPERTY(BlueprintReadOnly, Category = "SelectChar") int32 X = 0;
@@ -45,12 +47,16 @@ struct FAoaSelectCharPreviewData
 
 	UPROPERTY(BlueprintReadOnly, Category = "SelectChar") int32 Slot = 0;
 	UPROPERTY(BlueprintReadOnly, Category = "SelectChar") int32 Class = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "SelectChar") int32 ClassTier = 0;
 	UPROPERTY(BlueprintReadOnly, Category = "SelectChar") int32 Level = 1;
 	UPROPERTY(BlueprintReadOnly, Category = "SelectChar") int32 Map = 0;
 	UPROPERTY(BlueprintReadOnly, Category = "SelectChar") int32 X = 0;
 	UPROPERTY(BlueprintReadOnly, Category = "SelectChar") int32 Y = 0;
 	UPROPERTY(BlueprintReadOnly, Category = "SelectChar") FString Name;
 	UPROPERTY(BlueprintReadOnly, Category = "SelectChar") TArray<FAoaSelectCharItemData> Items;
+
+	/** Resolved active set ID (e.g. BK_02) for the confirmed class/tier; empty if invalid/unknown. */
+	FString ResolvedSetId() const;
 
 	bool HasItemInRow(int32 Row) const
 	{

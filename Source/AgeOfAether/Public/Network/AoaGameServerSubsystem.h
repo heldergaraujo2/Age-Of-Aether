@@ -96,6 +96,8 @@ UFUNCTION(BlueprintCallable, Category = "Network|GameServer") FString SendMaster
 	UFUNCTION(BlueprintCallable, Category = "Network|GameServer") FString AddInventoryItemDev(const FString& Name, int32 Slot, int32 ItemId, int32 Level, int32 Qty);
 	/** Astrario/dev: define (ou limpa com ItemId=0) uma linha de equipamento original 0..11 do personagem. */
 	UFUNCTION(BlueprintCallable, Category = "Network|GameServer") FString SetEquipmentItemDev(const FString& Name, int32 Row, int32 ItemId, int32 Level);
+	/** SC-01G dev/test: defines the server-confirmed evolution tier (Quest[7]) for one character. */
+	UFUNCTION(BlueprintCallable, Category = "Network|GameServer") bool DevSetCharacterClassTier(const FString& CharName, int32 Tier);
 	// ---- UE-CP-101: PK / duelo / area segura (gObjPlayerKiller, gObjPKDownCheckTime, PKZone, Duel)
 	UFUNCTION(BlueprintCallable, Category = "Network|GameServer") FString ApplyPvpKill(const FString& KillerName, const FString& VictimName, int32 Map = -1, int32 X = -1, int32 Y = -1);
 	UFUNCTION(BlueprintCallable, Category = "Network|GameServer") FString PkAddTime(const FString& Name, int32 DeltaSeconds);
@@ -140,7 +142,17 @@ private:
 		/** Inventario completo do DataServer (249 x 16 bytes; codec AoaItemRow com aprimoramento). */
 		TArray<uint8> Inventory;
 		int32 ExtInventory = 0;
+		/** SC-01G: projecao do DataServer Quest[50] (Quest[7] = class_tier confirmado pelo servidor). */
+		TArray<uint8> Quest;
+		int32 ClassTier = 0;
 		void EnsureInventory() { if (Inventory.Num() != 249 * 16) { Inventory.Init(0xFF, 249 * 16); } }
+		void EnsureQuest() { if (Quest.Num() != 50) { Quest.Init(0, 50); } }
+		void SetQuestBytes(const uint8* Data, int32 Num)
+		{
+			Quest.SetNumZeroed(50);
+			if (Data && Num > 0) { FMemory::Memcpy(Quest.GetData(), Data, FMath::Min(Num, 50)); }
+			ClassTier = static_cast<int32>(Quest[7]);
+		}
 	};
 
 	struct FAccountRecord
@@ -310,6 +322,8 @@ void SendServerZenToClient(FClientSession& Session, int64 Zen);
 	int32 FindMasterSkillSlot(const FMasterCharState& State, int32 NodeId) const;
 	int32 GetMasterSkillLevel(const FMasterCharState& State, int32 NodeId) const;
 	FString MasterClassCodeForRecord(const FCharRecord& Rec) const;
+	/** SC-01G: confirmed class tier for presentation projection (fresh DataServer Quest[7], fallback cached FCharRecord). */
+	int32 GetProjectedClassTier(const FAccountRecord& Acc, const FCharRecord& C) const;
 	void HandleCashSyncClient(FClientSession& Session, const uint8* P, int32 Size);
 	void HandleDataCash(const uint8* P, int32 Size);
 	void SendCashWalletToClient(FClientSession& Session, int64 WCoinC, int64 WCoinP, int64 GoblinPoint);
@@ -533,6 +547,8 @@ void SendServerZenToClient(FClientSession& Session, int64 Zen);
 	void PollDataLink();
 	bool SendToDataServer(const TArray<uint8>& Data);
 	bool SendDataSourceInfo();
+	friend class FAoaCharacterMirrorTest;
+	static TArray<uint8> BuildCharacterMirror(const FAccountRecord& Acc, const FCharRecord& C);
 	void PushCharactersToDataServer();
 	void SendDataCharListRequest(const FString& Account);
 	void SendDataCharInfoRequest(const FString& Account, const FString& DsName);
@@ -707,6 +723,7 @@ void SendServerZenToClient(FClientSession& Session, int64 Zen);
 	int32 NpcTalkSnowmanClass = 467;
 	int32 NpcTalkSnowmanGate = 22;
 	TMap<int32, int32> ShopIdByNpcClass;
+	TMap<FIntPoint, int32> ShopUnitsSold;
 	int32 LastNpcTalkShopId = -1;
 	int32 CounterNpcTalkSnowman = 0;
 	int32 CounterNpcTalkShops = 0;
