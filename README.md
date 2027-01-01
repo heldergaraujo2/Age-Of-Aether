@@ -22,9 +22,12 @@ Publicação **somente de código, documentação e dados textuais** do projeto 
 
 Estado atual do projeto e pendências: [`Docs/ESTADO_ATUAL_PROJETO.md`](Docs/ESTADO_ATUAL_PROJETO.md). Auditoria de persistência (2026-12-30, anterior às mudanças recentes): [`Docs/AUDITORIA_PERSISTENCIA.md`](Docs/AUDITORIA_PERSISTENCIA.md). Estado da primeira publicação: [`Docs/ESTADO_ORIGEM.md`](Docs/ESTADO_ORIGEM.md).
 
-## Auditoria de animações (2026-12-31)
+## ANIM-01 | Velocidade do PlayerHero
 
-- [`Docs/AUDITORIA_ANIMACOES.md`](Docs/AUDITORIA_ANIMACOES.md) — causa raiz das animações aparentemente aceleradas em 2×: **não há multiplicação duplicada**; 222 dos 266 clipes brutos `PlayerHero_Act000..Act283` têm `RateScale = 0,83333` fixo em vez da taxa por ação do Xulek (`25 × PlaySpeed / 30`), ficando 1,32×–6,67× mais rápidos (2×–4× nos clipes de gameplay/lobby). Inclui medições reais em PIE (26 clipes, `slope = RateScale`, razão 1,000), causas em arquivos/linhas, ausências/fallbacks e recomendações **não implementadas**.
+**[Instrução de integração no projeto Unreal local](Docs/AGENTE_ANIM01.md)** · [Tabela das 284 ações](Tools/Animacao/playerhero_taxas.csv)
+
+O diagnóstico em [AUDITORIA_ANIMACOES.md](Docs/AUDITORIA_ANIMACOES.md) descreve a versão 384bee4. Este repositório já traz o ajuste de importação, a resolução de aliases, o repouso neutro e a ferramenta de migração das 222 taxas divergentes. A alteração dos pacotes locais e a validação no Unreal dependem da execução da instrução no PC com o projeto completo.
+
 - Dados completos: [`Docs/auditoria_animacoes_sequencias.csv`](Docs/auditoria_animacoes_sequencias.csv) (9.000 sequences), [`Docs/auditoria_animacoes_pie.csv`](Docs/auditoria_animacoes_pie.csv), [`Docs/manifestos/USO_ANIMACOES_NO_JOGO.csv`](Docs/manifestos/USO_ANIMACOES_NO_JOGO.csv), [`Docs/manifestos/INCOMPATIVEIS_AUSENTES_FALLBACK.csv`](Docs/manifestos/INCOMPATIVEIS_AUSENTES_FALLBACK.csv).
 - Scripts de importação/conversão/auditoria publicados em [`Tools/Animacao/`](Tools/Animacao/README.md).
 

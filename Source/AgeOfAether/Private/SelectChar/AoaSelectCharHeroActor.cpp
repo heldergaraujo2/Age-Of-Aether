@@ -214,7 +214,7 @@ bool AAoaSelectCharHeroActor::ApplySeatVisual(const FAetherSeat& Seat)
 	BodyMesh->SetRelativeRotation(FRotator(0.f, -90.f, 0.f));
 	BodyMesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
 	BodyMesh->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
-	NeutralIdle = AoaVisualCatalog::Action(Data.Class == 2 || Data.Class == 5 ? 1 : 0, BodyMesh);
+	NeutralIdle = AoaVisualCatalog::Action(AoaVisualCatalog::NeutralIdleIndex(Data.Class), BodyMesh);
 	bool bUseTorso = false;
 	if (auto* Torso = AoaVisualCatalog::Part(Data.Class, TEXT("Armor"), BodyMesh))
 	{

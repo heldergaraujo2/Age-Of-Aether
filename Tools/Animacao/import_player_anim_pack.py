@@ -1,5 +1,12 @@
 import unreal, os, json, time
-U = r'C:\Users\Usuario\Desktop\Source Age Of Aether\Unreal\AgeOfAether'
+import runpy
+from pathlib import Path
+# ANIM-01. Importador FBX para o pipeline de geração. Para assets existentes,
+# use ajustar_playerhero.py, que só edita a propriedade de reprodução.
+_script = Path(__file__).resolve()
+_rates = runpy.run_path(str(_script.with_name("playerhero_rates.py")))
+_table = _rates["read_table"]()
+U = str(_script.parents[2])
 PACK = os.path.join(U, 'Tools', 'BlenderPipeline', 'Output', 'PlayerClass', 'fbx_pack')
 EV = os.path.join(U, 'PROJECT_MEMORY', 'EVIDENCIAS', 'U091')
 TMP = '/Game/AgeOfAether/ReimportAnimsP'
@@ -9,8 +16,8 @@ def exists(p):
     try: return bool(EAL.does_asset_exist(p))
     except Exception: return False
 def save(p):
-    try: EAL.save_asset(p, only_if_is_dirty=False)
-    except Exception: pass
+    if not EAL.save_asset(p, only_if_is_dirty=False):
+        raise RuntimeError("Falha ao salvar " + p)
 def opts():
     o = unreal.FbxImportUI(); o.import_mesh = True; o.import_as_skeletal = True; o.import_animations = True
     o.import_materials = False; o.import_textures = False; o.automated_import_should_detect_type = False
@@ -18,6 +25,9 @@ def opts():
     return o
 started = time.time(); items = []
 clips = json.load(open(os.path.join(U, 'Tools', 'BlenderPipeline', 'Output', 'PlayerClass', 'anim_pack_report.json'), encoding='utf-8'))['clips']
+# Valide o lote antes de modificar destinos. Um ID bruto não pode apontar a um alias.
+for entry in clips:
+    _rates["rate_for_import"](_table, int(entry['index']), entry['name'])
 for i, c in enumerate(clips):
     name = c['name']; uniq = 'PH_' + name.replace('PlayerHero_', '')
     dst = DST + '/' + name
@@ -27,18 +37,26 @@ for i, c in enumerate(clips):
         t.replace_existing = True; t.replace_existing_settings = True; t.automated = True; t.save = True; t.options = opts()
         AT.import_asset_tasks([t])
         tmp_anim = TMP + '/' + uniq + '_Anim'
-        unreal.load_asset(tmp_anim)
+        candidate = unreal.load_asset(tmp_anim)
+        if not isinstance(candidate, unreal.AnimSequence):
+            raise RuntimeError("Importação sem sequência " + tmp_anim)
+        rate = _rates["rate_for_import"](_table, int(c['index']), name)
+        model = candidate.get_editor_property('data_model_interface')
+        fr = model.get_frame_rate()
+        if fr.denominator <= 0 or fr.numerator != 30 * fr.denominator:
+            raise RuntimeError("FBX fora de 30 FPS: " + name)
+        candidate.set_editor_property('rate_scale', rate)
+        save(tmp_anim)
         if exists(dst):
-            try: EAL.delete_asset(dst)
-            except Exception: pass
+            if not EAL.delete_asset(dst):
+                raise RuntimeError('Falha ao substituir ' + dst)
         ok = bool(EAL.rename_asset(tmp_anim, dst))
         if ok:
-            save(dst)
             a = unreal.load_asset(dst)
-            if a:
-                a.set_editor_property('rate_scale', 25.0 / 30.0)
-                save(dst)
-            rec['status'] = 'ok'; rec['play_length'] = round(float(a.get_play_length()), 4) if a else 0
+            if not a or not _rates["close"](float(a.get_editor_property('rate_scale')), rate):
+                raise RuntimeError("RateScale divergente para " + name)
+            save(dst)
+            rec.update(status='ok', play_length=round(float(a.get_play_length()), 4), rate_scale=rate)
         else:
             rec['status'] = 'rename_failed'
         tm = TMP + '/' + uniq

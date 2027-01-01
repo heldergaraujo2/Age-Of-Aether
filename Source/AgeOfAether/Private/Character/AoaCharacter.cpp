@@ -3005,9 +3005,13 @@ UAnimSequence* AAoaCharacter::GetLocomotionClipFor(bool bIdle)
 	}
 	if (bSafe || !Equipment || !Equipment->HasEquipped(EAoaEquipmentSlot::Weapon))
 	{
-		const int32 Neutral = bIdle ? 0 : (bSafe || bWalkMode ? 15 : 25);
-		if (bFemale && Neutral != 25) { if (auto* Female = GetRawActClip(Neutral + 1)) { return Female; } }
-		if (auto* Common = GetRawActClip(Neutral)) { return Common; }
+		const int32 Neutral = bIdle ? AoaVisualCatalog::NeutralIdleIndex(CharacterClassIndex)
+			: ((bSafe || bWalkMode) ? (bFemale ? 16 : 15) : 25);
+		if (auto* Preferred = GetRawActClip(Neutral)) { return Preferred; }
+		if (bFemale && Neutral != 25)
+		{
+			if (auto* Common = GetRawActClip(bIdle ? 1 : 15)) { return Common; }
+		}
 	}
 	if (bIdle) { return AnimIdle; }
 	return (bWalkMode || bSafe) ? (AnimWalk ? AnimWalk : AnimRun) : (AnimRun ? AnimRun : AnimMove);

@@ -44,13 +44,24 @@ namespace AoaVisualCatalog
 		return TEXT("class.") + AAoaCharacter::ClassCodeFromIndex(ServerClass) + TEXT(".") + PartName;
 	}
 
+	FString DefaultActionName(int32 Index)
+	{
+		// Mesma ordem de CLIPS em build_player_assets.py. Act03 e Act003 são ações diferentes.
+		static constexpr int32 RawByAlias[] = { 4, 17, 39, 60, 141, 231, 26, 40, 41, 42, 61, 5, 18, 28, 43, 65, 44, 45 };
+		for (int32 Alias = 0; Alias < static_cast<int32>(UE_ARRAY_COUNT(RawByAlias)); ++Alias)
+		{
+			if (RawByAlias[Alias] == Index) { return FString::Printf(TEXT("PlayerHero_Act%02d"), Alias); }
+		}
+		return FString::Printf(TEXT("PlayerHero_Act%03d"), Index);
+	}
+
 	UAnimSequence* Action(int32 Index, USkeletalMeshComponent* Leader)
 	{
 		if (!Leader || !Leader->GetSkeletalMeshAsset()) { return nullptr; }
 		FString Asset = Path(FString::Printf(TEXT("action.%d"), Index));
 		if (Asset.IsEmpty())
 		{
-			const FString Name = FString::Printf(TEXT("PlayerHero_Act%03d"), Index);
+			const FString Name = DefaultActionName(Index);
 			Asset = FString::Printf(TEXT("/Game/AgeOfAether/Characters/PlayerHero/%s.%s"), *Name, *Name);
 		}
 		auto* Clip = LoadObject<UAnimSequence>(nullptr, *Asset, nullptr, LOAD_NoWarn);

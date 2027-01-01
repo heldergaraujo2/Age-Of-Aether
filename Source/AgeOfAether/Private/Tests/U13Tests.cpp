@@ -2,6 +2,7 @@
 #include "Misc/AutomationTest.h"
 #if WITH_DEV_AUTOMATION_TESTS
 #include "Character/AoaCharacter.h"
+#include "Character/AoaVisualCatalog.h"
 #include "Performance/AoaPerfSubsystem.h"
 #include "Animation/AnimSequence.h"
 #include "Engine/Engine.h"
@@ -96,24 +97,40 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAoaU13AnimPack, "AgeOfAether.U11.PacoteComplet
 	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::ProductFilter)
 bool FAoaU13AnimPack::RunTest(const FString&)
 {
-	// player.bmd tem 284 acoes originais; Act00..17 sao os aliases jogaveis e Act000..Act283 o pacote completo importado.
-	// acoes ja usadas nos aliases Act00..17 sao cobertas pelos aliases abaixo; aqui amostramos o pack adicional.
-	const int32 Samples[] = { 0, 1, 15, 38, 46, 62, 63, 64, 66, 71, 142, 160, 184, 186, 283 };
-	for (int32 Idx : Samples)
+	// Cada amostra tem uma velocidade de referência própria. Não derive o esperado do asset.
+	struct FSample { int32 Index; float PlaySpeed; };
+	const FSample Samples[] = {
+		{0, 1.00f}, {1, .28f}, {2, .28f}, {11, .28f}, {15, .38f}, {16, .38f}, {25, .34f},
+		{34, .34f}, {38, .60f}, {46, .25f}, {62, .27f}, {63, .30f}, {64, .24f}, {66, .38f},
+		{71, .25f}, {142, .24f}, {154, .50f}, {160, .25f}, {184, .69f}, {186, .32f},
+		{218, 1.00f}, {283, .16f}
+	};
+	for (const FSample& Sample : Samples)
 	{
-		const FString Path = FString::Printf(TEXT("/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_Act%03d.PlayerHero_Act%03d"), Idx, Idx);
+		const FString Name = FString::Printf(TEXT("PlayerHero_Act%03d"), Sample.Index);
+		TestEqual(TEXT("Nome da acao bruta"), AoaVisualCatalog::DefaultActionName(Sample.Index), Name);
+		const FString Path = FString::Printf(TEXT("/Game/AgeOfAether/Characters/PlayerHero/%s.%s"), *Name, *Name);
 		UAnimSequence* Anim = LoadObject<UAnimSequence>(nullptr, *Path);
-		TestNotNull(*FString::Printf(TEXT("animacao original Act%03d carrega"), Idx), Anim);
+		TestNotNull(*Name, Anim);
 		if (Anim)
 		{
-			TestTrue(*FString::Printf(TEXT("Act%03d tem duracao > 0"), Idx), Anim->GetPlayLength() > 0.0f);
-			TestTrue(*FString::Printf(TEXT("Act%03d RateScale original 25/30"), Idx), FMath::IsNearlyEqual(Anim->RateScale, 25.f / 30.f, 0.01f));
+			TestTrue(*FString::Printf(TEXT("%s duracao"), *Name), Anim->GetPlayLength() > 0.0f);
+			TestTrue(*FString::Printf(TEXT("%s taxa base"), *Name),
+				FMath::IsNearlyEqual(Anim->RateScale, 25.f * Sample.PlaySpeed / 30.f, 0.00001f));
 		}
 	}
-	for (const TCHAR* Alias : { TEXT("Act00"), TEXT("Act01"), TEXT("Act02"), TEXT("Act06"), TEXT("Act17") })
+	for (int32 ClassIndex = 0; ClassIndex < 7; ++ClassIndex)
 	{
-		const FString Path = FString::Printf(TEXT("/Game/AgeOfAether/Characters/PlayerHero/PlayerHero_%s.PlayerHero_%s"), Alias, Alias);
-		TestNotNull(*FString::Printf(TEXT("alias jogavel %s preservado"), Alias), LoadObject<UAnimSequence>(nullptr, *Path));
+		const int32 Expected = (ClassIndex == 2 || ClassIndex == 5) ? 2 : 1;
+		TestEqual(TEXT("Repouso da familia"), AoaVisualCatalog::NeutralIdleIndex(ClassIndex), Expected);
+	}
+	const int32 Original[] = { 4, 17, 39, 60, 141, 231, 26, 40, 41, 42, 61, 5, 18, 28, 43, 65, 44, 45 };
+	for (int32 I = 0; I < static_cast<int32>(UE_ARRAY_COUNT(Original)); ++I)
+	{
+		const FString Name = FString::Printf(TEXT("PlayerHero_Act%02d"), I);
+		TestEqual(TEXT("Alias da acao original"), AoaVisualCatalog::DefaultActionName(Original[I]), Name);
+		const FString Path = FString::Printf(TEXT("/Game/AgeOfAether/Characters/PlayerHero/%s.%s"), *Name, *Name);
+		TestNotNull(*Name, LoadObject<UAnimSequence>(nullptr, *Path));
 	}
 	return true;
 }

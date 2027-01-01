@@ -10,7 +10,7 @@ LEGACY = ("espada parada", "andar com espada", "ataque", "habilidade", "impacto"
           "correr com espada", "ataque 2", "ataque 3", "ataque 4", "habilidade 2",
           "duas mãos parado", "duas mãos andar", "duas mãos correr", "duas mãos atacar",
           "duas mãos habilidade", "duas mãos ataque 2", "duas mãos ataque 3")
-RAW = {0:"repouso neutro", 1:"repouso FE/SU", 4:"espada parada", 11:"planar parado",
+RAW = {0:"pose Set", 1:"repouso masculino", 2:"repouso FE/SU", 4:"espada parada", 11:"planar parado",
        15:"andar neutro", 16:"andar FE/SU", 17:"andar com espada", 25:"correr neutro",
        26:"correr com espada", 34:"voar em movimento", 39:"ataque de espada", 60:"espada 1",
        61:"espada 2", 62:"espada 3", 63:"espada 4", 141:"impacto", 146:"magia sem arma",

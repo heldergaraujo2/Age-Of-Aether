@@ -1,5 +1,7 @@
 # Tools/Animacao — scripts autorizados de animação/importação/auditoria
 
+**ANIM-01** · [Instrução completa para o agente local](../../Docs/AGENTE_ANIM01.md). Use o ajustador para as sequências existentes. O importador FBX faz substituições e pertence ao fluxo de geração separado.
+
 Subconjunto **autorizado** de scripts locais publicado para dar transparência e reprodutibilidade ao pipeline de animações do Age of Aether. **Estes scripts não são necessários para compilar o módulo C++** e não funcionam isoladamente neste repositório: eles referenciam caminhos absolutos da estação de origem (`C:\Users\Usuario\Desktop\Source Age Of Aether\...`), o MuServer original (`Muserver/`), o cliente de referência Xulek (`Xulek/`) e/ou Blender/Unreal Editor 5.9 com o projeto completo (`Content/` local). Nenhum asset binário, credencial ou chave está incluído aqui.
 
 ## Origem
@@ -14,7 +16,11 @@ Cópias de `Unreal/AgeOfAether/Tools/ReuseAudit/`, `Tools/UnrealImport/` e `Tool
 | `xulek_common.py` | Utilitários compartilhados (descriptografia/leitura BMD, constantes do acervo). |
 | `build_player_assets.py` | Exporta os 18 clipes curados (`CLIPS` → aliases `PlayerHero_Act00..Act17`) e peças base/equipamento do `PlayerHero` a partir de `player.bmd`. |
 | `build_player_anim_pack.py` | Exporta as 266 ações restantes de `player.bmd` para `PlayerHero_Act000..Act283` (exclui os índices já cobertos pelos aliases). |
-| `import_player_anim_pack.py` | **Ponto do defeito de taxa:** importa o pack bruto no Unreal e grava `rate_scale = 25.0 / 30.0` fixo (linha 39), sem consultar o `PlaySpeed` da ação (ver `Docs/AUDITORIA_ANIMACOES.md`). |
+| `playerhero_taxas.csv` | Referência fixa das 284 ações da auditoria 384bee4. |
+| `playerhero_rates.py` | Valida a tabela e cria backup com hashes fora de Content. |
+| `ajustar_playerhero.py` | Simula, aplica e verifica as taxas das sequências existentes no Unreal Editor. |
+| `test_anim01.py` | Testes sem Unreal, usando dados publicados e objetos simulados. |
+| `import_player_anim_pack.py` | Usa a taxa por ação nos próximos lotes de geração FBX. Não executar para migrar os assets existentes. |
 | `set_anim_rates.py` | Aplica `RateScale` de referência Xulek aos 18 aliases, Monster06, NPC_Breeder, Wing02 e FlameStrike. |
 | `set_anim_rates_u093.py` | Reaplica os rates de referência após a reimportação U09.3 (aliases, monstros, NPCs, Wing02, FlameStrike); não corrige o pack bruto `Act000..Act283`. |
 | `reimport_u093_anims.py` | Reimporta os FBX U09.3 (hold/loop/fechamento). |
